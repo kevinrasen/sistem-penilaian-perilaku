@@ -16,6 +16,11 @@ class DepartmentSeeder extends Seeder
             ['name' => 'Bidang Persandian dan Keamanan Informasi'],
         ];
 
-        DB::table('departments')->insert($departments);
+        foreach ($departments as $index => $department) {
+            DB::table('departments')->insert(array_merge($department, [
+                'code' => 'BIDANG-'.($index + 1),
+                'work_unit_id' => DB::table('work_units')->where('code', 'DISKOMINFOSTANDI')->value('id'),
+            ]));
+        }
     }
 }

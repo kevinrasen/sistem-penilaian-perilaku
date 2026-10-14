@@ -9,7 +9,7 @@ class Role extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['name', 'level'];
+    protected $fillable = ['name', 'level', 'code'];
 
     public function users()
     {

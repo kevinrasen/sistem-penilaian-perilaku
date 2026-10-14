@@ -2,95 +2,201 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\User;
-use App\Models\Aspect;
 use App\Models\Assessment;
-use App\Models\AssessmentDetail;
+use App\Models\AssessmentPeriod;
+use App\Models\InstrumentVersion;
+use App\Models\User;
+use App\Models\WorkUnit;
+use App\Services\AssessmentCalculator;
+use App\Services\OpdScope;
+use App\Services\PeriodWorkflow;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 
 class AssessmentController extends Controller
 {
-    public function dashboard()
+    public function dashboard(AssessmentCalculator $calculator)
     {
-        $user = Auth::user();
-        $roleLevel = optional($user->role)->level ?? 3;
+        return auth()->user()->isMonitor() ? view('dashboard.admin', $this->adminData($calculator)) : view('dashboard.user', $this->employeeData());
+    }
 
-        // Admin view
-        if ($roleLevel === 0) {
-            $assessments = Assessment::with(['evaluator', 'evaluatee', 'details.aspect'])->latest()->get();
-            return view('dashboard.admin', compact('assessments'));
+    public function adminPage(AssessmentCalculator $calculator)
+    {
+        $data = $this->adminData($calculator);
+        $page = match (request()->route()->getName()) {
+            'admin.visualizations' => 'admin.visualizations','admin.summary' => 'admin.summary','admin.reports' => 'admin.reports'
+        };
+
+        return view($page, $data);
+    }
+
+    public function index()
+    {
+        abort_if(auth()->user()->isMonitor(), 403);
+
+        return view('assessment.index', $this->employeeData());
+    }
+
+    private function adminData(AssessmentCalculator $calculator): array
+    {
+        $request = request();
+        $scope = app(OpdScope::class);
+        $unit = $scope->unitId($request);
+        $periods = $scope->periods($unit);
+        $selectedPeriod = $scope->selectedPeriod($request, $unit);
+        $units = $scope->units();
+        $departments = $scope->departments($selectedPeriod?->work_unit_id ?? $unit);
+        $version = $selectedPeriod?->version ?? InstrumentVersion::with('questions')->whereHas('instrument', fn ($q) => $q->whereNull('work_unit_id'))->first();
+        $request->validate(['department' => 'nullable|integer|exists:departments,id', 'employee' => 'nullable|integer|exists:users,id', 'threshold' => ['nullable', 'numeric', 'between:'.$version->scale_min.','.$version->scale_max]]);
+        if ($request->filled('department')) {
+            abort_unless($departments->contains('id', (int) $request->department), 403);
         }
-
-        // Determine who this user can evaluate
-        $allUsers = User::with(['role', 'department'])->where('id', '!=', $user->id)->get();
-        
-        $evaluableUsers = $allUsers->filter(function($target) use ($user, $roleLevel) {
-            $targetLevel = optional($target->role)->level ?? 3;
-            
-            // Cannot evaluate admin (level 0)
-            if ($targetLevel === 0) return false;
-            
-            // Level difference must be <= 1 (sesama, 1 tingkat atas, 1 tingkat bawah)
-            if (abs($targetLevel - $roleLevel) > 1) return false;
-
-            // Department Logic
-            // Kadis (level 1) has no department, can evaluate Kabids (level 2) across all departments
-            if (is_null($user->department_id) || is_null($target->department_id)) {
-                return true;
+        $periodReports = Assessment::where('assessment_period_id', $selectedPeriod?->id ?? 0);
+        $historicalNames = (clone $periodReports)->orderBy('id')->get()->pluck('evaluatee_name', 'evaluatee_id');
+        $employees = User::where(function ($q) use ($selectedPeriod, $unit, $historicalNames) {
+            $q->where('work_unit_id', $selectedPeriod?->work_unit_id ?? $unit ?? 0)->whereHas('role', fn ($roles) => $roles->whereIn('level', [1, 2, 3]))->orWhereIn('id', $historicalNames->keys());
+        })->orderBy('name')->get()->map(function ($employee) use ($historicalNames, $selectedPeriod, $unit) {
+            if ($historicalNames->get($employee->id)) {
+                $employee->name = $historicalNames[$employee->id];
+            }
+            if ($employee->work_unit_id !== ($selectedPeriod?->work_unit_id ?? $unit)) {
+                $employee->nip = null;
             }
 
-            // Otherwise, must be in the same department
-            return $user->department_id === $target->department_id;
+            return $employee;
         });
+        $selectedEmployee = (int) $request->input('employee', 0);
+        if ($selectedEmployee) {
+            abort_unless($employees->contains('id', $selectedEmployee), 403);
+        }
+        $assessments = Assessment::with(['evaluator', 'evaluatee', 'details.aspect'])->where('assessment_period_id', $selectedPeriod?->id ?? 0)
+            ->when($request->department, fn ($q, $id) => $q->where('department_id_snapshot', $id))->when($selectedEmployee, fn ($q, $id) => $q->where('evaluatee_id', $id))->latest()->get();
+        $aspects = $version->questions;
+        $summaries = $calculator->summarize($assessments, $aspects, $version);
+        $chartEmployees = $summaries->map(fn ($s) => ['id' => $s['employee']->id, 'name' => $s['employee']->name, 'average' => $s['average_score'], 'scores' => $s['report_scores'], 'aspects' => $s['aspects']])->values();
+        $threshold = (float) $request->input('threshold', $version->low_boundary);
+        $progressTasks = $selectedPeriod ? app(PeriodWorkflow::class)->progress($selectedPeriod) : collect();
+        if ($request->department) {
+            $progressTasks = $progressTasks->where('evaluatee_department_id', (int) $request->department);
+        }
+        if ($selectedEmployee) {
+            $progressTasks = $progressTasks->where('evaluatee_id', $selectedEmployee);
+        }
+        $unitSummaries = auth()->user()->isSuperAdmin() ? WorkUnit::with(['periods' => fn ($q) => $q->with('version')->withCount('tasks')->where('status', '!=', 'draft')->orderByDesc('id')])->orderBy('name')->get()->map(function ($workUnit) {
+            $period = $workUnit->periods->firstWhere('status', 'open') ?? $workUnit->periods->first();
+            $completed = $period && ! $period->is_legacy ? Assessment::where('assessment_period_id', $period->id)->whereHas('period.tasks', fn ($tasks) => $tasks->whereColumn('assessment_tasks.evaluator_id', 'assessments.evaluator_id')->whereColumn('assessment_tasks.evaluatee_id', 'assessments.evaluatee_id'))->count() : 0;
 
-        // Also get past assessments made by this user
-        $myAssessments = Assessment::where('evaluator_id', $user->id)->pluck('evaluatee_id')->toArray();
+            return ['unit' => $workUnit, 'period' => $period, 'completed' => $completed];
+        }) : collect();
 
-        return view('dashboard.user', compact('evaluableUsers', 'myAssessments'));
+        return compact('assessments', 'summaries', 'chartEmployees', 'aspects', 'periods', 'selectedPeriod', 'departments', 'units', 'version', 'threshold', 'selectedEmployee', 'employees', 'progressTasks', 'unitSummaries');
+    }
+
+    private function employeeData(): array
+    {
+        $user = auth()->user();
+        $period = AssessmentPeriod::current($user->work_unit_id);
+        $tasks = $period ? $period->tasks()->where('evaluator_id', $user->id)->get() : collect();
+        $evaluableUsers = User::with(['role', 'department'])->where('work_unit_id', $user->work_unit_id)->whereIn('id', $tasks->pluck('evaluatee_id'))->get()->filter(fn ($target) => $user->canEvaluate($target));
+        $myAssessments = Assessment::where('assessment_period_id', $period?->id ?? 0)->where('evaluator_id', $user->id)->pluck('evaluatee_id')->all();
+        $reminderCount = $tasks->whereNotNull('reminded_at')->whereNotIn('evaluatee_id', $myAssessments)->count();
+
+        return compact('period', 'evaluableUsers', 'myAssessments', 'reminderCount');
+    }
+
+    private function assignedPeriod(User $target): AssessmentPeriod
+    {
+        $user = auth()->user();
+        abort_unless($user->canEvaluate($target), 403);
+        $period = AssessmentPeriod::current($user->work_unit_id);
+        abort_unless($period && $period->tasks()->where('evaluator_id', $user->id)->where('evaluatee_id', $target->id)->exists(), 403, 'Tidak ada tugas penilaian yang berlangsung.');
+
+        return $period;
+    }
+
+    private function exists(AssessmentPeriod $period, User $target): bool
+    {
+        return Assessment::where('assessment_period_id', $period->id)->where('evaluator_id', auth()->id())->where('evaluatee_id', $target->id)->exists();
     }
 
     public function create(User $target)
     {
-        $user = Auth::user();
-        $roleLevel = optional($user->role)->level ?? 3;
-        $targetLevel = optional($target->role)->level ?? 3;
+        $period = $this->assignedPeriod($target);
+        if ($this->exists($period, $target)) {
+            return to_route('dashboard')->with('error', 'Anda sudah menilai pegawai ini.');
+        }
+        $aspects = $period->version->questions;
+        $version = $period->version;
+        abort_unless($aspects->isNotEmpty(), 503);
 
-        // Validation security
-        if (abs($targetLevel - $roleLevel) > 1) abort(403, 'Tidak memiliki hak menilai pegawai ini.');
-        
-        // Ensure not already evaluated
-        $exists = Assessment::where('evaluator_id', $user->id)->where('evaluatee_id', $target->id)->exists();
-        if ($exists) return redirect()->route('dashboard')->with('error', 'Anda sudah menilai pegawai ini.');
-
-        $aspects = Aspect::all();
-        return view('assessment.form', compact('target', 'aspects'));
+        return view('assessment.form', compact('target', 'period', 'aspects', 'version'));
     }
 
     public function store(Request $request, User $target)
     {
-        $user = Auth::user();
+        $period = $this->assignedPeriod($target);
+        $version = $period->version;
+        $ids = $version->questions->pluck('id')->all();
+        abort_unless(count($ids) > 0, 503);
+        $request->validate(['period_id' => ['required', 'integer', Rule::in([$period->id])], 'version_id' => ['required', 'integer', Rule::in([$version->id])]]);
+        if ($this->exists($period, $target)) {
+            return to_route('dashboard')->with('error', 'Anda sudah menilai pegawai ini.');
+        }
+        $rule = 'required|integer|min:'.$version->scale_min.'|max:'.$version->scale_max;
+        $rules = ['aspects' => ['required', 'array:'.implode(',', $ids), 'size:'.count($ids)], 'recommendation' => 'required|boolean'];
+        foreach ($ids as $id) {
+            $rules['aspects.'.$id] = $rule;
+        }
+        $data = $request->validate($rules);
+        try {
+            DB::transaction(function () use ($period, $target, $data) {
+                WorkUnit::whereKey($period->work_unit_id)->lockForUpdate()->firstOrFail();
+                $period = AssessmentPeriod::whereKey($period->id)->lockForUpdate()->firstOrFail();
+                $user = auth()->user()->fresh();
+                $target = $target->fresh();
+                abort_unless($period->acceptsSubmissions() && $user->canEvaluate($target), 403);
+                $task = $period->tasks()->where('evaluator_id', $user->id)->where('evaluatee_id', $target->id)->firstOrFail();
+                $assessment = Assessment::create(['assessment_period_id' => $period->id, 'evaluator_id' => $user->id, 'evaluatee_id' => $target->id, 'recommendation_status' => $data['recommendation'],
+                    'evaluator_name' => $task->evaluator_name, 'evaluatee_name' => $task->evaluatee_name, 'department_name' => $task->evaluatee_department, 'department_id_snapshot' => $task->evaluatee_department_id]);
+                foreach ($data['aspects'] as $id => $score) {
+                    $assessment->details()->create(['aspect_id' => $id, 'score' => $score]);
+                }
+            }, 3);
+        } catch (UniqueConstraintViolationException $e) {
+            if (! $this->exists($period, $target)) {
+                throw $e;
+            }
 
-        $request->validate([
-            'aspects' => 'required|array',
-            'aspects.*' => 'required|integer|min:1|max:10',
-            'recommendation' => 'required|boolean'
-        ]);
-
-        $assessment = Assessment::create([
-            'evaluator_id' => $user->id,
-            'evaluatee_id' => $target->id,
-            'recommendation_status' => $request->recommendation,
-        ]);
-
-        foreach ($request->aspects as $aspect_id => $score) {
-            AssessmentDetail::create([
-                'assessment_id' => $assessment->id,
-                'aspect_id' => $aspect_id,
-                'score' => $score
-            ]);
+            return to_route('dashboard')->with('error', 'Anda sudah menilai pegawai ini.');
         }
 
-        return redirect()->route('dashboard')->with('success', 'Penilaian berhasil disimpan!');
+        return to_route('dashboard')->with('success', 'Penilaian berhasil disimpan!');
+    }
+
+    public function history()
+    {
+        return to_route('dashboard')->with('error', 'Riwayat penilaian sementara belum tersedia.');
+    }
+
+    public function export(Request $request, AssessmentCalculator $calculator)
+    {
+        $request->validate(['format' => 'required|in:csv,print']);
+        $data = $this->adminData($calculator);
+        if ($request->format === 'print') {
+            return view('admin.print-summary', $data);
+        }
+
+        return response()->streamDownload(function () use ($data) {
+            $out = fopen('php://output', 'w');
+            fwrite($out, "\xEF\xBB\xBF");
+            $safe = fn ($v) => is_string($v) && preg_match('/^[\\s]*[=+@-]/u', $v) ? "'".$v : $v;
+            fputcsv($out, array_map($safe, ['OPD', 'Periode', 'Instrumen', 'Skala', 'Pegawai', 'Bidang', 'Penilai Valid', 'Dikecualikan', 'Rata-rata', $data['version']->conversion_multiplier ? 'Nilai Sementara /100' : 'Konversi Belum Ditetapkan', 'Ya', 'Tidak', ...$data['aspects']->pluck('name')->all()]));
+            foreach ($data['summaries'] as $s) {
+                fputcsv($out, array_map($safe, [$data['selectedPeriod']?->workUnit->name, $data['selectedPeriod']?->name, $data['version']->title, $data['version']->scale_min.'-'.$data['version']->scale_max, $s['employee']->name, $s['department_name'], $s['evaluator_count'], $s['excluded_count'], $s['average_score'], $s['final_score'], $s['recommendation_yes'], $s['recommendation_no'], ...$s['aspects']->pluck('average_score')->all()]));
+            }
+            fclose($out);
+        }, 'rekap-penilaian-'.($data['selectedPeriod']?->id ?? 'kosong').'.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
     }
 }

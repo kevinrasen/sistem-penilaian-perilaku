@@ -3,33 +3,47 @@
 @section('content')
 <div class="row justify-content-center">
     <div class="col-lg-8">
-        <a href="{{ route('dashboard') }}" class="btn btn-outline-secondary btn-sm mb-4 rounded-pill">
-            <i class="bi bi-arrow-left me-1"></i> Kembali ke Dashboard
+        <a href="{{ route('assessment.index') }}" class="btn btn-outline-secondary btn-sm mb-4 rounded-pill">
+            <i class="bi bi-arrow-left me-1"></i> Kembali ke Daftar Pegawai
         </a>
 
         <div class="card shadow-sm border-0 mb-4 overflow-hidden">
             <div class="bg-primary text-white p-4">
                 <div class="d-flex align-items-center">
-                    <div class="bg-white text-primary rounded-circle d-flex align-items-center justify-content-center me-3 shadow" style="width: 60px; height: 60px; font-size: 24px; font-weight: bold;">
-                        {{ substr($target->name, 0, 1) }}
-                    </div>
-                    <div>
+                    <x-avatar :user="$target" :size="60" class="me-3" />
+                    <div style="min-width: 0; overflow-wrap: anywhere">
                         <h3 class="mb-1 fw-bold">{{ $target->name }}</h3>
                         <p class="mb-0 opacity-75">
                             <i class="bi bi-briefcase-fill me-1"></i> {{ optional($target->role)->name }} 
                             | <i class="bi bi-building me-1"></i> {{ optional($target->department)->name ?? 'Semua Bidang' }}
                         </p>
+                        <a href="{{ route('profile.show', $target) }}" class="d-inline-block text-white small mt-2"><i class="bi bi-person-vcard me-1"></i>Lihat Profil Pegawai</a>
                     </div>
                 </div>
             </div>
             
             <div class="card-body p-4 bg-light text-center">
-                <p class="mb-0 small text-muted">Beri penilaian pada rentang <strong>1 (Sangat Buruk) hingga 10 (Sangat Sempurna)</strong> untuk setiap kriteria perilaku di bawah.</p>
+                <p class="mb-0 small text-muted">Beri penilaian pada rentang <strong>{{ $version->scale_min }} hingga {{ $version->scale_max }}</strong> untuk setiap kriteria perilaku di bawah.</p>
             </div>
         </div>
 
+        @if($errors->any())
+            <div class="alert alert-danger" role="alert">
+                <ul class="mb-0">
+                    @foreach($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+
         <form action="{{ route('assessment.store', $target->id) }}" method="POST">
             @csrf
+            <input type="hidden" name="period_id" value="{{ $period->id }}">
+            <input type="hidden" name="version_id" value="{{ $version->id }}">
+            <p class="small text-muted">{{ $version->title }} · Versi {{ $version->number }}</p>
+            @if($version->instructions)<p class="text-muted" style="white-space:pre-line">{{ $version->instructions }}</p>@endif
+            <p class="small text-muted">{{ $period->name }} &middot; Batas akhir {{ $period->ends_on->format('d M Y') }} WIB</p>
 
             @foreach($aspects as $aspect)
                 <div class="card border-0 shadow-sm mb-3">
@@ -37,18 +51,22 @@
                         <h5 class="fw-bold mb-2">{{ $loop->iteration }}. {{ $aspect->name }}</h5>
                         <p class="text-muted small mb-3">{{ $aspect->description }}</p>
                         
-                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
-                            <div class="d-flex justify-content-between flex-grow-1" style="max-width: 100%;">
-                                @for($i = 1; $i <= 10; $i++)
-                                    <div class="form-check form-check-inline mx-1 mb-0 custom-radio">
+                        @if($version->scale_max - $version->scale_min > 20)
+                        <label class="form-label" for="score-{{ $aspect->id }}">Nilai</label>
+                        <input class="form-control" id="score-{{ $aspect->id }}" type="number" name="aspects[{{ $aspect->id }}]" min="{{ $version->scale_min }}" max="{{ $version->scale_max }}" step="1" value="{{ old("aspects.$aspect->id") }}" required>
+                        @else
+                        <div class="rating-options">
+                                @for($i = $version->scale_min; $i <= $version->scale_max; $i++)
+                                    <div class="custom-radio" style="--score-color: {{ $i < $version->low_boundary ? '#b92e3c' : ($i < $version->high_boundary ? '#996a00' : '#146c43') }}">
                                         <input class="form-check-input visually-hidden" type="radio" name="aspects[{{ $aspect->id }}]" id="aspect_{{ $aspect->id }}_{{ $i }}" value="{{ $i }}" {{ old("aspects.$aspect->id") == $i ? 'checked' : '' }} required>
-                                        <label class="form-check-label btn btn-outline-primary rounded-circle d-flex align-items-center justify-content-center" for="aspect_{{ $aspect->id }}_{{ $i }}" style="width: 40px; height: 40px; cursor: pointer; transition: all 0.2s;">
+                                        <label class="form-check-label btn btn-outline-primary rounded-circle d-flex align-items-center justify-content-center" for="aspect_{{ $aspect->id }}_{{ $i }}" title="{{ $version->score_labels[$i] ?? $i }}">
                                             {{ $i }}
                                         </label>
+                                        @if($version->score_labels[$i] ?? null)<span class="score-meaning small" title="{{ $version->score_labels[$i] }}">{{ $version->score_labels[$i] }}</span>@endif
                                     </div>
                                 @endfor
-                            </div>
                         </div>
+                        @endif
                     </div>
                 </div>
             @endforeach
@@ -88,11 +106,19 @@
 </div>
 
 <style>
+    .rating-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(48px, 1fr)); gap: 8px; }
+    .custom-radio { display: flex; flex-direction: column; align-items: center; gap: 6px; position: relative; }
+    .score-meaning { text-align: center; overflow-wrap: anywhere; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .custom-radio label { width: 44px; height: 44px; padding: 0; flex-shrink: 0; cursor: pointer; border-color: var(--score-color); color: var(--score-color); }
+    .custom-radio input:focus-visible + label { outline: 2px solid #198754; outline-offset: 2px; }
+    @media (max-width: 1199px) {
+        .rating-options { grid-template-columns: repeat(auto-fit, minmax(48px, 1fr)); }
+    }
     /* Custom Styling for Likert Scale Radio */
     .custom-radio input:checked + label {
-        background-color: #0d6efd;
+        background-color: var(--score-color);
         color: white;
-        border-color: #0d6efd;
+        border-color: var(--score-color);
         transform: scale(1.1);
         box-shadow: 0 .5rem 1rem rgba(13,110,253,.15);
     }

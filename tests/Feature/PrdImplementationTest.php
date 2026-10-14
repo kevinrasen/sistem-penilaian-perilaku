@@ -1,0 +1,346 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Http\Controllers\EmployeeImportController;
+use App\Models\Aspect;
+use App\Models\Assessment;
+use App\Models\AssessmentPeriod;
+use App\Models\Department;
+use App\Models\Instrument;
+use App\Models\InstrumentVersion;
+use App\Models\Role;
+use App\Models\User;
+use App\Models\WorkUnit;
+use App\Services\PeriodWorkflow;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use Shuchkin\SimpleXLSXGen;
+use Tests\TestCase;
+
+class PrdImplementationTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private User $super;
+
+    private User $admin;
+
+    private User $staff;
+
+    private User $peer;
+
+    private WorkUnit $unit;
+
+    private WorkUnit $otherUnit;
+
+    private Department $department;
+
+    private Department $otherDepartment;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        foreach (['opd_admin' => 0, 'kadis' => 1, 'kabid' => 2, 'staff' => 3, 'super_admin' => -1] as $code => $level) {
+            Role::create(['code' => $code, 'name' => $code, 'level' => $level]);
+        }
+        $this->unit = WorkUnit::first();
+        $this->otherUnit = WorkUnit::create(['code' => 'DISDIK', 'name' => 'Dinas Pendidikan', 'is_active' => true]);
+        $this->department = Department::create(['name' => 'E-Government', 'code' => 'EGOV', 'work_unit_id' => $this->unit->id]);
+        $this->otherDepartment = Department::create(['name' => 'Pendidikan Dasar', 'code' => 'DASAR', 'work_unit_id' => $this->otherUnit->id]);
+        $this->super = $this->account('super_admin', null, null);
+        $this->admin = $this->account('opd_admin', $this->unit, null);
+        $this->staff = $this->account('staff', $this->unit, $this->department);
+        $this->peer = $this->account('staff', $this->unit, $this->department);
+        for ($i = 1; $i <= 10; $i++) {
+            Aspect::create(['name' => 'Aspek awal '.$i, 'position' => $i]);
+        }
+        Storage::fake('local');
+    }
+
+    private function account(string $role, ?WorkUnit $unit, ?Department $department): User
+    {
+        return User::factory()->create(['role_id' => Role::where('code', $role)->value('id'), 'work_unit_id' => $unit?->id, 'department_id' => $department?->id]);
+    }
+
+    private function period(?WorkUnit $unit = null, ?InstrumentVersion $version = null, ?array $participants = null): AssessmentPeriod
+    {
+        $period = AssessmentPeriod::create(['name' => 'Periode '.$unit?->code, 'work_unit_id' => ($unit ?? $this->unit)->id,
+            'instrument_version_id' => ($version ?? InstrumentVersion::first())->id,
+            'starts_on' => now('Asia/Jakarta')->subDay(), 'ends_on' => now('Asia/Jakarta')->addDays(7)]);
+        $period->participants()->sync($participants ?? [$this->staff->id, $this->peer->id]);
+        app(PeriodWorkflow::class)->transition($period, 'open');
+
+        return $period->fresh();
+    }
+
+    private function scores(AssessmentPeriod $period, int $score = 8): array
+    {
+        return ['period_id' => $period->id, 'version_id' => $period->instrument_version_id,
+            'aspects' => $period->version->questions->pluck('id')->mapWithKeys(fn ($id) => [$id => $score])->all(), 'recommendation' => 1];
+    }
+
+    private function instrumentData(string $code = 'UJI'): array
+    {
+        return ['code' => $code, 'name' => 'Instrumen Lima', 'scale_min' => 1, 'scale_max' => 5, 'low_boundary' => 3, 'high_boundary' => 4,
+            'score_labels' => ['1' => 'Buruk', '5' => 'Baik'], 'questions' => array_map(fn ($i) => ['name' => 'Pertanyaan '.$i], range(1, 5))];
+    }
+
+    public function test_super_admin_management_pages_render_and_local_admin_is_read_only(): void
+    {
+        $routes = ['admin.units.index', 'admin.units.create', 'admin.instruments.index', 'admin.instruments.create',
+            'admin.employees.index', 'admin.employees.create', 'admin.employees.import', 'admin.periods.index', 'admin.periods.create'];
+        foreach ($routes as $route) {
+            $this->actingAs($this->super)->get(route($route))->assertOk();
+            $this->actingAs($this->admin)->get(route($route))->assertForbidden();
+        }
+        foreach (['admin.units.store', 'admin.instruments.store', 'admin.employees.store', 'admin.periods.store', 'admin.employees.preview', 'admin.employees.confirm'] as $route) {
+            $this->post(route($route), [])->assertForbidden();
+        }
+        $this->get(route('dashboard'))->assertOk()->assertDontSee('Manajemen Pegawai')->assertDontSee('Riwayat Penilaian')->assertDontSee('Kelola Periode');
+        $this->actingAs($this->super)->get(route('dashboard'))->assertOk()->assertSee('Manajemen Instrumen')->assertSee('Perangkat Daerah');
+    }
+
+    public function test_local_admin_cannot_read_other_opd_pages_ids_exports_profiles_or_logo(): void
+    {
+        $a = $this->account('staff', $this->otherUnit, $this->otherDepartment);
+        $b = $this->account('staff', $this->otherUnit, $this->otherDepartment);
+        $period = $this->period($this->otherUnit, null, [$a->id, $b->id]);
+        $this->actingAs($a)->post(route('assessment.store', $b), $this->scores($period))->assertSessionHas('success');
+        foreach (['dashboard', 'admin.visualizations', 'admin.summary', 'admin.reports', 'admin.monitoring'] as $route) {
+            $this->actingAs($this->admin)->get(route($route, ['unit' => $this->otherUnit->id]))->assertForbidden();
+            $this->get(route($route, ['period' => $period->id]))->assertForbidden();
+            $this->get(route($route))->assertOk()->assertDontSee($b->name)->assertDontSee($this->otherUnit->name);
+        }
+        $this->get(route('admin.visualizations', ['employee' => $b->id]))->assertForbidden();
+        $this->get(route('admin.summary', ['department' => $this->otherDepartment->id]))->assertForbidden();
+        foreach (['csv', 'print'] as $format) {
+            $this->get(route('admin.summary.export', ['period' => $period->id, 'format' => $format]))->assertForbidden();
+        }
+        $this->get(route('profile.show', $b))->assertForbidden();
+        $this->get(route('profile.photo', $b))->assertForbidden();
+        $this->get(route('organization.logo', $this->otherUnit))->assertForbidden();
+        $this->assertFalse($this->staff->canEvaluate($b));
+        $kadis = $this->account('kadis', $this->unit, null);
+        $kabid = $this->account('kabid', $this->otherUnit, $this->otherDepartment);
+        $this->assertFalse($kadis->canEvaluate($kabid));
+    }
+
+    public function test_dynamic_version_scale_questions_raw_mean_and_immutable_published_versions(): void
+    {
+        $this->actingAs($this->super)->post(route('admin.instruments.store'), $this->instrumentData())->assertSessionHasNoErrors();
+        $version = Instrument::where('code', 'UJI')->firstOrFail()->versions()->first();
+        $this->get(route('admin.instruments.edit', $version))->assertOk();
+        $this->post(route('admin.instruments.publish', $version))->assertSessionHasNoErrors();
+        $this->get(route('admin.instruments.edit', $version))->assertForbidden();
+        $this->put(route('admin.instruments.update', $version), $this->instrumentData())->assertForbidden();
+        $period = $this->period(null, $version->fresh());
+        $this->actingAs($this->staff)->get(route('assessment.create', $this->peer))->assertOk()->assertSee('Pertanyaan 5')->assertDontSee('Aspek awal');
+        $bad = $this->scores($period, 6);
+        $this->postJson(route('assessment.store', $this->peer), $bad)->assertUnprocessable();
+        $this->post(route('assessment.store', $this->peer), $this->scores($period, 4))->assertSessionHas('success');
+        $this->assertDatabaseCount('assessment_details', 5);
+        $this->actingAs($this->admin)->get(route('admin.visualizations', ['period' => $period->id, 'employee' => $this->peer->id]))->assertOk()
+            ->assertSee('id="employee-radar-chart"', false)->assertViewHas('summaries', fn ($s) => $s->count() === 1 && $s[0]['average_score'] === 4.0 && $s[0]['final_score'] === null && $s[0]['aspects']->count() === 5);
+        $oldIds = $version->questions->pluck('id')->all();
+        $this->actingAs($this->super)->post(route('admin.instruments.clone', $version))->assertSessionHasNoErrors();
+        $copy = $version->instrument->versions()->orderByDesc('number')->first();
+        $this->put(route('admin.instruments.update', $copy), $this->instrumentData())->assertSessionHasNoErrors();
+        $this->assertSame($oldIds, $version->fresh()->questions->pluck('id')->all());
+        $this->assertSame(5, Assessment::first()->details()->count());
+        $this->assertNull($copy->fresh()->conversion_multiplier);
+    }
+
+    public function test_different_opds_can_open_concurrently_but_not_two_periods_in_one_opd(): void
+    {
+        $first = $this->period();
+        $a = $this->account('staff', $this->otherUnit, $this->otherDepartment);
+        $b = $this->account('staff', $this->otherUnit, $this->otherDepartment);
+        $second = $this->period($this->otherUnit, null, [$a->id, $b->id]);
+        $this->assertSame($first->id, AssessmentPeriod::current($this->unit->id)->id);
+        $this->assertSame($second->id, AssessmentPeriod::current($this->otherUnit->id)->id);
+        $draft = AssessmentPeriod::create(['name' => 'Konflik', 'work_unit_id' => $this->unit->id, 'instrument_version_id' => 1, 'starts_on' => now()->toDateString(), 'ends_on' => now()->addDay()->toDateString()]);
+        $draft->participants()->sync([$this->staff->id, $this->peer->id]);
+        $this->actingAs($this->super)->patchJson(route('admin.periods.transition', $draft), ['status' => 'open'])->assertUnprocessable();
+        $this->actingAs($this->staff)->get(route('assessment.create', $b))->assertForbidden();
+    }
+
+    public function test_scale_boundaries_labels_and_opd_specific_instruments_are_validated(): void
+    {
+        $this->actingAs($this->super);
+        $data = $this->instrumentData('OPD-SPECIFIC');
+        $data['work_unit_id'] = $this->otherUnit->id;
+        $this->postJson(route('admin.instruments.store'), array_replace($data, ['scale_max' => 1]))->assertUnprocessable();
+        $this->postJson(route('admin.instruments.store'), array_replace($data, ['low_boundary' => 3.999]))->assertUnprocessable();
+        $this->postJson(route('admin.instruments.store'), array_replace($data, ['score_labels' => ['1.5' => 'Tidak sah']]))->assertUnprocessable();
+        $this->assertDatabaseMissing('instruments', ['code' => 'OPD-SPECIFIC']);
+        $this->post(route('admin.instruments.store'), array_replace($data, ['low_boundary' => 2.25]))->assertSessionHasNoErrors();
+        $version = Instrument::where('code', 'OPD-SPECIFIC')->firstOrFail()->versions()->first();
+        $this->assertSame(2.25, $version->low_boundary);
+        $this->post(route('admin.instruments.publish', $version))->assertSessionHasNoErrors();
+        $this->postJson(route('admin.periods.store'), ['name' => 'Salah OPD', 'work_unit_id' => $this->unit->id, 'instrument_version_id' => $version->id, 'starts_on' => now()->toDateString(), 'ends_on' => now()->addDay()->toDateString(), 'participants' => [$this->staff->id, $this->peer->id]])->assertUnprocessable();
+    }
+
+    public function test_monitoring_groups_evaluators_paginates_groups_and_filters_snapshot_level(): void
+    {
+        $participants = [$this->staff->id, $this->peer->id];
+        for ($i = 0; $i < 10; $i++) {
+            $participants[] = $this->account('staff', $this->unit, $this->department)->id;
+        }
+        $period = $this->period(null, null, $participants);
+        $this->actingAs($this->admin)->get(route('admin.monitoring', ['period' => $period->id, 'per_page' => 10]))->assertOk()
+            ->assertViewHas('groups', fn ($g) => $g->total() === 12 && $g->count() === 10 && $g[0]['tasks']->count() === 11)
+            ->assertViewHas('scopedTasks', fn ($t) => $t->count() === 132);
+        $this->get(route('admin.monitoring', ['period' => $period->id, 'page' => 2]))->assertOk()->assertViewHas('groups', fn ($g) => $g->count() === 2);
+        $this->getJson(route('admin.monitoring', ['per_page' => 12]))->assertUnprocessable();
+        $this->get(route('admin.monitoring', ['period' => $period->id, 'level' => 2]))->assertOk()->assertViewHas('groups', fn ($g) => $g->total() === 0);
+        app(PeriodWorkflow::class)->transition($period, 'closed');
+        $this->staff->update(['role_id' => Role::where('code', 'kabid')->value('id')]);
+        $this->get(route('admin.monitoring', ['period' => $period->id, 'level' => 3]))->assertViewHas('groups', fn ($g) => $g->total() === 12);
+    }
+
+    private function importFile(array $rows): UploadedFile
+    {
+        return UploadedFile::fake()->createWithContent('pegawai.xlsx', (string) SimpleXLSXGen::fromArray([EmployeeImportController::HEADERS, ...$rows]));
+    }
+
+    private function importRow(string $email = 'baru@example.com', string $nip = '001234567890123456'): array
+    {
+        return ['Pegawai Baru', '<raw>'.$nip.'</raw>', $email, $this->unit->code, $this->department->code, 'staff', 'aktif'];
+    }
+
+    public function test_excel_import_previews_then_confirms_atomic_inactive_accounts_and_preserves_nip(): void
+    {
+        $this->actingAs($this->super)->get(route('admin.employees.template'))->assertOk()->assertHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        $this->post(route('admin.employees.preview'), ['unit' => $this->unit->id, 'mode' => 'create', 'file' => $this->importFile([$this->importRow()])])->assertSessionHasNoErrors()->assertRedirect(route('admin.employees.import'));
+        $preview = session('employee_import');
+        $this->assertTrue($preview['valid'], json_encode($preview['rows']));
+        $this->assertDatabaseMissing('users', ['email' => 'baru@example.com']);
+        $this->get(route('admin.employees.import'))->assertOk()->assertSee('Pratinjau 1 Baris');
+        $this->post(route('admin.employees.confirm'), ['token' => $preview['token']])->assertSessionHas('success');
+        $this->assertDatabaseHas('users', ['email' => 'baru@example.com', 'nip' => '001234567890123456', 'work_unit_id' => $this->unit->id, 'is_active' => false]);
+        $imported = User::where('email', 'baru@example.com')->firstOrFail();
+        $activation = ['name' => $imported->name, 'email' => $imported->email, 'nip' => $imported->nip, 'role_id' => $imported->role_id, 'work_unit_id' => $imported->work_unit_id, 'department_id' => $imported->department_id, 'is_active' => true];
+        $this->putJson(route('admin.employees.update', $imported), $activation)->assertUnprocessable()->assertJsonValidationErrors('password');
+        $this->put(route('admin.employees.update', $imported), $activation + ['password' => 'initial-password-123', 'password_confirmation' => 'initial-password-123'])->assertSessionHasNoErrors();
+        $this->assertFalse($imported->fresh()->requires_password_setup);
+        $this->assertTrue($imported->fresh()->is_active);
+        $this->post(route('admin.employees.confirm'), ['token' => $preview['token']])->assertStatus(419);
+    }
+
+    public function test_excel_rejects_duplicate_rows_and_revalidates_before_commit_without_partial_writes(): void
+    {
+        $this->actingAs($this->super)->post(route('admin.employees.preview'), ['unit' => $this->unit->id, 'mode' => 'create', 'file' => $this->importFile([$this->importRow(), $this->importRow()])])->assertRedirect();
+        $preview = session('employee_import');
+        $this->assertFalse($preview['valid']);
+        $this->post(route('admin.employees.confirm'), ['token' => $preview['token']])->assertUnprocessable();
+        $this->assertDatabaseMissing('users', ['email' => 'baru@example.com']);
+        $rows = [$this->importRow(), $this->importRow('dua@example.com', '009876543210987654')];
+        $this->post(route('admin.employees.preview'), ['unit' => $this->unit->id, 'mode' => 'create', 'file' => $this->importFile($rows)])->assertRedirect();
+        $preview = session('employee_import');
+        $this->assertTrue($preview['valid']);
+        $this->account('staff', $this->unit, $this->department)->update(['email' => 'dua@example.com']);
+        $this->post(route('admin.employees.confirm'), ['token' => $preview['token']])->assertUnprocessable();
+        $this->assertDatabaseMissing('users', ['email' => 'baru@example.com']);
+    }
+
+    public function test_excel_disallows_elevated_roles_other_opds_numeric_nip_and_formulas(): void
+    {
+        $row = $this->importRow();
+        $row[1] = 12345;
+        $row[3] = $this->otherUnit->code;
+        $row[5] = 'super_admin';
+        $this->actingAs($this->super)->post(route('admin.employees.preview'), ['unit' => $this->unit->id, 'mode' => 'create', 'file' => $this->importFile([$row])])->assertRedirect();
+        $this->assertFalse(session('employee_import')['valid']);
+        $this->assertGreaterThanOrEqual(3, count(session('employee_import')['rows'][0]['errors']));
+        $row = $this->importRow();
+        $row[0] = '<f>1+1</f>';
+        $this->post(route('admin.employees.preview'), ['unit' => $this->unit->id, 'mode' => 'create', 'file' => $this->importFile([$row])])->assertSessionHasErrors('file');
+    }
+
+    public function test_nip_is_unique_read_only_to_owner_hidden_from_peer_and_bio_removed(): void
+    {
+        $nip = '000123456789012345';
+        $this->staff->update(['nip' => $nip]);
+        $this->actingAs($this->staff)->get(route('profile.edit'))->assertOk()->assertSee($nip)->assertDontSee('name="nip"', false)->assertDontSee('Bio Singkat');
+        $this->patch(route('profile.update'), ['nip' => '999', 'bio' => 'Not allowed'])->assertSessionHasNoErrors();
+        $this->assertSame($nip, $this->staff->fresh()->nip);
+        $this->assertNull($this->staff->fresh()->bio);
+        $this->actingAs($this->peer)->get(route('profile.show', $this->staff))->assertOk()->assertDontSee($nip);
+        $this->actingAs($this->admin)->get(route('profile.show', $this->staff))->assertOk()->assertSee($nip);
+        $data = ['name' => $this->peer->name, 'email' => $this->peer->email, 'nip' => $nip, 'work_unit_id' => $this->unit->id, 'department_id' => $this->department->id, 'role_id' => $this->peer->role_id, 'is_active' => true];
+        $this->actingAs($this->super)->putJson(route('admin.employees.update', $this->peer), $data)->assertUnprocessable()->assertJsonValidationErrors('nip');
+    }
+
+    public function test_history_disabled_for_all_roles_without_deleting_reports_and_public_landing_has_no_data(): void
+    {
+        $period = $this->period();
+        $this->actingAs($this->staff)->post(route('assessment.store', $this->peer), $this->scores($period))->assertSessionHas('success');
+        foreach ([$this->staff, $this->admin, $this->super] as $user) {
+            $this->actingAs($user)->get(route('admin.history'))->assertRedirect(route('dashboard'));
+            $this->get(route('dashboard'))->assertDontSee('Riwayat Penilaian');
+        }
+        $this->assertDatabaseCount('assessments', 1);
+        $this->assertDatabaseCount('assessment_details', 10);
+        auth()->logout();
+        $this->get('/')->assertOk()->assertSee('Masuk ke Sistem')->assertDontSee($this->staff->name)->assertDontSee('appSidebar')->assertDontSee('Register');
+    }
+
+    public function test_retiring_version_preserves_running_period_and_rejects_new_application(): void
+    {
+        $period = $this->period();
+        $this->actingAs($this->super)->post(route('admin.instruments.retire', $period->version))->assertSessionHasNoErrors();
+        $this->assertSame('retired', $period->version->fresh()->status);
+        $this->actingAs($this->staff)->post(route('assessment.store', $this->peer), $this->scores($period))->assertSessionHas('success');
+        $this->actingAs($this->super)->postJson(route('admin.periods.store'), ['name' => 'Not available', 'work_unit_id' => $this->unit->id, 'instrument_version_id' => $period->instrument_version_id, 'starts_on' => now()->toDateString(), 'ends_on' => now()->addDay()->toDateString(), 'participants' => [$this->staff->id, $this->peer->id]])->assertUnprocessable();
+        $this->get(route('admin.instruments.index'))->assertOk()->assertSee('Nonaktif / Dikunci');
+    }
+
+    public function test_historical_data_remains_owned_by_original_opd_after_employee_moves(): void
+    {
+        $period = $this->period();
+        $oldName = $this->peer->name;
+        $this->actingAs($this->staff)->post(route('assessment.store', $this->peer), $this->scores($period))->assertSessionHas('success');
+        app(PeriodWorkflow::class)->transition($period, 'closed');
+        $this->peer->update(['work_unit_id' => $this->otherUnit->id, 'department_id' => $this->otherDepartment->id, 'name' => 'Nama OPD Baru', 'nip' => '001111111111111111']);
+        $this->actingAs($this->admin)->get(route('admin.visualizations', ['period' => $period->id, 'employee' => $this->peer->id]))->assertOk()->assertSee($oldName)->assertDontSee('Nama OPD Baru')->assertDontSee('001111111111111111');
+        $otherAdmin = $this->account('opd_admin', $this->otherUnit, null);
+        $this->actingAs($otherAdmin)->get(route('admin.summary', ['period' => $period->id]))->assertForbidden();
+        $this->get(route('admin.summary'))->assertOk()->assertViewHas('summaries', fn ($s) => $s->isEmpty());
+    }
+
+    public function test_units_subunits_and_period_assignments_enforce_hierarchy_and_active_status(): void
+    {
+        $this->actingAs($this->super)->post(route('admin.units.store'), ['code' => 'BARU', 'name' => 'Perangkat Daerah Baru', 'is_active' => true])->assertSessionHasNoErrors();
+        $unit = WorkUnit::where('code', 'BARU')->firstOrFail();
+        $this->postJson(route('admin.units.store'), ['code' => 'BARU', 'name' => 'Duplikat', 'is_active' => true])->assertUnprocessable();
+        $this->post(route('admin.units.department', $unit), ['code' => 'EGOV', 'name' => 'Subunit Baru', 'is_active' => true])->assertSessionHasNoErrors();
+        $this->postJson(route('admin.units.department', $unit), ['code' => 'EGOV', 'name' => 'Duplikat', 'is_active' => true])->assertUnprocessable();
+        $this->postJson(route('admin.units.department', $unit), ['id' => $this->department->id, 'code' => 'OTHER', 'name' => 'Bukan milik OPD', 'is_active' => true])->assertNotFound();
+        $data = ['name' => 'Salah Bidang', 'email' => 'wrong@example.com', 'password' => 'new-password-123', 'password_confirmation' => 'new-password-123', 'work_unit_id' => $this->unit->id, 'department_id' => $this->otherDepartment->id, 'role_id' => $this->staff->role_id, 'is_active' => true];
+        $this->postJson(route('admin.employees.store'), $data)->assertUnprocessable()->assertJsonValidationErrors('department_id');
+        $period = $this->period();
+        $this->putJson(route('admin.units.update', $this->unit), ['code' => $this->unit->code, 'name' => $this->unit->name, 'is_active' => false])->assertUnprocessable();
+        $this->postJson(route('admin.units.department', $this->unit), ['id' => $this->department->id, 'code' => $this->department->code, 'name' => $this->department->name, 'is_active' => false])->assertUnprocessable();
+        $this->actingAs($this->admin)->post(route('admin.monitoring.remind', $period))->assertForbidden();
+        $this->patch(route('admin.instruments.status', Instrument::first()), ['is_active' => false])->assertForbidden();
+    }
+
+    public function test_import_update_preserves_password_and_batch_limits_never_truncate_silently(): void
+    {
+        $hash = $this->staff->password;
+        $row = $this->importRow($this->staff->email);
+        $row[0] = 'Nama dari Excel';
+        $this->actingAs($this->super)->post(route('admin.employees.preview'), ['unit' => $this->unit->id, 'mode' => 'update', 'file' => $this->importFile([$row])])->assertSessionHasNoErrors();
+        $preview = session('employee_import');
+        $this->assertTrue($preview['valid']);
+        $this->post(route('admin.employees.confirm'), ['token' => $preview['token']])->assertSessionHas('success');
+        $this->assertSame($hash, $this->staff->fresh()->password);
+        $this->assertSame('Nama dari Excel', $this->staff->fresh()->name);
+        $this->post(route('admin.employees.preview'), ['unit' => $this->unit->id, 'mode' => 'create', 'file' => $this->importFile(array_fill(0, 501, $this->importRow()))])->assertSessionHasErrors('file');
+        $this->assertNull(session('employee_import'));
+        $this->assertDatabaseMissing('users', ['email' => 'baru@example.com']);
+        $this->post(route('admin.employees.preview'), ['unit' => $this->unit->id, 'mode' => 'create', 'file' => UploadedFile::fake()->create('large.xlsx', 2049)])->assertSessionHasErrors('file');
+    }
+}

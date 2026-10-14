@@ -13,11 +13,21 @@ class Assessment extends Model
         'evaluator_id',
         'evaluatee_id',
         'recommendation_status',
+        'assessment_period_id',
+        'evaluator_name',
+        'evaluatee_name',
+        'department_name',
+        'department_id_snapshot',
     ];
 
     public function evaluator()
     {
         return $this->belongsTo(User::class, 'evaluator_id');
+    }
+
+    public function period()
+    {
+        return $this->belongsTo(AssessmentPeriod::class, 'assessment_period_id');
     }
 
     public function evaluatee()

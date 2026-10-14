@@ -7,7 +7,7 @@
             <div class="bg-primary text-white d-inline-flex p-3 rounded-circle mb-3 shadow">
                 <i class="bi bi-person-circle fs-1"></i>
             </div>
-            <h2 class="fw-bold">Sign In</h2>
+            <h2 class="fw-bold">Login</h2>
             <p class="text-muted">Masukkan email dan password untuk melanjutkan</p>
         </div>
 
@@ -17,7 +17,7 @@
                     @csrf
 
                     <div class="mb-4">
-                        <label for="email" class="form-label fw-semibold text-secondary">Email Address</label>
+                        <label for="email" class="form-label fw-semibold text-secondary">Email</label>
                         <div class="input-group">
                             <span class="input-group-text bg-light border-end-0"><i class="bi bi-envelope"></i></span>
                             <input id="email" type="email" class="form-control border-start-0 ps-0 bg-light @error('email') is-invalid @enderror" name="email" value="{{ old('email') }}" required autofocus placeholder="nama@bekasi.go.id">
@@ -31,7 +31,7 @@
                         <label for="password" class="form-label fw-semibold text-secondary">Password</label>
                         <div class="input-group">
                             <span class="input-group-text bg-light border-end-0"><i class="bi bi-lock"></i></span>
-                            <input id="password" type="password" class="form-control border-start-0 ps-0 bg-light @error('password') is-invalid @enderror" name="password" required placeholder="••••••••">
+                            <input id="password" type="password" class="form-control border-start-0 ps-0 bg-light @error('password') is-invalid @enderror" name="password" required placeholder="Password">
                         </div>
                     </div>
 
@@ -45,7 +45,7 @@
         </div>
         
         <div class="text-center mt-4 text-muted small">
-            &copy; {{ date('Y') }} DISKOMINFOSTANDI Kota Bekasi.
+            &copy; {{ date('Y') }} BKPSDM &middot; Pemerintah Kota Bekasi.
         </div>
     </div>
 </div>

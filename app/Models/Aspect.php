@@ -9,7 +9,7 @@ class Aspect extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['name', 'description'];
+    protected $fillable = ['name', 'description', 'instrument_version_id', 'position'];
 
     public function assessmentDetails()
     {
