@@ -1,4 +1,5 @@
 @extends('layouts.app')
+@section('page-title', 'Form Penilaian')
 
 @section('content')
 <div class="row justify-content-center">

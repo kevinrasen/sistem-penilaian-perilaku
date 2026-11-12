@@ -1,0 +1,2159 @@
+{
+  "meta": {
+    "purpose": "Synthetic UI prototype only; not production data.",
+    "demo_now": "2026-11-12T10:00:00+07:00",
+    "timezone": "Asia/Jakarta",
+    "persistence": "in-memory; reset on refresh",
+    "expected": {
+      "users": 19,
+      "work_units": 2,
+      "departments": 6,
+      "versions": 6,
+      "assessments": 11,
+      "diskom_open_tasks": 20,
+      "diskom_open_completed": 6,
+      "disdik_open_tasks": 8,
+      "disdik_open_completed": 3,
+      "diskom_staff1_average": 6.5,
+      "diskom_staff1_legacy_conversion": 65,
+      "disdik_staff1_average": 3,
+      "disdik_staff1_conversion": null
+    }
+  },
+  "roles": [
+    {
+      "code": "super_admin",
+      "level": -1,
+      "label": "Super Admin BKPSDM"
+    },
+    {
+      "code": "opd_admin",
+      "level": 0,
+      "label": "Admin OPD"
+    },
+    {
+      "code": "kadis",
+      "level": 1,
+      "label": "Kadis"
+    },
+    {
+      "code": "kabid",
+      "level": 2,
+      "label": "Kabid"
+    },
+    {
+      "code": "staff",
+      "level": 3,
+      "label": "Staff"
+    }
+  ],
+  "work_units": [
+    {
+      "id": 1,
+      "code": "DISKOMINFOSTANDI",
+      "name": "DISKOMINFOSTANDI Kota Bekasi",
+      "is_active": true,
+      "logo_asset": null
+    },
+    {
+      "id": 2,
+      "code": "DISDIK",
+      "name": "Dinas Pendidikan Kota Bekasi",
+      "is_active": true,
+      "logo_asset": null
+    }
+  ],
+  "departments": [
+    {
+      "id": 11,
+      "work_unit_id": 1,
+      "code": "EGOV",
+      "name": "Bidang E-Government",
+      "is_active": true
+    },
+    {
+      "id": 12,
+      "work_unit_id": 1,
+      "code": "STAT",
+      "name": "Bidang Statistik",
+      "is_active": true
+    },
+    {
+      "id": 13,
+      "work_unit_id": 1,
+      "code": "KOM",
+      "name": "Bidang Komunikasi Publik",
+      "is_active": true
+    },
+    {
+      "id": 14,
+      "work_unit_id": 1,
+      "code": "PERSANDI",
+      "name": "Bidang Persandian dan Keamanan Informasi",
+      "is_active": true
+    },
+    {
+      "id": 21,
+      "work_unit_id": 2,
+      "code": "DASAR",
+      "name": "Bidang Pendidikan Dasar",
+      "is_active": true
+    },
+    {
+      "id": 22,
+      "work_unit_id": 2,
+      "code": "PAUD",
+      "name": "Bidang PAUD",
+      "is_active": true
+    }
+  ],
+  "users": [
+    {
+      "id": 1,
+      "name": "BKPSDM Demo",
+      "email": "demo1@example.test",
+      "nip": null,
+      "role_code": "super_admin",
+      "work_unit_id": null,
+      "department_id": null,
+      "is_active": true,
+      "requires_password_setup": false,
+      "nickname": null,
+      "phone": null,
+      "photo_asset": null
+    },
+    {
+      "id": 2,
+      "name": "Admin Diskom Demo",
+      "email": "demo2@example.test",
+      "nip": null,
+      "role_code": "opd_admin",
+      "work_unit_id": 1,
+      "department_id": null,
+      "is_active": true,
+      "requires_password_setup": false,
+      "nickname": null,
+      "phone": null,
+      "photo_asset": null
+    },
+    {
+      "id": 3,
+      "name": "Kadis Diskom Demo",
+      "email": "demo3@example.test",
+      "nip": "000000000000000003",
+      "role_code": "kadis",
+      "work_unit_id": 1,
+      "department_id": null,
+      "is_active": true,
+      "requires_password_setup": false,
+      "nickname": null,
+      "phone": null,
+      "photo_asset": null
+    },
+    {
+      "id": 4,
+      "name": "Kabid E-Government Demo",
+      "email": "demo4@example.test",
+      "nip": "000000000000000004",
+      "role_code": "kabid",
+      "work_unit_id": 1,
+      "department_id": 11,
+      "is_active": true,
+      "requires_password_setup": false,
+      "nickname": null,
+      "phone": null,
+      "photo_asset": null
+    },
+    {
+      "id": 5,
+      "name": "Staff 1 E-Government Demo",
+      "email": "demo5@example.test",
+      "nip": "000000000000000005",
+      "role_code": "staff",
+      "work_unit_id": 1,
+      "department_id": 11,
+      "is_active": true,
+      "requires_password_setup": false,
+      "nickname": null,
+      "phone": null,
+      "photo_asset": null
+    },
+    {
+      "id": 6,
+      "name": "Staff 2 E-Government Demo",
+      "email": "demo6@example.test",
+      "nip": "000000000000000006",
+      "role_code": "staff",
+      "work_unit_id": 1,
+      "department_id": 11,
+      "is_active": true,
+      "requires_password_setup": false,
+      "nickname": null,
+      "phone": null,
+      "photo_asset": null
+    },
+    {
+      "id": 7,
+      "name": "Kabid Statistik Demo",
+      "email": "demo7@example.test",
+      "nip": "000000000000000007",
+      "role_code": "kabid",
+      "work_unit_id": 1,
+      "department_id": 12,
+      "is_active": true,
+      "requires_password_setup": false,
+      "nickname": null,
+      "phone": null,
+      "photo_asset": null
+    },
+    {
+      "id": 8,
+      "name": "Staff Statistik Demo",
+      "email": "demo8@example.test",
+      "nip": "000000000000000008",
+      "role_code": "staff",
+      "work_unit_id": 1,
+      "department_id": 12,
+      "is_active": true,
+      "requires_password_setup": false,
+      "nickname": null,
+      "phone": null,
+      "photo_asset": null
+    },
+    {
+      "id": 9,
+      "name": "Kabid Komunikasi Publik Demo",
+      "email": "demo9@example.test",
+      "nip": "000000000000000009",
+      "role_code": "kabid",
+      "work_unit_id": 1,
+      "department_id": 13,
+      "is_active": true,
+      "requires_password_setup": false,
+      "nickname": null,
+      "phone": null,
+      "photo_asset": null
+    },
+    {
+      "id": 10,
+      "name": "Staff Komunikasi Publik Demo",
+      "email": "demo10@example.test",
+      "nip": "000000000000000010",
+      "role_code": "staff",
+      "work_unit_id": 1,
+      "department_id": 13,
+      "is_active": true,
+      "requires_password_setup": false,
+      "nickname": null,
+      "phone": null,
+      "photo_asset": null
+    },
+    {
+      "id": 11,
+      "name": "Kabid Persandian Demo",
+      "email": "demo11@example.test",
+      "nip": "000000000000000011",
+      "role_code": "kabid",
+      "work_unit_id": 1,
+      "department_id": 14,
+      "is_active": true,
+      "requires_password_setup": false,
+      "nickname": null,
+      "phone": null,
+      "photo_asset": null
+    },
+    {
+      "id": 12,
+      "name": "Staff Persandian Demo",
+      "email": "demo12@example.test",
+      "nip": "000000000000000012",
+      "role_code": "staff",
+      "work_unit_id": 1,
+      "department_id": 14,
+      "is_active": true,
+      "requires_password_setup": false,
+      "nickname": null,
+      "phone": null,
+      "photo_asset": null
+    },
+    {
+      "id": 13,
+      "name": "Admin Disdik Demo",
+      "email": "demo13@example.test",
+      "nip": null,
+      "role_code": "opd_admin",
+      "work_unit_id": 2,
+      "department_id": null,
+      "is_active": true,
+      "requires_password_setup": false,
+      "nickname": null,
+      "phone": null,
+      "photo_asset": null
+    },
+    {
+      "id": 14,
+      "name": "Kadis Disdik Demo",
+      "email": "demo14@example.test",
+      "nip": "000000000000000014",
+      "role_code": "kadis",
+      "work_unit_id": 2,
+      "department_id": null,
+      "is_active": true,
+      "requires_password_setup": false,
+      "nickname": null,
+      "phone": null,
+      "photo_asset": null
+    },
+    {
+      "id": 15,
+      "name": "Kabid Pendidikan Dasar Demo",
+      "email": "demo15@example.test",
+      "nip": "000000000000000015",
+      "role_code": "kabid",
+      "work_unit_id": 2,
+      "department_id": 21,
+      "is_active": true,
+      "requires_password_setup": false,
+      "nickname": null,
+      "phone": null,
+      "photo_asset": null
+    },
+    {
+      "id": 16,
+      "name": "Staff 1 Pendidikan Dasar Demo",
+      "email": "demo16@example.test",
+      "nip": "000000000000000016",
+      "role_code": "staff",
+      "work_unit_id": 2,
+      "department_id": 21,
+      "is_active": true,
+      "requires_password_setup": false,
+      "nickname": null,
+      "phone": null,
+      "photo_asset": null
+    },
+    {
+      "id": 17,
+      "name": "Staff 2 Pendidikan Dasar Demo",
+      "email": "demo17@example.test",
+      "nip": "000000000000000017",
+      "role_code": "staff",
+      "work_unit_id": 2,
+      "department_id": 21,
+      "is_active": true,
+      "requires_password_setup": false,
+      "nickname": null,
+      "phone": null,
+      "photo_asset": null
+    },
+    {
+      "id": 18,
+      "name": "Staff Nonaktif Demo",
+      "email": "demo18@example.test",
+      "nip": "000000000000000018",
+      "role_code": "staff",
+      "work_unit_id": 1,
+      "department_id": 11,
+      "is_active": false,
+      "requires_password_setup": false,
+      "nickname": null,
+      "phone": null,
+      "photo_asset": null
+    },
+    {
+      "id": 19,
+      "name": "Staff Hasil Impor Demo",
+      "email": "demo19@example.test",
+      "nip": "000000000000000019",
+      "role_code": "staff",
+      "work_unit_id": 1,
+      "department_id": 11,
+      "is_active": false,
+      "requires_password_setup": true,
+      "nickname": null,
+      "phone": null,
+      "photo_asset": null
+    }
+  ],
+  "instruments": [
+    {
+      "id": 100,
+      "code": "PERILAKU-DEMO",
+      "name": "Instrumen Perilaku Demo",
+      "work_unit_id": null,
+      "is_active": true,
+      "description": "Contoh desain, bukan instrumen resmi instansi."
+    },
+    {
+      "id": 200,
+      "code": "DISDIK-DEMO",
+      "name": "Instrumen Disdik Demo",
+      "work_unit_id": 2,
+      "is_active": true,
+      "description": "Contoh skala berbeda untuk menguji isolasi dan konteks hasil."
+    },
+    {
+      "id": 300,
+      "code": "DUA-ASPEK-DEMO",
+      "name": "Instrumen Dua Aspek Demo",
+      "work_unit_id": null,
+      "is_active": true,
+      "description": "Skenario fallback bar chart."
+    },
+    {
+      "id": 400,
+      "code": "NONAKTIF-DEMO",
+      "name": "Instrumen Nonaktif Demo",
+      "work_unit_id": null,
+      "is_active": false,
+      "description": "Tidak tersedia untuk periode baru."
+    }
+  ],
+  "instrument_versions": [
+    {
+      "id": 101,
+      "instrument_id": 100,
+      "number": 1,
+      "title": "Instrumen Perilaku Demo",
+      "status": "published",
+      "scale_min": 1,
+      "scale_max": 10,
+      "low_boundary": 6,
+      "high_boundary": 8,
+      "score_labels": {},
+      "conversion_multiplier": 10,
+      "instructions": "Nilai setiap pertanyaan sesuai perilaku yang diamati. Data simulasi untuk validasi UI.",
+      "questions": [
+        {
+          "id": 10101,
+          "name": "Orientasi Pelayanan",
+          "description": "Deskripsi contoh untuk pengujian tampilan.",
+          "position": 1
+        },
+        {
+          "id": 10102,
+          "name": "Integritas",
+          "description": "Deskripsi contoh untuk pengujian tampilan.",
+          "position": 2
+        },
+        {
+          "id": 10103,
+          "name": "Komitmen",
+          "description": "Deskripsi contoh untuk pengujian tampilan.",
+          "position": 3
+        },
+        {
+          "id": 10104,
+          "name": "Disiplin",
+          "description": "Deskripsi contoh untuk pengujian tampilan.",
+          "position": 4
+        },
+        {
+          "id": 10105,
+          "name": "Kerja Sama",
+          "description": "Deskripsi contoh untuk pengujian tampilan.",
+          "position": 5
+        },
+        {
+          "id": 10106,
+          "name": "Komunikasi",
+          "description": "Deskripsi contoh untuk pengujian tampilan.",
+          "position": 6
+        },
+        {
+          "id": 10107,
+          "name": "Inisiatif",
+          "description": "Deskripsi contoh untuk pengujian tampilan.",
+          "position": 7
+        },
+        {
+          "id": 10108,
+          "name": "Tanggung Jawab",
+          "description": "Deskripsi contoh untuk pengujian tampilan.",
+          "position": 8
+        },
+        {
+          "id": 10109,
+          "name": "Adaptabilitas",
+          "description": "Deskripsi contoh untuk pengujian tampilan.",
+          "position": 9
+        },
+        {
+          "id": 10110,
+          "name": "Kepemimpinan",
+          "description": "Deskripsi contoh untuk pengujian tampilan.",
+          "position": 10
+        }
+      ]
+    },
+    {
+      "id": 102,
+      "instrument_id": 100,
+      "number": 2,
+      "title": "Instrumen Perilaku Demo",
+      "status": "draft",
+      "scale_min": 1,
+      "scale_max": 5,
+      "low_boundary": 3,
+      "high_boundary": 4,
+      "score_labels": {},
+      "conversion_multiplier": null,
+      "instructions": "Nilai setiap pertanyaan sesuai perilaku yang diamati. Data simulasi untuk validasi UI.",
+      "questions": [
+        {
+          "id": 10201,
+          "name": "Orientasi Pelayanan",
+          "description": "Deskripsi contoh untuk pengujian tampilan.",
+          "position": 1
+        },
+        {
+          "id": 10202,
+          "name": "Integritas",
+          "description": "Deskripsi contoh untuk pengujian tampilan.",
+          "position": 2
+        },
+        {
+          "id": 10203,
+          "name": "Komitmen",
+          "description": "Deskripsi contoh untuk pengujian tampilan.",
+          "position": 3
+        },
+        {
+          "id": 10204,
+          "name": "Disiplin",
+          "description": "Deskripsi contoh untuk pengujian tampilan.",
+          "position": 4
+        },
+        {
+          "id": 10205,
+          "name": "Kerja Sama",
+          "description": "Deskripsi contoh untuk pengujian tampilan.",
+          "position": 5
+        }
+      ]
+    },
+    {
+      "id": 103,
+      "instrument_id": 100,
+      "number": 3,
+      "title": "Instrumen Perilaku Demo",
+      "status": "retired",
+      "scale_min": 1,
+      "scale_max": 10,
+      "low_boundary": 6,
+      "high_boundary": 8,
+      "score_labels": {},
+      "conversion_multiplier": null,
+      "instructions": "Nilai setiap pertanyaan sesuai perilaku yang diamati. Data simulasi untuk validasi UI.",
+      "questions": [
+        {
+          "id": 10301,
+          "name": "Orientasi Pelayanan",
+          "description": "Deskripsi contoh untuk pengujian tampilan.",
+          "position": 1
+        },
+        {
+          "id": 10302,
+          "name": "Integritas",
+          "description": "Deskripsi contoh untuk pengujian tampilan.",
+          "position": 2
+        },
+        {
+          "id": 10303,
+          "name": "Komitmen",
+          "description": "Deskripsi contoh untuk pengujian tampilan.",
+          "position": 3
+        },
+        {
+          "id": 10304,
+          "name": "Disiplin",
+          "description": "Deskripsi contoh untuk pengujian tampilan.",
+          "position": 4
+        },
+        {
+          "id": 10305,
+          "name": "Kerja Sama",
+          "description": "Deskripsi contoh untuk pengujian tampilan.",
+          "position": 5
+        },
+        {
+          "id": 10306,
+          "name": "Komunikasi",
+          "description": "Deskripsi contoh untuk pengujian tampilan.",
+          "position": 6
+        },
+        {
+          "id": 10307,
+          "name": "Inisiatif",
+          "description": "Deskripsi contoh untuk pengujian tampilan.",
+          "position": 7
+        },
+        {
+          "id": 10308,
+          "name": "Tanggung Jawab",
+          "description": "Deskripsi contoh untuk pengujian tampilan.",
+          "position": 8
+        },
+        {
+          "id": 10309,
+          "name": "Adaptabilitas",
+          "description": "Deskripsi contoh untuk pengujian tampilan.",
+          "position": 9
+        },
+        {
+          "id": 10310,
+          "name": "Kepemimpinan",
+          "description": "Deskripsi contoh untuk pengujian tampilan.",
+          "position": 10
+        }
+      ]
+    },
+    {
+      "id": 201,
+      "instrument_id": 200,
+      "number": 1,
+      "title": "Instrumen Disdik Demo",
+      "status": "published",
+      "scale_min": 1,
+      "scale_max": 5,
+      "low_boundary": 3,
+      "high_boundary": 4,
+      "score_labels": {},
+      "conversion_multiplier": null,
+      "instructions": "Nilai setiap pertanyaan sesuai perilaku yang diamati. Data simulasi untuk validasi UI.",
+      "questions": [
+        {
+          "id": 20101,
+          "name": "Orientasi Pelayanan",
+          "description": "Deskripsi contoh untuk pengujian tampilan.",
+          "position": 1
+        },
+        {
+          "id": 20102,
+          "name": "Integritas",
+          "description": "Deskripsi contoh untuk pengujian tampilan.",
+          "position": 2
+        },
+        {
+          "id": 20103,
+          "name": "Komitmen",
+          "description": "Deskripsi contoh untuk pengujian tampilan.",
+          "position": 3
+        },
+        {
+          "id": 20104,
+          "name": "Disiplin",
+          "description": "Deskripsi contoh untuk pengujian tampilan.",
+          "position": 4
+        },
+        {
+          "id": 20105,
+          "name": "Kerja Sama",
+          "description": "Deskripsi contoh untuk pengujian tampilan.",
+          "position": 5
+        }
+      ]
+    },
+    {
+      "id": 301,
+      "instrument_id": 300,
+      "number": 1,
+      "title": "Instrumen Dua Aspek Demo",
+      "status": "published",
+      "scale_min": 0,
+      "scale_max": 4,
+      "low_boundary": 2,
+      "high_boundary": 3,
+      "score_labels": {},
+      "conversion_multiplier": null,
+      "instructions": "Nilai setiap pertanyaan sesuai perilaku yang diamati. Data simulasi untuk validasi UI.",
+      "questions": [
+        {
+          "id": 30101,
+          "name": "Orientasi Pelayanan",
+          "description": "Deskripsi contoh untuk pengujian tampilan.",
+          "position": 1
+        },
+        {
+          "id": 30102,
+          "name": "Integritas",
+          "description": "Deskripsi contoh untuk pengujian tampilan.",
+          "position": 2
+        }
+      ]
+    },
+    {
+      "id": 401,
+      "instrument_id": 400,
+      "number": 1,
+      "title": "Instrumen Nonaktif Demo",
+      "status": "published",
+      "scale_min": 1,
+      "scale_max": 5,
+      "low_boundary": 3,
+      "high_boundary": 4,
+      "score_labels": {},
+      "conversion_multiplier": null,
+      "instructions": "Nilai setiap pertanyaan sesuai perilaku yang diamati. Data simulasi untuk validasi UI.",
+      "questions": [
+        {
+          "id": 40101,
+          "name": "Orientasi Pelayanan",
+          "description": "Deskripsi contoh untuk pengujian tampilan.",
+          "position": 1
+        },
+        {
+          "id": 40102,
+          "name": "Integritas",
+          "description": "Deskripsi contoh untuk pengujian tampilan.",
+          "position": 2
+        },
+        {
+          "id": 40103,
+          "name": "Komitmen",
+          "description": "Deskripsi contoh untuk pengujian tampilan.",
+          "position": 3
+        }
+      ]
+    }
+  ],
+  "assessment_periods": [
+    {
+      "id": 101,
+      "name": "Penilaian Diskom November - Demo",
+      "work_unit_id": 1,
+      "instrument_version_id": 101,
+      "starts_on": "2026-11-01",
+      "ends_on": "2026-11-30",
+      "status": "open",
+      "is_legacy": false,
+      "participant_ids": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "id": 201,
+      "name": "Penilaian Disdik November - Demo",
+      "work_unit_id": 2,
+      "instrument_version_id": 201,
+      "starts_on": "2026-11-01",
+      "ends_on": "2026-11-30",
+      "status": "open",
+      "is_legacy": false,
+      "participant_ids": [
+        14,
+        15,
+        16,
+        17
+      ]
+    },
+    {
+      "id": 102,
+      "name": "Penilaian Diskom Oktober - Demo",
+      "work_unit_id": 1,
+      "instrument_version_id": 101,
+      "starts_on": "2026-10-01",
+      "ends_on": "2026-10-31",
+      "status": "closed",
+      "is_legacy": false,
+      "participant_ids": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "id": 103,
+      "name": "Draft Diskom Desember - Demo",
+      "work_unit_id": 1,
+      "instrument_version_id": 101,
+      "starts_on": "2026-12-01",
+      "ends_on": "2026-12-31",
+      "status": "draft",
+      "is_legacy": false,
+      "participant_ids": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": 104,
+      "name": "Arsip Diskom September - Demo",
+      "work_unit_id": 1,
+      "instrument_version_id": 103,
+      "starts_on": "2026-09-01",
+      "ends_on": "2026-09-30",
+      "status": "archived",
+      "is_legacy": false,
+      "participant_ids": [
+        4,
+        5,
+        6
+      ]
+    }
+  ],
+  "assessment_tasks": [
+    {
+      "id": "101:3:4",
+      "assessment_period_id": 101,
+      "evaluator_id": 3,
+      "evaluatee_id": 4,
+      "evaluator_name": "Kadis Diskom Demo",
+      "evaluatee_name": "Kabid E-Government Demo",
+      "evaluator_department_id": null,
+      "evaluatee_department_id": 11,
+      "evaluator_department": null,
+      "evaluatee_department": "Bidang E-Government",
+      "evaluator_level": 1,
+      "evaluatee_level": 2,
+      "reminded_at": null
+    },
+    {
+      "id": "101:3:7",
+      "assessment_period_id": 101,
+      "evaluator_id": 3,
+      "evaluatee_id": 7,
+      "evaluator_name": "Kadis Diskom Demo",
+      "evaluatee_name": "Kabid Statistik Demo",
+      "evaluator_department_id": null,
+      "evaluatee_department_id": 12,
+      "evaluator_department": null,
+      "evaluatee_department": "Bidang Statistik",
+      "evaluator_level": 1,
+      "evaluatee_level": 2,
+      "reminded_at": null
+    },
+    {
+      "id": "101:3:9",
+      "assessment_period_id": 101,
+      "evaluator_id": 3,
+      "evaluatee_id": 9,
+      "evaluator_name": "Kadis Diskom Demo",
+      "evaluatee_name": "Kabid Komunikasi Publik Demo",
+      "evaluator_department_id": null,
+      "evaluatee_department_id": 13,
+      "evaluator_department": null,
+      "evaluatee_department": "Bidang Komunikasi Publik",
+      "evaluator_level": 1,
+      "evaluatee_level": 2,
+      "reminded_at": null
+    },
+    {
+      "id": "101:3:11",
+      "assessment_period_id": 101,
+      "evaluator_id": 3,
+      "evaluatee_id": 11,
+      "evaluator_name": "Kadis Diskom Demo",
+      "evaluatee_name": "Kabid Persandian Demo",
+      "evaluator_department_id": null,
+      "evaluatee_department_id": 14,
+      "evaluator_department": null,
+      "evaluatee_department": "Bidang Persandian dan Keamanan Informasi",
+      "evaluator_level": 1,
+      "evaluatee_level": 2,
+      "reminded_at": null
+    },
+    {
+      "id": "101:4:3",
+      "assessment_period_id": 101,
+      "evaluator_id": 4,
+      "evaluatee_id": 3,
+      "evaluator_name": "Kabid E-Government Demo",
+      "evaluatee_name": "Kadis Diskom Demo",
+      "evaluator_department_id": 11,
+      "evaluatee_department_id": null,
+      "evaluator_department": "Bidang E-Government",
+      "evaluatee_department": null,
+      "evaluator_level": 2,
+      "evaluatee_level": 1,
+      "reminded_at": null
+    },
+    {
+      "id": "101:4:5",
+      "assessment_period_id": 101,
+      "evaluator_id": 4,
+      "evaluatee_id": 5,
+      "evaluator_name": "Kabid E-Government Demo",
+      "evaluatee_name": "Staff 1 E-Government Demo",
+      "evaluator_department_id": 11,
+      "evaluatee_department_id": 11,
+      "evaluator_department": "Bidang E-Government",
+      "evaluatee_department": "Bidang E-Government",
+      "evaluator_level": 2,
+      "evaluatee_level": 3,
+      "reminded_at": null
+    },
+    {
+      "id": "101:4:6",
+      "assessment_period_id": 101,
+      "evaluator_id": 4,
+      "evaluatee_id": 6,
+      "evaluator_name": "Kabid E-Government Demo",
+      "evaluatee_name": "Staff 2 E-Government Demo",
+      "evaluator_department_id": 11,
+      "evaluatee_department_id": 11,
+      "evaluator_department": "Bidang E-Government",
+      "evaluatee_department": "Bidang E-Government",
+      "evaluator_level": 2,
+      "evaluatee_level": 3,
+      "reminded_at": null
+    },
+    {
+      "id": "101:5:4",
+      "assessment_period_id": 101,
+      "evaluator_id": 5,
+      "evaluatee_id": 4,
+      "evaluator_name": "Staff 1 E-Government Demo",
+      "evaluatee_name": "Kabid E-Government Demo",
+      "evaluator_department_id": 11,
+      "evaluatee_department_id": 11,
+      "evaluator_department": "Bidang E-Government",
+      "evaluatee_department": "Bidang E-Government",
+      "evaluator_level": 3,
+      "evaluatee_level": 2,
+      "reminded_at": null
+    },
+    {
+      "id": "101:5:6",
+      "assessment_period_id": 101,
+      "evaluator_id": 5,
+      "evaluatee_id": 6,
+      "evaluator_name": "Staff 1 E-Government Demo",
+      "evaluatee_name": "Staff 2 E-Government Demo",
+      "evaluator_department_id": 11,
+      "evaluatee_department_id": 11,
+      "evaluator_department": "Bidang E-Government",
+      "evaluatee_department": "Bidang E-Government",
+      "evaluator_level": 3,
+      "evaluatee_level": 3,
+      "reminded_at": "2026-11-11T09:00:00+07:00"
+    },
+    {
+      "id": "101:6:4",
+      "assessment_period_id": 101,
+      "evaluator_id": 6,
+      "evaluatee_id": 4,
+      "evaluator_name": "Staff 2 E-Government Demo",
+      "evaluatee_name": "Kabid E-Government Demo",
+      "evaluator_department_id": 11,
+      "evaluatee_department_id": 11,
+      "evaluator_department": "Bidang E-Government",
+      "evaluatee_department": "Bidang E-Government",
+      "evaluator_level": 3,
+      "evaluatee_level": 2,
+      "reminded_at": null
+    },
+    {
+      "id": "101:6:5",
+      "assessment_period_id": 101,
+      "evaluator_id": 6,
+      "evaluatee_id": 5,
+      "evaluator_name": "Staff 2 E-Government Demo",
+      "evaluatee_name": "Staff 1 E-Government Demo",
+      "evaluator_department_id": 11,
+      "evaluatee_department_id": 11,
+      "evaluator_department": "Bidang E-Government",
+      "evaluatee_department": "Bidang E-Government",
+      "evaluator_level": 3,
+      "evaluatee_level": 3,
+      "reminded_at": null
+    },
+    {
+      "id": "101:7:3",
+      "assessment_period_id": 101,
+      "evaluator_id": 7,
+      "evaluatee_id": 3,
+      "evaluator_name": "Kabid Statistik Demo",
+      "evaluatee_name": "Kadis Diskom Demo",
+      "evaluator_department_id": 12,
+      "evaluatee_department_id": null,
+      "evaluator_department": "Bidang Statistik",
+      "evaluatee_department": null,
+      "evaluator_level": 2,
+      "evaluatee_level": 1,
+      "reminded_at": null
+    },
+    {
+      "id": "101:7:8",
+      "assessment_period_id": 101,
+      "evaluator_id": 7,
+      "evaluatee_id": 8,
+      "evaluator_name": "Kabid Statistik Demo",
+      "evaluatee_name": "Staff Statistik Demo",
+      "evaluator_department_id": 12,
+      "evaluatee_department_id": 12,
+      "evaluator_department": "Bidang Statistik",
+      "evaluatee_department": "Bidang Statistik",
+      "evaluator_level": 2,
+      "evaluatee_level": 3,
+      "reminded_at": null
+    },
+    {
+      "id": "101:8:7",
+      "assessment_period_id": 101,
+      "evaluator_id": 8,
+      "evaluatee_id": 7,
+      "evaluator_name": "Staff Statistik Demo",
+      "evaluatee_name": "Kabid Statistik Demo",
+      "evaluator_department_id": 12,
+      "evaluatee_department_id": 12,
+      "evaluator_department": "Bidang Statistik",
+      "evaluatee_department": "Bidang Statistik",
+      "evaluator_level": 3,
+      "evaluatee_level": 2,
+      "reminded_at": null
+    },
+    {
+      "id": "101:9:3",
+      "assessment_period_id": 101,
+      "evaluator_id": 9,
+      "evaluatee_id": 3,
+      "evaluator_name": "Kabid Komunikasi Publik Demo",
+      "evaluatee_name": "Kadis Diskom Demo",
+      "evaluator_department_id": 13,
+      "evaluatee_department_id": null,
+      "evaluator_department": "Bidang Komunikasi Publik",
+      "evaluatee_department": null,
+      "evaluator_level": 2,
+      "evaluatee_level": 1,
+      "reminded_at": null
+    },
+    {
+      "id": "101:9:10",
+      "assessment_period_id": 101,
+      "evaluator_id": 9,
+      "evaluatee_id": 10,
+      "evaluator_name": "Kabid Komunikasi Publik Demo",
+      "evaluatee_name": "Staff Komunikasi Publik Demo",
+      "evaluator_department_id": 13,
+      "evaluatee_department_id": 13,
+      "evaluator_department": "Bidang Komunikasi Publik",
+      "evaluatee_department": "Bidang Komunikasi Publik",
+      "evaluator_level": 2,
+      "evaluatee_level": 3,
+      "reminded_at": null
+    },
+    {
+      "id": "101:10:9",
+      "assessment_period_id": 101,
+      "evaluator_id": 10,
+      "evaluatee_id": 9,
+      "evaluator_name": "Staff Komunikasi Publik Demo",
+      "evaluatee_name": "Kabid Komunikasi Publik Demo",
+      "evaluator_department_id": 13,
+      "evaluatee_department_id": 13,
+      "evaluator_department": "Bidang Komunikasi Publik",
+      "evaluatee_department": "Bidang Komunikasi Publik",
+      "evaluator_level": 3,
+      "evaluatee_level": 2,
+      "reminded_at": null
+    },
+    {
+      "id": "101:11:3",
+      "assessment_period_id": 101,
+      "evaluator_id": 11,
+      "evaluatee_id": 3,
+      "evaluator_name": "Kabid Persandian Demo",
+      "evaluatee_name": "Kadis Diskom Demo",
+      "evaluator_department_id": 14,
+      "evaluatee_department_id": null,
+      "evaluator_department": "Bidang Persandian dan Keamanan Informasi",
+      "evaluatee_department": null,
+      "evaluator_level": 2,
+      "evaluatee_level": 1,
+      "reminded_at": null
+    },
+    {
+      "id": "101:11:12",
+      "assessment_period_id": 101,
+      "evaluator_id": 11,
+      "evaluatee_id": 12,
+      "evaluator_name": "Kabid Persandian Demo",
+      "evaluatee_name": "Staff Persandian Demo",
+      "evaluator_department_id": 14,
+      "evaluatee_department_id": 14,
+      "evaluator_department": "Bidang Persandian dan Keamanan Informasi",
+      "evaluatee_department": "Bidang Persandian dan Keamanan Informasi",
+      "evaluator_level": 2,
+      "evaluatee_level": 3,
+      "reminded_at": null
+    },
+    {
+      "id": "101:12:11",
+      "assessment_period_id": 101,
+      "evaluator_id": 12,
+      "evaluatee_id": 11,
+      "evaluator_name": "Staff Persandian Demo",
+      "evaluatee_name": "Kabid Persandian Demo",
+      "evaluator_department_id": 14,
+      "evaluatee_department_id": 14,
+      "evaluator_department": "Bidang Persandian dan Keamanan Informasi",
+      "evaluatee_department": "Bidang Persandian dan Keamanan Informasi",
+      "evaluator_level": 3,
+      "evaluatee_level": 2,
+      "reminded_at": null
+    },
+    {
+      "id": "201:14:15",
+      "assessment_period_id": 201,
+      "evaluator_id": 14,
+      "evaluatee_id": 15,
+      "evaluator_name": "Kadis Disdik Demo",
+      "evaluatee_name": "Kabid Pendidikan Dasar Demo",
+      "evaluator_department_id": null,
+      "evaluatee_department_id": 21,
+      "evaluator_department": null,
+      "evaluatee_department": "Bidang Pendidikan Dasar",
+      "evaluator_level": 1,
+      "evaluatee_level": 2,
+      "reminded_at": null
+    },
+    {
+      "id": "201:15:14",
+      "assessment_period_id": 201,
+      "evaluator_id": 15,
+      "evaluatee_id": 14,
+      "evaluator_name": "Kabid Pendidikan Dasar Demo",
+      "evaluatee_name": "Kadis Disdik Demo",
+      "evaluator_department_id": 21,
+      "evaluatee_department_id": null,
+      "evaluator_department": "Bidang Pendidikan Dasar",
+      "evaluatee_department": null,
+      "evaluator_level": 2,
+      "evaluatee_level": 1,
+      "reminded_at": null
+    },
+    {
+      "id": "201:15:16",
+      "assessment_period_id": 201,
+      "evaluator_id": 15,
+      "evaluatee_id": 16,
+      "evaluator_name": "Kabid Pendidikan Dasar Demo",
+      "evaluatee_name": "Staff 1 Pendidikan Dasar Demo",
+      "evaluator_department_id": 21,
+      "evaluatee_department_id": 21,
+      "evaluator_department": "Bidang Pendidikan Dasar",
+      "evaluatee_department": "Bidang Pendidikan Dasar",
+      "evaluator_level": 2,
+      "evaluatee_level": 3,
+      "reminded_at": null
+    },
+    {
+      "id": "201:15:17",
+      "assessment_period_id": 201,
+      "evaluator_id": 15,
+      "evaluatee_id": 17,
+      "evaluator_name": "Kabid Pendidikan Dasar Demo",
+      "evaluatee_name": "Staff 2 Pendidikan Dasar Demo",
+      "evaluator_department_id": 21,
+      "evaluatee_department_id": 21,
+      "evaluator_department": "Bidang Pendidikan Dasar",
+      "evaluatee_department": "Bidang Pendidikan Dasar",
+      "evaluator_level": 2,
+      "evaluatee_level": 3,
+      "reminded_at": null
+    },
+    {
+      "id": "201:16:15",
+      "assessment_period_id": 201,
+      "evaluator_id": 16,
+      "evaluatee_id": 15,
+      "evaluator_name": "Staff 1 Pendidikan Dasar Demo",
+      "evaluatee_name": "Kabid Pendidikan Dasar Demo",
+      "evaluator_department_id": 21,
+      "evaluatee_department_id": 21,
+      "evaluator_department": "Bidang Pendidikan Dasar",
+      "evaluatee_department": "Bidang Pendidikan Dasar",
+      "evaluator_level": 3,
+      "evaluatee_level": 2,
+      "reminded_at": null
+    },
+    {
+      "id": "201:16:17",
+      "assessment_period_id": 201,
+      "evaluator_id": 16,
+      "evaluatee_id": 17,
+      "evaluator_name": "Staff 1 Pendidikan Dasar Demo",
+      "evaluatee_name": "Staff 2 Pendidikan Dasar Demo",
+      "evaluator_department_id": 21,
+      "evaluatee_department_id": 21,
+      "evaluator_department": "Bidang Pendidikan Dasar",
+      "evaluatee_department": "Bidang Pendidikan Dasar",
+      "evaluator_level": 3,
+      "evaluatee_level": 3,
+      "reminded_at": null
+    },
+    {
+      "id": "201:17:15",
+      "assessment_period_id": 201,
+      "evaluator_id": 17,
+      "evaluatee_id": 15,
+      "evaluator_name": "Staff 2 Pendidikan Dasar Demo",
+      "evaluatee_name": "Kabid Pendidikan Dasar Demo",
+      "evaluator_department_id": 21,
+      "evaluatee_department_id": 21,
+      "evaluator_department": "Bidang Pendidikan Dasar",
+      "evaluatee_department": "Bidang Pendidikan Dasar",
+      "evaluator_level": 3,
+      "evaluatee_level": 2,
+      "reminded_at": null
+    },
+    {
+      "id": "201:17:16",
+      "assessment_period_id": 201,
+      "evaluator_id": 17,
+      "evaluatee_id": 16,
+      "evaluator_name": "Staff 2 Pendidikan Dasar Demo",
+      "evaluatee_name": "Staff 1 Pendidikan Dasar Demo",
+      "evaluator_department_id": 21,
+      "evaluatee_department_id": 21,
+      "evaluator_department": "Bidang Pendidikan Dasar",
+      "evaluatee_department": "Bidang Pendidikan Dasar",
+      "evaluator_level": 3,
+      "evaluatee_level": 3,
+      "reminded_at": null
+    },
+    {
+      "id": "102:3:4",
+      "assessment_period_id": 102,
+      "evaluator_id": 3,
+      "evaluatee_id": 4,
+      "evaluator_name": "Kadis Diskom Demo",
+      "evaluatee_name": "Kabid E-Government Demo",
+      "evaluator_department_id": null,
+      "evaluatee_department_id": 11,
+      "evaluator_department": null,
+      "evaluatee_department": "Bidang E-Government",
+      "evaluator_level": 1,
+      "evaluatee_level": 2,
+      "reminded_at": null
+    },
+    {
+      "id": "102:3:7",
+      "assessment_period_id": 102,
+      "evaluator_id": 3,
+      "evaluatee_id": 7,
+      "evaluator_name": "Kadis Diskom Demo",
+      "evaluatee_name": "Kabid Statistik Demo",
+      "evaluator_department_id": null,
+      "evaluatee_department_id": 12,
+      "evaluator_department": null,
+      "evaluatee_department": "Bidang Statistik",
+      "evaluator_level": 1,
+      "evaluatee_level": 2,
+      "reminded_at": null
+    },
+    {
+      "id": "102:3:9",
+      "assessment_period_id": 102,
+      "evaluator_id": 3,
+      "evaluatee_id": 9,
+      "evaluator_name": "Kadis Diskom Demo",
+      "evaluatee_name": "Kabid Komunikasi Publik Demo",
+      "evaluator_department_id": null,
+      "evaluatee_department_id": 13,
+      "evaluator_department": null,
+      "evaluatee_department": "Bidang Komunikasi Publik",
+      "evaluator_level": 1,
+      "evaluatee_level": 2,
+      "reminded_at": null
+    },
+    {
+      "id": "102:3:11",
+      "assessment_period_id": 102,
+      "evaluator_id": 3,
+      "evaluatee_id": 11,
+      "evaluator_name": "Kadis Diskom Demo",
+      "evaluatee_name": "Kabid Persandian Demo",
+      "evaluator_department_id": null,
+      "evaluatee_department_id": 14,
+      "evaluator_department": null,
+      "evaluatee_department": "Bidang Persandian dan Keamanan Informasi",
+      "evaluator_level": 1,
+      "evaluatee_level": 2,
+      "reminded_at": null
+    },
+    {
+      "id": "102:4:3",
+      "assessment_period_id": 102,
+      "evaluator_id": 4,
+      "evaluatee_id": 3,
+      "evaluator_name": "Kabid E-Government Demo",
+      "evaluatee_name": "Kadis Diskom Demo",
+      "evaluator_department_id": 11,
+      "evaluatee_department_id": null,
+      "evaluator_department": "Bidang E-Government",
+      "evaluatee_department": null,
+      "evaluator_level": 2,
+      "evaluatee_level": 1,
+      "reminded_at": null
+    },
+    {
+      "id": "102:4:5",
+      "assessment_period_id": 102,
+      "evaluator_id": 4,
+      "evaluatee_id": 5,
+      "evaluator_name": "Kabid E-Government Demo",
+      "evaluatee_name": "Staff 1 E-Government Demo",
+      "evaluator_department_id": 11,
+      "evaluatee_department_id": 11,
+      "evaluator_department": "Bidang E-Government",
+      "evaluatee_department": "Bidang E-Government",
+      "evaluator_level": 2,
+      "evaluatee_level": 3,
+      "reminded_at": null
+    },
+    {
+      "id": "102:4:6",
+      "assessment_period_id": 102,
+      "evaluator_id": 4,
+      "evaluatee_id": 6,
+      "evaluator_name": "Kabid E-Government Demo",
+      "evaluatee_name": "Staff 2 E-Government Demo",
+      "evaluator_department_id": 11,
+      "evaluatee_department_id": 11,
+      "evaluator_department": "Bidang E-Government",
+      "evaluatee_department": "Bidang E-Government",
+      "evaluator_level": 2,
+      "evaluatee_level": 3,
+      "reminded_at": null
+    },
+    {
+      "id": "102:5:4",
+      "assessment_period_id": 102,
+      "evaluator_id": 5,
+      "evaluatee_id": 4,
+      "evaluator_name": "Staff 1 E-Government Demo",
+      "evaluatee_name": "Kabid E-Government Demo",
+      "evaluator_department_id": 11,
+      "evaluatee_department_id": 11,
+      "evaluator_department": "Bidang E-Government",
+      "evaluatee_department": "Bidang E-Government",
+      "evaluator_level": 3,
+      "evaluatee_level": 2,
+      "reminded_at": null
+    },
+    {
+      "id": "102:5:6",
+      "assessment_period_id": 102,
+      "evaluator_id": 5,
+      "evaluatee_id": 6,
+      "evaluator_name": "Staff 1 E-Government Demo",
+      "evaluatee_name": "Staff 2 E-Government Demo",
+      "evaluator_department_id": 11,
+      "evaluatee_department_id": 11,
+      "evaluator_department": "Bidang E-Government",
+      "evaluatee_department": "Bidang E-Government",
+      "evaluator_level": 3,
+      "evaluatee_level": 3,
+      "reminded_at": null
+    },
+    {
+      "id": "102:6:4",
+      "assessment_period_id": 102,
+      "evaluator_id": 6,
+      "evaluatee_id": 4,
+      "evaluator_name": "Staff 2 E-Government Demo",
+      "evaluatee_name": "Kabid E-Government Demo",
+      "evaluator_department_id": 11,
+      "evaluatee_department_id": 11,
+      "evaluator_department": "Bidang E-Government",
+      "evaluatee_department": "Bidang E-Government",
+      "evaluator_level": 3,
+      "evaluatee_level": 2,
+      "reminded_at": null
+    },
+    {
+      "id": "102:6:5",
+      "assessment_period_id": 102,
+      "evaluator_id": 6,
+      "evaluatee_id": 5,
+      "evaluator_name": "Staff 2 E-Government Demo",
+      "evaluatee_name": "Staff 1 E-Government Demo",
+      "evaluator_department_id": 11,
+      "evaluatee_department_id": 11,
+      "evaluator_department": "Bidang E-Government",
+      "evaluatee_department": "Bidang E-Government",
+      "evaluator_level": 3,
+      "evaluatee_level": 3,
+      "reminded_at": null
+    },
+    {
+      "id": "102:7:3",
+      "assessment_period_id": 102,
+      "evaluator_id": 7,
+      "evaluatee_id": 3,
+      "evaluator_name": "Kabid Statistik Demo",
+      "evaluatee_name": "Kadis Diskom Demo",
+      "evaluator_department_id": 12,
+      "evaluatee_department_id": null,
+      "evaluator_department": "Bidang Statistik",
+      "evaluatee_department": null,
+      "evaluator_level": 2,
+      "evaluatee_level": 1,
+      "reminded_at": null
+    },
+    {
+      "id": "102:7:8",
+      "assessment_period_id": 102,
+      "evaluator_id": 7,
+      "evaluatee_id": 8,
+      "evaluator_name": "Kabid Statistik Demo",
+      "evaluatee_name": "Staff Statistik Demo",
+      "evaluator_department_id": 12,
+      "evaluatee_department_id": 12,
+      "evaluator_department": "Bidang Statistik",
+      "evaluatee_department": "Bidang Statistik",
+      "evaluator_level": 2,
+      "evaluatee_level": 3,
+      "reminded_at": null
+    },
+    {
+      "id": "102:8:7",
+      "assessment_period_id": 102,
+      "evaluator_id": 8,
+      "evaluatee_id": 7,
+      "evaluator_name": "Staff Statistik Demo",
+      "evaluatee_name": "Kabid Statistik Demo",
+      "evaluator_department_id": 12,
+      "evaluatee_department_id": 12,
+      "evaluator_department": "Bidang Statistik",
+      "evaluatee_department": "Bidang Statistik",
+      "evaluator_level": 3,
+      "evaluatee_level": 2,
+      "reminded_at": null
+    },
+    {
+      "id": "102:9:3",
+      "assessment_period_id": 102,
+      "evaluator_id": 9,
+      "evaluatee_id": 3,
+      "evaluator_name": "Kabid Komunikasi Publik Demo",
+      "evaluatee_name": "Kadis Diskom Demo",
+      "evaluator_department_id": 13,
+      "evaluatee_department_id": null,
+      "evaluator_department": "Bidang Komunikasi Publik",
+      "evaluatee_department": null,
+      "evaluator_level": 2,
+      "evaluatee_level": 1,
+      "reminded_at": null
+    },
+    {
+      "id": "102:9:10",
+      "assessment_period_id": 102,
+      "evaluator_id": 9,
+      "evaluatee_id": 10,
+      "evaluator_name": "Kabid Komunikasi Publik Demo",
+      "evaluatee_name": "Staff Komunikasi Publik Demo",
+      "evaluator_department_id": 13,
+      "evaluatee_department_id": 13,
+      "evaluator_department": "Bidang Komunikasi Publik",
+      "evaluatee_department": "Bidang Komunikasi Publik",
+      "evaluator_level": 2,
+      "evaluatee_level": 3,
+      "reminded_at": null
+    },
+    {
+      "id": "102:10:9",
+      "assessment_period_id": 102,
+      "evaluator_id": 10,
+      "evaluatee_id": 9,
+      "evaluator_name": "Staff Komunikasi Publik Demo",
+      "evaluatee_name": "Kabid Komunikasi Publik Demo",
+      "evaluator_department_id": 13,
+      "evaluatee_department_id": 13,
+      "evaluator_department": "Bidang Komunikasi Publik",
+      "evaluatee_department": "Bidang Komunikasi Publik",
+      "evaluator_level": 3,
+      "evaluatee_level": 2,
+      "reminded_at": null
+    },
+    {
+      "id": "102:11:3",
+      "assessment_period_id": 102,
+      "evaluator_id": 11,
+      "evaluatee_id": 3,
+      "evaluator_name": "Kabid Persandian Demo",
+      "evaluatee_name": "Kadis Diskom Demo",
+      "evaluator_department_id": 14,
+      "evaluatee_department_id": null,
+      "evaluator_department": "Bidang Persandian dan Keamanan Informasi",
+      "evaluatee_department": null,
+      "evaluator_level": 2,
+      "evaluatee_level": 1,
+      "reminded_at": null
+    },
+    {
+      "id": "102:11:12",
+      "assessment_period_id": 102,
+      "evaluator_id": 11,
+      "evaluatee_id": 12,
+      "evaluator_name": "Kabid Persandian Demo",
+      "evaluatee_name": "Staff Persandian Demo",
+      "evaluator_department_id": 14,
+      "evaluatee_department_id": 14,
+      "evaluator_department": "Bidang Persandian dan Keamanan Informasi",
+      "evaluatee_department": "Bidang Persandian dan Keamanan Informasi",
+      "evaluator_level": 2,
+      "evaluatee_level": 3,
+      "reminded_at": null
+    },
+    {
+      "id": "102:12:11",
+      "assessment_period_id": 102,
+      "evaluator_id": 12,
+      "evaluatee_id": 11,
+      "evaluator_name": "Staff Persandian Demo",
+      "evaluatee_name": "Kabid Persandian Demo",
+      "evaluator_department_id": 14,
+      "evaluatee_department_id": 14,
+      "evaluator_department": "Bidang Persandian dan Keamanan Informasi",
+      "evaluatee_department": "Bidang Persandian dan Keamanan Informasi",
+      "evaluator_level": 3,
+      "evaluatee_level": 2,
+      "reminded_at": null
+    },
+    {
+      "id": "104:4:5",
+      "assessment_period_id": 104,
+      "evaluator_id": 4,
+      "evaluatee_id": 5,
+      "evaluator_name": "Kabid E-Government Demo",
+      "evaluatee_name": "Staff 1 E-Government Demo",
+      "evaluator_department_id": 11,
+      "evaluatee_department_id": 11,
+      "evaluator_department": "Bidang E-Government",
+      "evaluatee_department": "Bidang E-Government",
+      "evaluator_level": 2,
+      "evaluatee_level": 3,
+      "reminded_at": null
+    },
+    {
+      "id": "104:4:6",
+      "assessment_period_id": 104,
+      "evaluator_id": 4,
+      "evaluatee_id": 6,
+      "evaluator_name": "Kabid E-Government Demo",
+      "evaluatee_name": "Staff 2 E-Government Demo",
+      "evaluator_department_id": 11,
+      "evaluatee_department_id": 11,
+      "evaluator_department": "Bidang E-Government",
+      "evaluatee_department": "Bidang E-Government",
+      "evaluator_level": 2,
+      "evaluatee_level": 3,
+      "reminded_at": null
+    },
+    {
+      "id": "104:5:4",
+      "assessment_period_id": 104,
+      "evaluator_id": 5,
+      "evaluatee_id": 4,
+      "evaluator_name": "Staff 1 E-Government Demo",
+      "evaluatee_name": "Kabid E-Government Demo",
+      "evaluator_department_id": 11,
+      "evaluatee_department_id": 11,
+      "evaluator_department": "Bidang E-Government",
+      "evaluatee_department": "Bidang E-Government",
+      "evaluator_level": 3,
+      "evaluatee_level": 2,
+      "reminded_at": null
+    },
+    {
+      "id": "104:5:6",
+      "assessment_period_id": 104,
+      "evaluator_id": 5,
+      "evaluatee_id": 6,
+      "evaluator_name": "Staff 1 E-Government Demo",
+      "evaluatee_name": "Staff 2 E-Government Demo",
+      "evaluator_department_id": 11,
+      "evaluatee_department_id": 11,
+      "evaluator_department": "Bidang E-Government",
+      "evaluatee_department": "Bidang E-Government",
+      "evaluator_level": 3,
+      "evaluatee_level": 3,
+      "reminded_at": null
+    },
+    {
+      "id": "104:6:4",
+      "assessment_period_id": 104,
+      "evaluator_id": 6,
+      "evaluatee_id": 4,
+      "evaluator_name": "Staff 2 E-Government Demo",
+      "evaluatee_name": "Kabid E-Government Demo",
+      "evaluator_department_id": 11,
+      "evaluatee_department_id": 11,
+      "evaluator_department": "Bidang E-Government",
+      "evaluatee_department": "Bidang E-Government",
+      "evaluator_level": 3,
+      "evaluatee_level": 2,
+      "reminded_at": null
+    },
+    {
+      "id": "104:6:5",
+      "assessment_period_id": 104,
+      "evaluator_id": 6,
+      "evaluatee_id": 5,
+      "evaluator_name": "Staff 2 E-Government Demo",
+      "evaluatee_name": "Staff 1 E-Government Demo",
+      "evaluator_department_id": 11,
+      "evaluatee_department_id": 11,
+      "evaluator_department": "Bidang E-Government",
+      "evaluatee_department": "Bidang E-Government",
+      "evaluator_level": 3,
+      "evaluatee_level": 3,
+      "reminded_at": null
+    }
+  ],
+  "assessments": [
+    {
+      "id": 1,
+      "assessment_period_id": 101,
+      "evaluator_id": 4,
+      "evaluatee_id": 5,
+      "evaluator_name": "Kabid E-Government Demo",
+      "evaluatee_name": "Staff 1 E-Government Demo",
+      "department_name": "Bidang E-Government",
+      "department_id_snapshot": 11,
+      "recommendation_status": false,
+      "created_at": "2026-11-10T10:00:00+07:00",
+      "details": [
+        {
+          "aspect_id": 10101,
+          "score": 5
+        },
+        {
+          "aspect_id": 10102,
+          "score": 5
+        },
+        {
+          "aspect_id": 10103,
+          "score": 5
+        },
+        {
+          "aspect_id": 10104,
+          "score": 5
+        },
+        {
+          "aspect_id": 10105,
+          "score": 5
+        },
+        {
+          "aspect_id": 10106,
+          "score": 5
+        },
+        {
+          "aspect_id": 10107,
+          "score": 5
+        },
+        {
+          "aspect_id": 10108,
+          "score": 5
+        },
+        {
+          "aspect_id": 10109,
+          "score": 5
+        },
+        {
+          "aspect_id": 10110,
+          "score": 5
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "assessment_period_id": 101,
+      "evaluator_id": 6,
+      "evaluatee_id": 5,
+      "evaluator_name": "Staff 2 E-Government Demo",
+      "evaluatee_name": "Staff 1 E-Government Demo",
+      "department_name": "Bidang E-Government",
+      "department_id_snapshot": 11,
+      "recommendation_status": true,
+      "created_at": "2026-11-10T10:00:00+07:00",
+      "details": [
+        {
+          "aspect_id": 10101,
+          "score": 8
+        },
+        {
+          "aspect_id": 10102,
+          "score": 8
+        },
+        {
+          "aspect_id": 10103,
+          "score": 8
+        },
+        {
+          "aspect_id": 10104,
+          "score": 8
+        },
+        {
+          "aspect_id": 10105,
+          "score": 8
+        },
+        {
+          "aspect_id": 10106,
+          "score": 8
+        },
+        {
+          "aspect_id": 10107,
+          "score": 8
+        },
+        {
+          "aspect_id": 10108,
+          "score": 8
+        },
+        {
+          "aspect_id": 10109,
+          "score": 8
+        },
+        {
+          "aspect_id": 10110,
+          "score": 8
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "assessment_period_id": 101,
+      "evaluator_id": 5,
+      "evaluatee_id": 4,
+      "evaluator_name": "Staff 1 E-Government Demo",
+      "evaluatee_name": "Kabid E-Government Demo",
+      "department_name": "Bidang E-Government",
+      "department_id_snapshot": 11,
+      "recommendation_status": true,
+      "created_at": "2026-11-10T10:00:00+07:00",
+      "details": [
+        {
+          "aspect_id": 10101,
+          "score": 6
+        },
+        {
+          "aspect_id": 10102,
+          "score": 6
+        },
+        {
+          "aspect_id": 10103,
+          "score": 6
+        },
+        {
+          "aspect_id": 10104,
+          "score": 6
+        },
+        {
+          "aspect_id": 10105,
+          "score": 6
+        },
+        {
+          "aspect_id": 10106,
+          "score": 6
+        },
+        {
+          "aspect_id": 10107,
+          "score": 6
+        },
+        {
+          "aspect_id": 10108,
+          "score": 6
+        },
+        {
+          "aspect_id": 10109,
+          "score": 6
+        },
+        {
+          "aspect_id": 10110,
+          "score": 6
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "assessment_period_id": 101,
+      "evaluator_id": 3,
+      "evaluatee_id": 4,
+      "evaluator_name": "Kadis Diskom Demo",
+      "evaluatee_name": "Kabid E-Government Demo",
+      "department_name": "Bidang E-Government",
+      "department_id_snapshot": 11,
+      "recommendation_status": true,
+      "created_at": "2026-11-10T10:00:00+07:00",
+      "details": [
+        {
+          "aspect_id": 10101,
+          "score": 9
+        },
+        {
+          "aspect_id": 10102,
+          "score": 9
+        },
+        {
+          "aspect_id": 10103,
+          "score": 9
+        },
+        {
+          "aspect_id": 10104,
+          "score": 9
+        },
+        {
+          "aspect_id": 10105,
+          "score": 9
+        },
+        {
+          "aspect_id": 10106,
+          "score": 9
+        },
+        {
+          "aspect_id": 10107,
+          "score": 9
+        },
+        {
+          "aspect_id": 10108,
+          "score": 9
+        },
+        {
+          "aspect_id": 10109,
+          "score": 9
+        },
+        {
+          "aspect_id": 10110,
+          "score": 9
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "assessment_period_id": 101,
+      "evaluator_id": 4,
+      "evaluatee_id": 3,
+      "evaluator_name": "Kabid E-Government Demo",
+      "evaluatee_name": "Kadis Diskom Demo",
+      "department_name": null,
+      "department_id_snapshot": null,
+      "recommendation_status": true,
+      "created_at": "2026-11-10T10:00:00+07:00",
+      "details": [
+        {
+          "aspect_id": 10101,
+          "score": 8
+        },
+        {
+          "aspect_id": 10102,
+          "score": 8
+        },
+        {
+          "aspect_id": 10103,
+          "score": 8
+        },
+        {
+          "aspect_id": 10104,
+          "score": 8
+        },
+        {
+          "aspect_id": 10105,
+          "score": 8
+        },
+        {
+          "aspect_id": 10106,
+          "score": 8
+        },
+        {
+          "aspect_id": 10107,
+          "score": 8
+        },
+        {
+          "aspect_id": 10108,
+          "score": 8
+        },
+        {
+          "aspect_id": 10109,
+          "score": 8
+        },
+        {
+          "aspect_id": 10110,
+          "score": 8
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "assessment_period_id": 101,
+      "evaluator_id": 7,
+      "evaluatee_id": 8,
+      "evaluator_name": "Kabid Statistik Demo",
+      "evaluatee_name": "Staff Statistik Demo",
+      "department_name": "Bidang Statistik",
+      "department_id_snapshot": 12,
+      "recommendation_status": false,
+      "created_at": "2026-11-10T10:00:00+07:00",
+      "details": [
+        {
+          "aspect_id": 10101,
+          "score": 3
+        },
+        {
+          "aspect_id": 10102,
+          "score": 3
+        },
+        {
+          "aspect_id": 10103,
+          "score": 3
+        },
+        {
+          "aspect_id": 10104,
+          "score": 3
+        },
+        {
+          "aspect_id": 10105,
+          "score": 3
+        },
+        {
+          "aspect_id": 10106,
+          "score": 3
+        },
+        {
+          "aspect_id": 10107,
+          "score": 3
+        },
+        {
+          "aspect_id": 10108,
+          "score": 3
+        },
+        {
+          "aspect_id": 10109,
+          "score": 3
+        },
+        {
+          "aspect_id": 10110,
+          "score": 3
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "assessment_period_id": 201,
+      "evaluator_id": 15,
+      "evaluatee_id": 16,
+      "evaluator_name": "Kabid Pendidikan Dasar Demo",
+      "evaluatee_name": "Staff 1 Pendidikan Dasar Demo",
+      "department_name": "Bidang Pendidikan Dasar",
+      "department_id_snapshot": 21,
+      "recommendation_status": false,
+      "created_at": "2026-11-10T10:00:00+07:00",
+      "details": [
+        {
+          "aspect_id": 20101,
+          "score": 2
+        },
+        {
+          "aspect_id": 20102,
+          "score": 2
+        },
+        {
+          "aspect_id": 20103,
+          "score": 2
+        },
+        {
+          "aspect_id": 20104,
+          "score": 2
+        },
+        {
+          "aspect_id": 20105,
+          "score": 2
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "assessment_period_id": 201,
+      "evaluator_id": 17,
+      "evaluatee_id": 16,
+      "evaluator_name": "Staff 2 Pendidikan Dasar Demo",
+      "evaluatee_name": "Staff 1 Pendidikan Dasar Demo",
+      "department_name": "Bidang Pendidikan Dasar",
+      "department_id_snapshot": 21,
+      "recommendation_status": true,
+      "created_at": "2026-11-10T10:00:00+07:00",
+      "details": [
+        {
+          "aspect_id": 20101,
+          "score": 4
+        },
+        {
+          "aspect_id": 20102,
+          "score": 4
+        },
+        {
+          "aspect_id": 20103,
+          "score": 4
+        },
+        {
+          "aspect_id": 20104,
+          "score": 4
+        },
+        {
+          "aspect_id": 20105,
+          "score": 4
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "assessment_period_id": 201,
+      "evaluator_id": 16,
+      "evaluatee_id": 15,
+      "evaluator_name": "Staff 1 Pendidikan Dasar Demo",
+      "evaluatee_name": "Kabid Pendidikan Dasar Demo",
+      "department_name": "Bidang Pendidikan Dasar",
+      "department_id_snapshot": 21,
+      "recommendation_status": true,
+      "created_at": "2026-11-10T10:00:00+07:00",
+      "details": [
+        {
+          "aspect_id": 20101,
+          "score": 3
+        },
+        {
+          "aspect_id": 20102,
+          "score": 3
+        },
+        {
+          "aspect_id": 20103,
+          "score": 3
+        },
+        {
+          "aspect_id": 20104,
+          "score": 3
+        },
+        {
+          "aspect_id": 20105,
+          "score": 3
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "assessment_period_id": 102,
+      "evaluator_id": 4,
+      "evaluatee_id": 5,
+      "evaluator_name": "Kabid E-Government Demo",
+      "evaluatee_name": "Staff 1 E-Government Demo",
+      "department_name": "Bidang E-Government",
+      "department_id_snapshot": 11,
+      "recommendation_status": true,
+      "created_at": "2026-10-15T10:00:00+07:00",
+      "details": [
+        {
+          "aspect_id": 10101,
+          "score": 7
+        },
+        {
+          "aspect_id": 10102,
+          "score": 7
+        },
+        {
+          "aspect_id": 10103,
+          "score": 7
+        },
+        {
+          "aspect_id": 10104,
+          "score": 7
+        },
+        {
+          "aspect_id": 10105,
+          "score": 7
+        },
+        {
+          "aspect_id": 10106,
+          "score": 7
+        },
+        {
+          "aspect_id": 10107,
+          "score": 7
+        },
+        {
+          "aspect_id": 10108,
+          "score": 7
+        },
+        {
+          "aspect_id": 10109,
+          "score": 7
+        },
+        {
+          "aspect_id": 10110,
+          "score": 7
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "assessment_period_id": 104,
+      "evaluator_id": 6,
+      "evaluatee_id": 5,
+      "evaluator_name": "Staff 2 E-Government Demo",
+      "evaluatee_name": "Staff 1 E-Government Demo",
+      "department_name": "Bidang E-Government",
+      "department_id_snapshot": 11,
+      "recommendation_status": true,
+      "created_at": "2026-09-15T10:00:00+07:00",
+      "details": [
+        {
+          "aspect_id": 10301,
+          "score": 6
+        },
+        {
+          "aspect_id": 10302,
+          "score": 6
+        },
+        {
+          "aspect_id": 10303,
+          "score": 6
+        },
+        {
+          "aspect_id": 10304,
+          "score": 6
+        },
+        {
+          "aspect_id": 10305,
+          "score": 6
+        },
+        {
+          "aspect_id": 10306,
+          "score": 6
+        },
+        {
+          "aspect_id": 10307,
+          "score": 6
+        },
+        {
+          "aspect_id": 10308,
+          "score": 6
+        },
+        {
+          "aspect_id": 10309,
+          "score": 6
+        },
+        {
+          "aspect_id": 10310,
+          "score": 6
+        }
+      ]
+    }
+  ]
+}

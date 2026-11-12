@@ -1,52 +1,24 @@
 @extends('layouts.app')
-
+@section('page-title', 'Login')
 @section('content')
-<div class="row justify-content-center mt-5">
-    <div class="col-md-5">
-        <div class="text-center mb-4">
-            <div class="bg-primary text-white d-inline-flex p-3 rounded-circle mb-3 shadow">
-                <i class="bi bi-person-circle fs-1"></i>
-            </div>
-            <h2 class="fw-bold">Login</h2>
-            <p class="text-muted">Masukkan email dan password untuk melanjutkan</p>
-        </div>
-
-        <div class="card shadow-lg border-0">
-            <div class="card-body p-5">
-                <form method="POST" action="{{ route('login') }}">
-                    @csrf
-
-                    <div class="mb-4">
-                        <label for="email" class="form-label fw-semibold text-secondary">Email</label>
-                        <div class="input-group">
-                            <span class="input-group-text bg-light border-end-0"><i class="bi bi-envelope"></i></span>
-                            <input id="email" type="email" class="form-control border-start-0 ps-0 bg-light @error('email') is-invalid @enderror" name="email" value="{{ old('email') }}" required autofocus placeholder="nama@bekasi.go.id">
-                        </div>
-                        @error('email')
-                            <span class="text-danger small mt-1 d-block">{{ $message }}</span>
-                        @enderror
-                    </div>
-
-                    <div class="mb-4">
-                        <label for="password" class="form-label fw-semibold text-secondary">Password</label>
-                        <div class="input-group">
-                            <span class="input-group-text bg-light border-end-0"><i class="bi bi-lock"></i></span>
-                            <input id="password" type="password" class="form-control border-start-0 ps-0 bg-light @error('password') is-invalid @enderror" name="password" required placeholder="Password">
-                        </div>
-                    </div>
-
-                    <div class="d-grid mt-5">
-                        <button type="submit" class="btn btn-primary btn-lg shadow-sm">
-                            Masuk <i class="bi bi-arrow-right-short ms-1"></i>
-                        </button>
-                    </div>
-                </form>
-            </div>
-        </div>
-        
-        <div class="text-center mt-4 text-muted small">
-            &copy; {{ date('Y') }} BKPSDM &middot; Pemerintah Kota Bekasi.
-        </div>
-    </div>
+<div class="auth-layout">
+    <section class="auth-story">
+        <span class="breadcrumb-label">Pemerintah Kota Bekasi</span>
+        <h1>Kinerja tumbuh dari umpan balik yang bermakna.</h1>
+        <p>Penilaian perilaku pegawai yang terstruktur untuk mendukung pengembangan aparatur di lingkungan perangkat daerah.</p>
+        <p class="small"><i class="bi bi-shield-check me-2 text-primary"></i>Sistem Penilaian Perilaku Pegawai</p>
+    </section>
+    <section class="auth-form" aria-labelledby="login-heading">
+        <span class="breadcrumb-label">Portal Pegawai</span>
+        <h2 class="fw-bold mt-2 mb-2" id="login-heading">Selamat datang kembali</h2>
+        <p class="text-muted mb-4">Masukkan email dan password akun Anda.</p>
+        <form method="POST" action="{{ route('login') }}">
+            @csrf
+            <div class="mb-3"><label for="email" class="form-label">Email</label><input id="email" type="email" class="form-control @error('email') is-invalid @enderror" name="email" value="{{ old('email') }}" required autofocus autocomplete="username" placeholder="nama@bekasi.go.id">@error('email')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>
+            <div class="mb-4"><label for="password" class="form-label">Password</label><input id="password" type="password" class="form-control @error('password') is-invalid @enderror" name="password" required autocomplete="current-password" placeholder="Password">@error('password')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>
+            <button type="submit" class="btn btn-primary w-100 py-3">Masuk ke Sistem <i class="bi bi-arrow-right ms-2" aria-hidden="true"></i></button>
+        </form>
+        <p class="small text-muted mt-4 mb-0">BKPSDM &middot; Pemerintah Kota Bekasi</p>
+    </section>
 </div>
 @endsection

@@ -23,7 +23,12 @@
 @if(auth()->user()->isSuperAdmin()&&$period?->acceptsSubmissions())<form method="POST" class="my-4" action="{{ route('admin.monitoring.remind',$period) }}">@csrf<button class="btn btn-outline-primary" @disabled($done===$total)><i class="bi bi-bell me-2"></i>Kirim Pengingat</button></form>@endif
 <div class="border-top mt-4">
 @forelse($groups as $group)
-<details class="py-3 border-bottom monitor-group"><summary class="fw-semibold"><span>{{ $group['name'] }}</span><span class="small text-muted ms-2">{{ $group['all']->where('completed',true)->count() }}/{{ $group['all']->count() }} tugas selesai</span></summary>
+@php $groupDone=$group['all']->where('completed',true)->count();$groupTotal=$group['all']->count();$groupPercent=$groupTotal?round($groupDone/$groupTotal*100):0; @endphp
+<details class="py-3 border-bottom monitor-group"><summary>
+<span class="profile-avatar avatar-initial" aria-hidden="true" style="width:36px;height:36px;font-size:12px">{{ mb_substr($group['name'],0,1) }}</span>
+<span style="min-width:0;flex:1"><strong>{{ $group['name'] }}</strong><small class="d-block text-muted">{{ [1=>'Kadis',2=>'Kabid',3=>'Staff'][$group['level']]??'Jenjang belum tersedia' }} &middot; {{ $group['department']??'Lintas Bidang' }}</small></span>
+<span class="monitor-meter"><span class="progress mb-2" role="progressbar" aria-label="Progres {{ $group['name'] }}" aria-valuenow="{{ $groupPercent }}" aria-valuemin="0" aria-valuemax="100"><span class="progress-bar" style="width:{{ $groupPercent }}%"></span></span><small class="text-muted">{{ $groupDone }}/{{ $groupTotal }} tugas selesai</small></span>
+</summary>
 <div class="small text-muted mt-2 mb-3">{{ $group['department']??'Lintas Bidang' }} &middot; {{ [1=>'Kadis',2=>'Kabid',3=>'Staff'][$group['level']]??'Jenjang belum tersedia' }} &middot; {{ $group['tasks']->count() }} target sesuai filter</div>
 <div class="table-responsive" style="max-height:420px"><table class="table align-middle" style="min-width:640px"><thead><tr><th>Pegawai yang Dinilai</th><th>Status</th><th>Pengingat Terakhir (WIB)</th></tr></thead><tbody>
 @foreach($group['tasks'] as $task)<tr><td>{{ $task->evaluatee_name }}</td><td><span class="badge {{ $task->completed?'text-bg-success':'text-bg-secondary' }}">{{ $task->completed?'Selesai':'Belum Selesai' }}</span>@if(!$task->evaluator->is_active||!$task->evaluatee->is_active)<div class="small text-danger">Akun terkait nonaktif</div>@endif</td><td>{{ $task->reminded_at?->timezone('Asia/Jakarta')->format('d M Y H:i')??'-' }}</td></tr>@endforeach

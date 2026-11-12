@@ -19,7 +19,15 @@ class AssessmentController extends Controller
 {
     public function dashboard(AssessmentCalculator $calculator)
     {
-        return auth()->user()->isMonitor() ? view('dashboard.admin', $this->adminData($calculator)) : view('dashboard.user', $this->employeeData());
+        if (auth()->user()->isMonitor()) {
+            $data = $this->adminData($calculator);
+            $data['dashboardEmployeeCount'] = User::whereIn('work_unit_id', $data['units']->pluck('id'))
+                ->whereHas('role', fn ($query) => $query->whereIn('level', [1, 2, 3]))->count();
+
+            return view('dashboard.admin', $data);
+        }
+
+        return view('dashboard.user', $this->employeeData());
     }
 
     public function adminPage(AssessmentCalculator $calculator)
