@@ -14,6 +14,24 @@ Kewenangan pengelolaan akun/periode pada baseline telah beralih ke **Super Admin
 
 Spider chart per pegawai, NIP, penghapusan bio dari antarmuka, serta penonaktifan sementara halaman Riwayat Penilaian telah diterapkan. Bio lama tetap tersimpan di database untuk menjaga data historis, tetapi tidak ditampilkan atau dapat diubah lewat profil.
 
+### Revisi Operasional Halaman Instrumen - 27 November 2026
+
+Ketentuan berikut menggantikan alur pengelolaan versi dan batas kategori pada halaman instrumen yang dijelaskan di bagian lain dokumen:
+
+- Pengaturan batas kategori sementara dinonaktifkan: formulir dan detail instrumen tidak menampilkan batas rendah/tinggi. Kiriman batas kategori dari klien diabaikan.
+- Pengguna membuat instrumen baru untuk perubahan terhadap instrumen yang sudah diterbitkan. Pemilih versi dan pembuatan versi baru dinonaktifkan; akses lama pembuatan versi diarahkan ke form instrumen baru tanpa menambah data.
+- Draft masih dapat diedit sebelum diterbitkan. Instrumen terbit tetap terkunci. Aktivasi/nonaktivasi dan penerbitan tetap tersedia.
+- Struktur penyimpanan versi tetap dipertahankan untuk relasi periode dan laporan historis. Halaman instrumen menampilkan rekaman terbaru tiap instrumen; data lama tidak dihapus.
+- Penonaktifan pengaturan kategori berlaku pada halaman instrumen, bukan penghapusan kategori pada visualisasi/laporan. Batas internal lama dipertahankan pada draft selama masih berada dalam skala. Instrumen baru memakai batas sementara 60% dan 80% dari nilai maksimum, dibatasi rentang skala, untuk kompatibilitas perhitungan yang masih memerlukan batas. Angka tersebut bukan kebijakan resmi instansi.
+
+### Revisi Identitas OPD dan Pegawai - 27 November 2026
+
+- BKPSDM dapat menambah, mengganti, dan menghapus foto pegawai serta foto/logo OPD melalui formulir tambah/edit. Pegawai tetap dapat mengelola foto sendiri melalui Profil Saya; Admin OPD tetap hanya monitoring data kepegawaian dan OPD.
+- Foto menerima JPG, PNG, dan WebP, maksimal 2 MB dengan dimensi maksimal 4096 x 4096 piksel. File disimpan pada penyimpanan privat; database menyimpan lokasi file. Akses gambar mengikuti hak akses profil dan cakupan OPD. Penggantian foto tidak mengubah aset merek SIKAP pada landing page/sidebar.
+- `work_units.institution_code` adalah kode instansi opsional yang unik dan terpisah dari `work_units.code`. Kode OPD untuk relasi dan template impor tetap berlaku. Kode instansi dapat diedit BKPSDM.
+- Untuk demonstrasi, `demo:fill-identities` mengisi NIP kosong pada akun Kadis/Kabid/Staff dengan 18 digit berawalan `00000000`, serta kode instansi kosong dengan `DEMO-OPD-XXXX`. Identitas tersebut sintetis, bukan NIP/kode resmi instansi.
+- Perintah tidak menimpa identitas yang sudah terisi dan dapat diulang. Opsi `--dry-run` menampilkan jumlah tanpa mengubah database. Rencana perubahan beserta nilai sebelumnya disimpan secara privat sebelum penulisan data.
+
 ## 1. Ringkasan dan Tujuan Produk
 
 Sistem Penilaian Perilaku Pegawai adalah aplikasi web untuk mengelola evaluasi perilaku pegawai DISKOMINFOSTANDI Kota Bekasi melalui penilaian dari atasan, rekan sejawat, dan bawahan sesuai aturan jenjang jabatan serta bidang.
@@ -289,6 +307,9 @@ Perubahan batas eksplorasi tidak mengubah skor sumber, bobot, batas warna per pe
 
 ### FR-10. Rekap, Laporan Individual, dan Riwayat
 
+- Rekap dan laporan individual berada pada satu halaman Rekap & Laporan tanpa tab/switch tampilan. Satu baris utama mewakili pegawai; rincian pegawai memuat ringkasan per aspek dan laporan para penilai. Setiap laporan dapat dibuka untuk melihat jawaban per aspek.
+- Filter berlaku sekaligus pada rekap dan laporan pendukungnya. Laporan tidak valid tetap dapat ditelusuri di kelompok pegawai terkait, tetapi dikecualikan dari perhitungan. Tautan lama laporan mengarah ke halaman gabungan dengan scope akses tetap diperiksa.
+
 **Rekap agregat**
 
 - Satu baris per pegawai yang memiliki laporan pada periode/bidang terpilih, termasuk pegawai yang semua laporannya dikecualikan.
@@ -299,8 +320,7 @@ Perubahan batas eksplorasi tidak mengubah skor sumber, bobot, batas warna per pe
 
 - Menampilkan tanggal, snapshot nama penilai dan target, total skor, rekomendasi Ya/Tidak, dan rincian per aspek.
 - Laporan individual dapat tetap terlihat meskipun dikecualikan dari rekap agregat.
-- Warna badge total skor pada tampilan saat ini memakai persentase yang dibulatkan: hijau mulai 70%, kuning mulai 50% hingga kurang dari 70%, merah di bawah 50%.
-- Badge total skor tersebut berbeda dari kategori warna per pertanyaan. Keduanya indikator tampilan sementara, bukan indikator kelayakan promosi.
+- Tampilan laporan menunjukkan rata-rata pada skala versi instrumen; warna kategori mengikuti batas rendah/menengah/tinggi versi tersebut. Laporan tidak valid diberi status netral. Kategori bersifat sementara dan bukan indikator kelayakan promosi.
 
 **Riwayat antarperiode**
 

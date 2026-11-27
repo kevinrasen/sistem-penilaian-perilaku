@@ -1,0 +1,770 @@
+[
+  {
+    "device": "desktop",
+    "role": "00-umum",
+    "name": "01-landing",
+    "route": "/",
+    "file": "desktop/00-umum/01-landing.png",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "url": "http://127.0.0.1:8011/"
+  },
+  {
+    "device": "desktop",
+    "role": "00-umum",
+    "name": "02-login",
+    "route": "/login",
+    "file": "desktop/00-umum/02-login.png",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "url": "http://127.0.0.1:8011/login"
+  },
+  {
+    "device": "desktop",
+    "role": "01-bkpsdm",
+    "name": "01-dashboard",
+    "route": "/dashboard",
+    "file": "desktop/01-bkpsdm/01-dashboard.png",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "url": "http://127.0.0.1:8011/dashboard"
+  },
+  {
+    "device": "desktop",
+    "role": "01-bkpsdm",
+    "name": "02-perangkat-daerah",
+    "route": "/admin/units",
+    "file": "desktop/01-bkpsdm/02-perangkat-daerah.png",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "url": "http://127.0.0.1:8011/admin/units"
+  },
+  {
+    "device": "desktop",
+    "role": "01-bkpsdm",
+    "name": "03-tambah-opd",
+    "route": "/admin/units/create",
+    "file": "desktop/01-bkpsdm/03-tambah-opd.png",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "url": "http://127.0.0.1:8011/admin/units/create"
+  },
+  {
+    "device": "desktop",
+    "role": "01-bkpsdm",
+    "name": "04-manajemen-pegawai",
+    "route": "/admin/employees",
+    "file": "desktop/01-bkpsdm/04-manajemen-pegawai.png",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "url": "http://127.0.0.1:8011/admin/employees"
+  },
+  {
+    "device": "desktop",
+    "role": "01-bkpsdm",
+    "name": "05-tambah-pegawai",
+    "route": "/admin/employees/create",
+    "file": "desktop/01-bkpsdm/05-tambah-pegawai.png",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "url": "http://127.0.0.1:8011/admin/employees/create"
+  },
+  {
+    "device": "desktop",
+    "role": "01-bkpsdm",
+    "name": "06-edit-pegawai",
+    "route": "/admin/employees/5/edit",
+    "file": "desktop/01-bkpsdm/06-edit-pegawai.png",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "url": "http://127.0.0.1:8011/admin/employees/5/edit"
+  },
+  {
+    "device": "desktop",
+    "role": "01-bkpsdm",
+    "name": "07-impor-excel",
+    "route": "/admin/employees/import",
+    "file": "desktop/01-bkpsdm/07-impor-excel.png",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "url": "http://127.0.0.1:8011/admin/employees/import"
+  },
+  {
+    "device": "desktop",
+    "role": "01-bkpsdm",
+    "name": "08-instrumen",
+    "route": "/admin/instruments",
+    "file": "desktop/01-bkpsdm/08-instrumen.png",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "url": "http://127.0.0.1:8011/admin/instruments"
+  },
+  {
+    "device": "desktop",
+    "role": "01-bkpsdm",
+    "name": "09-tambah-instrumen",
+    "route": "/admin/instruments/create",
+    "file": "desktop/01-bkpsdm/09-tambah-instrumen.png",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "url": "http://127.0.0.1:8011/admin/instruments/create"
+  },
+  {
+    "device": "desktop",
+    "role": "01-bkpsdm",
+    "name": "10-periode",
+    "route": "/admin/periods",
+    "file": "desktop/01-bkpsdm/10-periode.png",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "url": "http://127.0.0.1:8011/admin/periods"
+  },
+  {
+    "device": "desktop",
+    "role": "01-bkpsdm",
+    "name": "11-tambah-periode",
+    "route": "/admin/periods/create",
+    "file": "desktop/01-bkpsdm/11-tambah-periode.png",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "url": "http://127.0.0.1:8011/admin/periods/create"
+  },
+  {
+    "device": "desktop",
+    "role": "01-bkpsdm",
+    "name": "12-monitoring",
+    "route": "/admin/monitoring",
+    "file": "desktop/01-bkpsdm/12-monitoring.png",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "url": "http://127.0.0.1:8011/admin/monitoring"
+  },
+  {
+    "device": "desktop",
+    "role": "01-bkpsdm",
+    "name": "13-visualisasi",
+    "route": "/admin/visualizations",
+    "file": "desktop/01-bkpsdm/13-visualisasi.png",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "url": "http://127.0.0.1:8011/admin/visualizations"
+  },
+  {
+    "device": "desktop",
+    "role": "01-bkpsdm",
+    "name": "14-rekap-laporan",
+    "route": "/admin/summary",
+    "file": "desktop/01-bkpsdm/14-rekap-laporan.png",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "url": "http://127.0.0.1:8011/admin/summary"
+  },
+  {
+    "device": "desktop",
+    "role": "01-bkpsdm",
+    "name": "15-profil-saya",
+    "route": "/profile",
+    "file": "desktop/01-bkpsdm/15-profil-saya.png",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "url": "http://127.0.0.1:8011/profile"
+  },
+  {
+    "device": "desktop",
+    "role": "01-bkpsdm",
+    "name": "16-monitoring-rincian",
+    "route": "/admin/monitoring",
+    "file": "desktop/01-bkpsdm/16-monitoring-rincian.png",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "url": "http://127.0.0.1:8011/admin/monitoring"
+  },
+  {
+    "device": "desktop",
+    "role": "01-bkpsdm",
+    "name": "17-rekap-rincian-penilai",
+    "route": "/admin/summary",
+    "file": "desktop/01-bkpsdm/17-rekap-rincian-penilai.png",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "url": "http://127.0.0.1:8011/admin/summary"
+  },
+  {
+    "device": "desktop",
+    "role": "01-bkpsdm",
+    "name": "18-rekap-jawaban-aspek",
+    "route": "/admin/summary",
+    "file": "desktop/01-bkpsdm/18-rekap-jawaban-aspek.png",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "url": "http://127.0.0.1:8011/admin/summary"
+  },
+  {
+    "device": "desktop",
+    "role": "01-bkpsdm",
+    "name": "19-visualisasi-per-pegawai",
+    "route": "/admin/visualizations?employee=4",
+    "file": "desktop/01-bkpsdm/19-visualisasi-per-pegawai.png",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "url": "http://127.0.0.1:8011/admin/visualizations?employee=4"
+  },
+  {
+    "device": "desktop",
+    "role": "02-admin-opd",
+    "name": "01-dashboard",
+    "route": "/dashboard",
+    "file": "desktop/02-admin-opd/01-dashboard.png",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "url": "http://127.0.0.1:8011/dashboard"
+  },
+  {
+    "device": "desktop",
+    "role": "02-admin-opd",
+    "name": "02-monitoring",
+    "route": "/admin/monitoring",
+    "file": "desktop/02-admin-opd/02-monitoring.png",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "url": "http://127.0.0.1:8011/admin/monitoring"
+  },
+  {
+    "device": "desktop",
+    "role": "02-admin-opd",
+    "name": "03-visualisasi",
+    "route": "/admin/visualizations",
+    "file": "desktop/02-admin-opd/03-visualisasi.png",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "url": "http://127.0.0.1:8011/admin/visualizations"
+  },
+  {
+    "device": "desktop",
+    "role": "02-admin-opd",
+    "name": "04-rekap-laporan",
+    "route": "/admin/summary",
+    "file": "desktop/02-admin-opd/04-rekap-laporan.png",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "url": "http://127.0.0.1:8011/admin/summary"
+  },
+  {
+    "device": "desktop",
+    "role": "02-admin-opd",
+    "name": "05-profil-saya",
+    "route": "/profile",
+    "file": "desktop/02-admin-opd/05-profil-saya.png",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "url": "http://127.0.0.1:8011/profile"
+  },
+  {
+    "device": "desktop",
+    "role": "03-pegawai",
+    "name": "01-dashboard",
+    "route": "/dashboard",
+    "file": "desktop/03-pegawai/01-dashboard.png",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "url": "http://127.0.0.1:8011/dashboard"
+  },
+  {
+    "device": "desktop",
+    "role": "03-pegawai",
+    "name": "02-daftar-penilaian",
+    "route": "/assessments",
+    "file": "desktop/03-pegawai/02-daftar-penilaian.png",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "url": "http://127.0.0.1:8011/assessments"
+  },
+  {
+    "device": "desktop",
+    "role": "03-pegawai",
+    "name": "03-form-penilaian",
+    "route": "/assessment/6",
+    "file": "desktop/03-pegawai/03-form-penilaian.png",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "url": "http://127.0.0.1:8011/assessment/6"
+  },
+  {
+    "device": "desktop",
+    "role": "03-pegawai",
+    "name": "04-profil-rekan",
+    "route": "/employees/6/profile",
+    "file": "desktop/03-pegawai/04-profil-rekan.png",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "url": "http://127.0.0.1:8011/employees/6/profile"
+  },
+  {
+    "device": "desktop",
+    "role": "03-pegawai",
+    "name": "05-profil-saya",
+    "route": "/profile",
+    "file": "desktop/03-pegawai/05-profil-saya.png",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "url": "http://127.0.0.1:8011/profile"
+  },
+  {
+    "device": "desktop",
+    "role": "03-pegawai",
+    "name": "06-navigasi",
+    "route": "/dashboard",
+    "file": "desktop/03-pegawai/06-navigasi.png",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "url": "http://127.0.0.1:8011/dashboard"
+  },
+  {
+    "device": "mobile",
+    "role": "00-umum",
+    "name": "01-landing",
+    "route": "/",
+    "file": "mobile/00-umum/01-landing.png",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "url": "http://127.0.0.1:8011/"
+  },
+  {
+    "device": "mobile",
+    "role": "00-umum",
+    "name": "02-login",
+    "route": "/login",
+    "file": "mobile/00-umum/02-login.png",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "url": "http://127.0.0.1:8011/login"
+  },
+  {
+    "device": "mobile",
+    "role": "01-bkpsdm",
+    "name": "01-dashboard",
+    "route": "/dashboard",
+    "file": "mobile/01-bkpsdm/01-dashboard.png",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "url": "http://127.0.0.1:8011/dashboard"
+  },
+  {
+    "device": "mobile",
+    "role": "01-bkpsdm",
+    "name": "02-perangkat-daerah",
+    "route": "/admin/units",
+    "file": "mobile/01-bkpsdm/02-perangkat-daerah.png",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "url": "http://127.0.0.1:8011/admin/units"
+  },
+  {
+    "device": "mobile",
+    "role": "01-bkpsdm",
+    "name": "03-tambah-opd",
+    "route": "/admin/units/create",
+    "file": "mobile/01-bkpsdm/03-tambah-opd.png",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "url": "http://127.0.0.1:8011/admin/units/create"
+  },
+  {
+    "device": "mobile",
+    "role": "01-bkpsdm",
+    "name": "04-manajemen-pegawai",
+    "route": "/admin/employees",
+    "file": "mobile/01-bkpsdm/04-manajemen-pegawai.png",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "url": "http://127.0.0.1:8011/admin/employees"
+  },
+  {
+    "device": "mobile",
+    "role": "01-bkpsdm",
+    "name": "05-tambah-pegawai",
+    "route": "/admin/employees/create",
+    "file": "mobile/01-bkpsdm/05-tambah-pegawai.png",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "url": "http://127.0.0.1:8011/admin/employees/create"
+  },
+  {
+    "device": "mobile",
+    "role": "01-bkpsdm",
+    "name": "06-edit-pegawai",
+    "route": "/admin/employees/5/edit",
+    "file": "mobile/01-bkpsdm/06-edit-pegawai.png",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "url": "http://127.0.0.1:8011/admin/employees/5/edit"
+  },
+  {
+    "device": "mobile",
+    "role": "01-bkpsdm",
+    "name": "07-impor-excel",
+    "route": "/admin/employees/import",
+    "file": "mobile/01-bkpsdm/07-impor-excel.png",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "url": "http://127.0.0.1:8011/admin/employees/import"
+  },
+  {
+    "device": "mobile",
+    "role": "01-bkpsdm",
+    "name": "08-instrumen",
+    "route": "/admin/instruments",
+    "file": "mobile/01-bkpsdm/08-instrumen.png",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "url": "http://127.0.0.1:8011/admin/instruments"
+  },
+  {
+    "device": "mobile",
+    "role": "01-bkpsdm",
+    "name": "09-tambah-instrumen",
+    "route": "/admin/instruments/create",
+    "file": "mobile/01-bkpsdm/09-tambah-instrumen.png",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "url": "http://127.0.0.1:8011/admin/instruments/create"
+  },
+  {
+    "device": "mobile",
+    "role": "01-bkpsdm",
+    "name": "10-periode",
+    "route": "/admin/periods",
+    "file": "mobile/01-bkpsdm/10-periode.png",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "url": "http://127.0.0.1:8011/admin/periods"
+  },
+  {
+    "device": "mobile",
+    "role": "01-bkpsdm",
+    "name": "11-tambah-periode",
+    "route": "/admin/periods/create",
+    "file": "mobile/01-bkpsdm/11-tambah-periode.png",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "url": "http://127.0.0.1:8011/admin/periods/create"
+  },
+  {
+    "device": "mobile",
+    "role": "01-bkpsdm",
+    "name": "12-monitoring",
+    "route": "/admin/monitoring",
+    "file": "mobile/01-bkpsdm/12-monitoring.png",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "url": "http://127.0.0.1:8011/admin/monitoring"
+  },
+  {
+    "device": "mobile",
+    "role": "01-bkpsdm",
+    "name": "13-visualisasi",
+    "route": "/admin/visualizations",
+    "file": "mobile/01-bkpsdm/13-visualisasi.png",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "url": "http://127.0.0.1:8011/admin/visualizations"
+  },
+  {
+    "device": "mobile",
+    "role": "01-bkpsdm",
+    "name": "14-rekap-laporan",
+    "route": "/admin/summary",
+    "file": "mobile/01-bkpsdm/14-rekap-laporan.png",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "url": "http://127.0.0.1:8011/admin/summary"
+  },
+  {
+    "device": "mobile",
+    "role": "01-bkpsdm",
+    "name": "15-profil-saya",
+    "route": "/profile",
+    "file": "mobile/01-bkpsdm/15-profil-saya.png",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "url": "http://127.0.0.1:8011/profile"
+  },
+  {
+    "device": "mobile",
+    "role": "01-bkpsdm",
+    "name": "16-monitoring-rincian",
+    "route": "/admin/monitoring",
+    "file": "mobile/01-bkpsdm/16-monitoring-rincian.png",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "url": "http://127.0.0.1:8011/admin/monitoring"
+  },
+  {
+    "device": "mobile",
+    "role": "01-bkpsdm",
+    "name": "17-rekap-rincian-penilai",
+    "route": "/admin/summary",
+    "file": "mobile/01-bkpsdm/17-rekap-rincian-penilai.png",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "url": "http://127.0.0.1:8011/admin/summary"
+  },
+  {
+    "device": "mobile",
+    "role": "01-bkpsdm",
+    "name": "18-rekap-jawaban-aspek",
+    "route": "/admin/summary",
+    "file": "mobile/01-bkpsdm/18-rekap-jawaban-aspek.png",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "url": "http://127.0.0.1:8011/admin/summary"
+  },
+  {
+    "device": "mobile",
+    "role": "01-bkpsdm",
+    "name": "19-visualisasi-per-pegawai",
+    "route": "/admin/visualizations?employee=4",
+    "file": "mobile/01-bkpsdm/19-visualisasi-per-pegawai.png",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "url": "http://127.0.0.1:8011/admin/visualizations?employee=4"
+  },
+  {
+    "device": "mobile",
+    "role": "02-admin-opd",
+    "name": "01-dashboard",
+    "route": "/dashboard",
+    "file": "mobile/02-admin-opd/01-dashboard.png",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "url": "http://127.0.0.1:8011/dashboard"
+  },
+  {
+    "device": "mobile",
+    "role": "02-admin-opd",
+    "name": "02-monitoring",
+    "route": "/admin/monitoring",
+    "file": "mobile/02-admin-opd/02-monitoring.png",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "url": "http://127.0.0.1:8011/admin/monitoring"
+  },
+  {
+    "device": "mobile",
+    "role": "02-admin-opd",
+    "name": "03-visualisasi",
+    "route": "/admin/visualizations",
+    "file": "mobile/02-admin-opd/03-visualisasi.png",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "url": "http://127.0.0.1:8011/admin/visualizations"
+  },
+  {
+    "device": "mobile",
+    "role": "02-admin-opd",
+    "name": "04-rekap-laporan",
+    "route": "/admin/summary",
+    "file": "mobile/02-admin-opd/04-rekap-laporan.png",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "url": "http://127.0.0.1:8011/admin/summary"
+  },
+  {
+    "device": "mobile",
+    "role": "02-admin-opd",
+    "name": "05-profil-saya",
+    "route": "/profile",
+    "file": "mobile/02-admin-opd/05-profil-saya.png",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "url": "http://127.0.0.1:8011/profile"
+  },
+  {
+    "device": "mobile",
+    "role": "03-pegawai",
+    "name": "01-dashboard",
+    "route": "/dashboard",
+    "file": "mobile/03-pegawai/01-dashboard.png",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "url": "http://127.0.0.1:8011/dashboard"
+  },
+  {
+    "device": "mobile",
+    "role": "03-pegawai",
+    "name": "02-daftar-penilaian",
+    "route": "/assessments",
+    "file": "mobile/03-pegawai/02-daftar-penilaian.png",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "url": "http://127.0.0.1:8011/assessments"
+  },
+  {
+    "device": "mobile",
+    "role": "03-pegawai",
+    "name": "03-form-penilaian",
+    "route": "/assessment/6",
+    "file": "mobile/03-pegawai/03-form-penilaian.png",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "url": "http://127.0.0.1:8011/assessment/6"
+  },
+  {
+    "device": "mobile",
+    "role": "03-pegawai",
+    "name": "04-profil-rekan",
+    "route": "/employees/6/profile",
+    "file": "mobile/03-pegawai/04-profil-rekan.png",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "url": "http://127.0.0.1:8011/employees/6/profile"
+  },
+  {
+    "device": "mobile",
+    "role": "03-pegawai",
+    "name": "05-profil-saya",
+    "route": "/profile",
+    "file": "mobile/03-pegawai/05-profil-saya.png",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "url": "http://127.0.0.1:8011/profile"
+  },
+  {
+    "device": "mobile",
+    "role": "03-pegawai",
+    "name": "06-navigasi",
+    "route": "/dashboard",
+    "file": "mobile/03-pegawai/06-navigasi.png",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "url": "http://127.0.0.1:8011/dashboard"
+  }
+]

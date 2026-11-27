@@ -1,9 +1,54 @@
 @extends('layouts.app')
-@section('page-title','Manajemen Instrumen')
+@section('page-title', 'Manajemen Instrumen')
 @section('content')
-<div class="d-flex flex-wrap justify-content-between gap-3 mb-4"><h1 class="h3 fw-bold mb-0">Manajemen Instrumen</h1><a class="btn btn-primary" href="{{ route('admin.instruments.create') }}"><i class="bi bi-plus-lg me-2"></i>Tambah Instrumen</a></div><x-form-errors />
-@foreach($instruments as $instrument)
-<section class="border-top py-4"><div class="d-flex flex-wrap justify-content-between gap-3 mb-3"><div><h2 class="h5 fw-bold">{{ $instrument->name }}</h2><div class="small text-muted">{{ $instrument->code }} &middot; {{ $instrument->workUnit?->name ?? 'Semua OPD' }} &middot; {{ $instrument->is_active ? 'Aktif' : 'Nonaktif' }}</div></div><form method="POST" action="{{ route('admin.instruments.status',$instrument) }}">@csrf @method('PATCH')<input type="hidden" name="is_active" value="{{ $instrument->is_active ? 0 : 1 }}"><button class="btn btn-outline-secondary">{{ $instrument->is_active ? 'Nonaktifkan' : 'Aktifkan' }}</button></form></div>
-<div class="table-responsive"><table class="table align-middle"><thead><tr><th>Versi</th><th>Judul</th><th>Skala</th><th>Status</th><th>Aksi</th></tr></thead><tbody>@foreach($instrument->versions as $version)<tr><td>{{ $version->number }}</td><td>{{ $version->title }}</td><td>{{ $version->scale_min }}-{{ $version->scale_max }}</td><td>{{ match($version->status){'published'=>'Terbit / Dikunci','retired'=>'Nonaktif / Dikunci',default=>'Draft'} }}</td><td><div class="d-flex flex-wrap gap-2">@if($version->status === 'draft')<a class="btn btn-outline-secondary icon-button" href="{{ route('admin.instruments.edit',$version) }}" title="Ubah draft" aria-label="Ubah draft"><i class="bi bi-pencil-square"></i></a><form method="POST" action="{{ route('admin.instruments.publish',$version) }}">@csrf<button class="btn btn-outline-success">Terbitkan</button></form>@endif @if($version->status==='published')<form method="POST" action="{{ route('admin.instruments.retire',$version) }}">@csrf<button class="btn btn-outline-secondary" title="Nonaktifkan versi untuk periode baru">Nonaktifkan Versi</button></form>@endif <form method="POST" action="{{ route('admin.instruments.clone',$version) }}">@csrf<button class="btn btn-outline-secondary"><i class="bi bi-files me-2"></i>Versi Baru</button></form></div></td></tr>@endforeach</tbody></table></div></section>
-@endforeach
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div><h1 class="h3 fw-bold mb-2">Manajemen Instrumen</h1><p class="text-muted mb-0">Draft dapat diedit. Untuk mengubah instrumen yang sudah terbit, buat instrumen baru.</p></div>
+    <a class="btn btn-primary" href="{{ route('admin.instruments.create') }}"><i class="bi bi-plus-lg me-2"></i>Tambah Instrumen</a>
+</div>
+<x-form-errors />
+<div class="instrument-workspace">
+    <nav class="instrument-directory" aria-label="Template Instrumen">
+        <div class="instrument-heading"><h2 class="h5 mb-1">Template Instrumen</h2><small class="text-muted">{{ $instruments->count() }} template</small></div>
+        @forelse($instruments as $instrument)
+        <a href="{{ route('admin.instruments.index', ['instrument' => $instrument->id]) }}" @class(['unit-option', 'is-selected' => $selectedInstrument?->is($instrument)]) @if($selectedInstrument?->is($instrument)) aria-current="true" @endif>
+            <span class="unit-avatar instrument-avatar"><i class="bi bi-file-earmark-text" aria-hidden="true"></i></span>
+            <span class="unit-option-copy"><strong>{{ $instrument->name }}</strong><small>{{ $instrument->workUnit?->code ?? 'Global' }}</small></span>
+            <span class="badge {{ $instrument->is_active ? 'text-bg-success' : 'employee-inactive' }}">{{ $instrument->is_active ? 'Aktif' : 'Nonaktif' }}</span>
+        </a>
+        @empty<p class="text-muted p-4">Belum ada instrumen.</p>@endforelse
+    </nav>
+    <section class="instrument-detail" aria-label="Detail instrumen">
+        @if($selectedInstrument)
+        <div class="instrument-heading d-flex flex-wrap justify-content-between align-items-start gap-3">
+            <div class="instrument-title"><small class="text-muted">{{ $selectedInstrument->code }}</small><h2 class="h5 fw-bold mt-2 mb-1">{{ $selectedVersion?->title ?? $selectedInstrument->name }}</h2><p class="small text-muted mb-0">{{ $selectedInstrument->description }}</p></div>
+        </div>
+        @if($selectedVersion)
+        @php $version = $selectedVersion; @endphp
+        <dl class="instrument-facts">
+            <div><dt>Status</dt><dd><span class="badge {{ $version->status === 'published' ? 'text-bg-success' : 'text-bg-secondary' }}">{{ match($version->status) {'published'=>'Terbit / Dikunci', 'retired'=>'Nonaktif / Dikunci', default=>'Draft'} }}</span></dd></div>
+            <div><dt>Skala</dt><dd>{{ $version->scale_min }}&ndash;{{ $version->scale_max }}</dd></div>
+            <div><dt>Konversi</dt><dd>{{ $version->conversion_multiplier === null ? 'Belum ditetapkan' : 'x '.$version->conversion_multiplier }}</dd></div>
+        </dl>
+        <div class="instrument-question-heading d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div><h3 class="h6 fw-bold mb-1">Pertanyaan ({{ $version->questions->count() }})</h3><small class="text-muted">{{ $version->status === 'draft' ? 'Draft belum diterbitkan.' : 'Instrumen terkunci untuk menjaga laporan lama.' }}</small></div>
+            @if($version->status === 'draft')
+            <a class="btn btn-primary" href="{{ route('admin.instruments.edit', $version) }}"><i class="bi bi-pencil-square me-2"></i>Edit Instrumen</a>
+            @else
+            <a class="btn btn-outline-primary" href="{{ route('admin.instruments.create') }}"><i class="bi bi-plus-lg me-2" aria-hidden="true"></i>Buat Instrumen Baru</a>
+            @endif
+        </div>
+        @if($version->instructions)<p class="instrument-instructions small text-muted">{{ $version->instructions }}</p>@endif
+        <ol class="instrument-questions" aria-label="Pertanyaan instrumen" tabindex="0">
+            @forelse($version->questions as $question)<li><span class="question-number">{{ $loop->iteration }}</span><div><h4 class="h6 mb-1">{{ $question->name }}</h4><p class="small text-muted mb-0">{{ $question->description }}</p></div></li>@empty<li class="text-muted">Belum ada pertanyaan.</li>@endforelse
+        </ol>
+        <div class="instrument-actions">
+            @if($version->status === 'draft')<form method="POST" action="{{ route('admin.instruments.publish', $version) }}">@csrf<button class="btn btn-outline-success"><i class="bi bi-check-lg me-2"></i>Terbitkan</button></form>@endif
+            @if($version->status === 'published')<form method="POST" action="{{ route('admin.instruments.retire', $version) }}">@csrf<button class="btn btn-outline-secondary">Nonaktifkan untuk Periode Baru</button></form>@endif
+            <small class="text-muted">Periode lama tetap menggunakan instrumen yang sudah dipilih.</small>
+        </div>
+        @else<p class="text-muted p-4">Belum ada pertanyaan instrumen.</p>@endif
+        <div class="instrument-actions border-top"><form method="POST" action="{{ route('admin.instruments.status', $selectedInstrument) }}">@csrf @method('PATCH')<input type="hidden" name="is_active" value="{{ $selectedInstrument->is_active ? 0 : 1 }}"><button class="btn btn-outline-secondary">{{ $selectedInstrument->is_active ? 'Nonaktifkan Template' : 'Aktifkan Template' }}</button></form><small class="text-muted">{{ $selectedInstrument->workUnit?->name ?? 'Berlaku untuk semua OPD' }}</small></div>
+        @else<p class="text-muted p-4">Tambahkan instrumen untuk mulai mengelola pertanyaan.</p>@endif
+    </section>
+</div>
 @endsection

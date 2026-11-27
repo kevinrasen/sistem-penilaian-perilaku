@@ -1,23 +1,16 @@
 import Chart from 'chart.js/auto';
 import { employeeMetrics, bubbleRadius, questionDistributions, scoreBand, SCORE_BANDS } from './dashboard-metrics';
+import { radarConfiguration } from './radar-profile';
 const source = document.getElementById('visualization-data');
 if (source) {
-    const { employees, aspects, selectedEmployee, scale } = JSON.parse(source.textContent);
+    const { employees, aspects, scale, radarProfile, radarBenchmark } = JSON.parse(source.textContent);
     const fmt = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 2 });
     const radar = document.getElementById('employee-radar-chart');
-    const individual = employees.find(e => e.id === selectedEmployee);
-    if (radar && individual?.scores.length) {
-        const isRadar = individual.aspects.length >= 3;
-        radar.dataset.chartType = isRadar ? 'radar' : 'bar';
-        new Chart(radar, {
-            type: isRadar ? 'radar' : 'bar',
-            data: { labels: individual.aspects.map(a => a.name), datasets: [{ label: individual.name, data: individual.aspects.map(a => a.average_score), borderColor: '#198754', backgroundColor: 'rgba(25,135,84,0.18)', pointBackgroundColor: '#198754', borderWidth: 2 }] },
-            options: {
-                responsive: true, maintainAspectRatio: false, animation: false,
-                scales: isRadar ? { r: { min: scale.min, max: scale.max, ticks: { maxTicksLimit: 6 }, pointLabels: { display: individual.aspects.length <= 12, callback: label => label.length > 32 ? label.slice(0, 29) + '...' : label } } } : { y: { min: scale.min, max: scale.max } },
-                plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => `Rata-rata: ${fmt.format(ctx.raw)} / ${scale.max} (${individual.scores.length} jawaban valid)` } } },
-            },
-        });
+    if (radar && radarProfile?.report_count > 0) {
+        const config = radarConfiguration(radarProfile, radarBenchmark, scale);
+        radar.dataset.chartType = config.type;
+        config.options.plugins.tooltip = { callbacks: { label: ctx => `${ctx.dataset.label}: ${ctx.raw === null ? '-' : fmt.format(ctx.raw)} (skala ${scale.min}-${scale.max})` } };
+        new Chart(radar, config);
     }
     const rows = questionDistributions(employees, aspects, '', scale);
     const hasData = rows.some(row => row.total);

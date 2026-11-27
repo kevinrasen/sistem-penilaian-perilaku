@@ -3,7 +3,7 @@
 @section('content')
 <h1 class="h3 fw-bold mb-2">Dashboard {{ auth()->user()->isSuperAdmin() ? 'BKPSDM' : 'Admin OPD' }}</h1>
 <p class="text-muted mb-4">{{ auth()->user()->isSuperAdmin() ? 'Ringkasan pelaksanaan lintas perangkat daerah.' : 'Ringkasan pelaksanaan penilaian perangkat daerah Anda.' }}</p>
-<x-organization-brand :unit="$selectedPeriod?->workUnit" />
+@unless(auth()->user()->isSuperAdmin())<x-organization-brand :unit="$selectedPeriod?->workUnit" />@endunless
 @php
 $isSuper=auth()->user()->isSuperAdmin();
 $taskCount=$isSuper?$unitSummaries->sum(fn($row)=>$row['period']&&!$row['period']->is_legacy?$row['period']->tasks_count:0):$progressTasks->count();
@@ -11,7 +11,7 @@ $completed=$isSuper?$unitSummaries->sum('completed'):$progressTasks->where('comp
 @endphp
 <div class="row g-3 dashboard-statistics mb-4">
     <div class="col-6 col-xl-3"><x-metric label="OPD Aktif" :value="$units->where('is_active',true)->count()" icon="buildings" /></div>
-    <div class="col-6 col-xl-3"><x-metric label="Pegawai" :value="$dashboardEmployeeCount" icon="people" /></div>
+    <div class="col-6 col-xl-3"><x-metric label="Pegawai" :value="$dashboardEmployeeCount" icon="people" tone="violet" /></div>
     <div class="col-6 col-xl-3"><x-metric label="Tugas Selesai" :value="$completed.' / '.$taskCount" icon="clipboard-check" tone="green" /></div>
     <div class="col-6 col-xl-3"><x-metric label="Progres" :value="($taskCount?round($completed/$taskCount*100):0).'%'" icon="bar-chart" tone="amber" /></div>
 </div>
@@ -35,7 +35,7 @@ $completed=$isSuper?$unitSummaries->sum('completed'):$progressTasks->where('comp
     <section class="dashboard-band"><h2 class="h5 fw-bold">Akses Cepat</h2>
         <a class="quick-link" href="{{ route('admin.monitoring') }}"><i class="bi bi-list-check"></i><span><strong>Monitoring Penilaian</strong><small>Progres dan tugas per penilai</small></span><i class="bi bi-chevron-right"></i></a>
         <a class="quick-link" href="{{ route('admin.visualizations') }}"><i class="bi bi-bar-chart"></i><span><strong>Visualisasi Penilaian</strong><small>Hasil dalam skala instrumen</small></span><i class="bi bi-chevron-right"></i></a>
-        <a class="quick-link" href="{{ route('admin.summary') }}"><i class="bi bi-table"></i><span><strong>Rekap Nilai Pegawai</strong><small>Rincian hasil dan ekspor</small></span><i class="bi bi-chevron-right"></i></a>
+        <a class="quick-link" href="{{ route('admin.summary') }}"><i class="bi bi-table"></i><span><strong>Rekap &amp; Laporan</strong><small>Rincian hasil dan ekspor</small></span><i class="bi bi-chevron-right"></i></a>
         @if($isSuper)<a class="quick-link" href="{{ route('admin.periods.index') }}"><i class="bi bi-calendar-range"></i><span><strong>Kelola Periode</strong><small>Jadwal, instrumen, dan peserta</small></span><i class="bi bi-chevron-right"></i></a>@endif
     </section>
 </div>
@@ -44,7 +44,9 @@ $completed=$isSuper?$unitSummaries->sum('completed'):$progressTasks->where('comp
 @include('admin.partials.report-filters')
 @include('admin.partials.statistics')
 <p class="small text-muted mb-4">Rumus dan aturan rekomendasi menunggu konfirmasi instansi.</p>
-<h3 class="h5 fw-bold">Penilaian Terbaru</h3>
-<ul class="list-unstyled">@forelse($assessments->take(5) as $assessment)<li class="d-flex flex-wrap justify-content-between gap-2 py-3 border-bottom"><span class="fw-semibold">{{ $assessment->evaluatee_name??$assessment->evaluatee->name }}</span><span class="small text-muted">{{ $assessment->created_at->format('d M Y') }}</span></li>@empty<li class="text-muted py-3">Belum ada penilaian.</li>@endforelse</ul>
+</section>
+<section class="dashboard-band" aria-labelledby="recent-assessments-title">
+<h2 class="h5 fw-bold" id="recent-assessments-title">Penilaian Terbaru</h2>
+<ul class="list-unstyled">@forelse($assessments->take(5) as $assessment)<li class="d-flex flex-wrap justify-content-between gap-2 py-3 border-bottom"><span class="fw-semibold">{{ $assessment->evaluatee_name??$assessment->evaluatee->name }}</span><span class="small text-muted">{{ $assessment->created_at->timezone('Asia/Jakarta')->format('d M Y') }} WIB</span></li>@empty<li class="text-muted py-3">Belum ada penilaian.</li>@endforelse</ul>
 </section>
 @endsection

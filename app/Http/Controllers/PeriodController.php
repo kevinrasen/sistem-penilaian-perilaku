@@ -13,9 +13,18 @@ use Illuminate\Validation\ValidationException;
 
 class PeriodController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        return view('admin.periods.index', ['periods' => AssessmentPeriod::with(['workUnit', 'version'])->withCount(['participants', 'assessments'])->latest('id')->paginate(15)]);
+        $request->validate(['unit' => 'nullable|integer|exists:work_units,id']);
+        $periods = AssessmentPeriod::with(['workUnit', 'version'])->withCount(['participants', 'assessments', 'tasks'])
+            ->when($request->filled('unit'), fn ($query) => $query->where('work_unit_id', $request->integer('unit')))
+            ->orderByRaw("CASE status WHEN 'open' THEN 0 WHEN 'draft' THEN 1 WHEN 'closed' THEN 2 ELSE 3 END")
+            ->latest('id')->paginate(15)->withQueryString();
+        $completedCounts = \App\Models\Assessment::whereIn('assessment_period_id', $periods->pluck('id'))
+            ->whereHas('period.tasks', fn ($tasks) => $tasks->whereColumn('assessment_tasks.evaluator_id', 'assessments.evaluator_id')->whereColumn('assessment_tasks.evaluatee_id', 'assessments.evaluatee_id'))
+            ->selectRaw('assessment_period_id, count(*) as completed')->groupBy('assessment_period_id')->pluck('completed', 'assessment_period_id');
+
+        return view('admin.periods.index', ['periods' => $periods, 'completedCounts' => $completedCounts, 'units' => WorkUnit::orderBy('name')->get()]);
     }
 
     public function create()
@@ -25,7 +34,11 @@ class PeriodController extends Controller
 
     public function edit(AssessmentPeriod $period)
     {
-        abort_unless($period->status === 'draft', 403);
+        abort_if($period->is_legacy || $period->status === 'archived', 403);
+
+        if ($period->status !== 'draft') {
+            return view('admin.periods.schedule', compact('period'));
+        }
 
         return $this->form($period);
     }
@@ -45,20 +58,53 @@ class PeriodController extends Controller
 
     public function update(Request $request, AssessmentPeriod $period)
     {
+        if ($period->status !== 'draft') {
+            return $this->updateSchedule($request, $period);
+        }
+
         return $this->save($request, $period);
+    }
+
+    private function updateSchedule(Request $request, AssessmentPeriod $period)
+    {
+        abort_if($period->is_legacy || $period->status === 'archived', 403);
+        $data = $request->validate([
+            'name' => 'required|string|max:120',
+            'starts_on' => 'required|date_format:Y-m-d',
+            'ends_on' => 'required|date_format:Y-m-d|after_or_equal:starts_on',
+            'work_unit_id' => 'prohibited', 'instrument_version_id' => 'prohibited',
+            'participants' => 'prohibited', 'status' => 'prohibited',
+        ]);
+
+        DB::transaction(function () use ($period, $data) {
+            // Use the same lock order as submission and period transitions.
+            WorkUnit::orderBy('id')->lockForUpdate()->get();
+            $locked = AssessmentPeriod::whereKey($period->id)->lockForUpdate()->firstOrFail();
+            abort_unless(! $locked->is_legacy && in_array($locked->status, ['open', 'closed'], true), 403);
+            $reportDates = $locked->assessments()->get(['created_at'])->map(fn ($report) => $report->created_at->timezone('Asia/Jakarta')->toDateString());
+            if ($reportDates->isNotEmpty() && ($data['starts_on'] > $reportDates->min() || $data['ends_on'] < $reportDates->max())) {
+                throw ValidationException::withMessages(['starts_on' => 'Jadwal harus tetap mencakup tanggal seluruh laporan yang sudah masuk (WIB).']);
+            }
+            if ($locked->status === 'open' && $data['ends_on'] < now('Asia/Jakarta')->toDateString()) {
+                throw ValidationException::withMessages(['ends_on' => 'Tanggal selesai periode terbuka tidak boleh sebelum hari ini. Tutup periode untuk menghentikan penilaian.']);
+            }
+            $locked->update($data);
+        }, 3);
+
+        return to_route('admin.periods.index')->with('success', 'Nama dan jadwal periode berhasil diperbarui. Status dan laporan tetap dipertahankan.');
     }
 
     private function save(Request $request, AssessmentPeriod $period)
     {
         if ($period->exists) {
-            abort_unless($period->status === 'draft', 403);
+            abort_unless($period->status === 'draft' && ! $period->is_legacy, 403);
         }
         $data = $request->validate(['name' => 'required|string|max:120', 'work_unit_id' => 'required|exists:work_units,id', 'instrument_version_id' => 'required|exists:instrument_versions,id', 'starts_on' => 'required|date_format:Y-m-d', 'ends_on' => 'required|date_format:Y-m-d|after_or_equal:starts_on', 'participants' => 'required|array|min:2', 'participants.*' => 'integer|distinct|exists:users,id']);
         DB::transaction(function () use ($period, $data) {
             WorkUnit::orderBy('id')->lockForUpdate()->get();
             if ($period->exists) {
                 $period->refresh();
-                abort_unless($period->status === 'draft', 403);
+                abort_unless($period->status === 'draft' && ! $period->is_legacy, 403);
             }
             $unit = WorkUnit::findOrFail($data['work_unit_id']);
             $version = InstrumentVersion::with('instrument')->findOrFail($data['instrument_version_id']);

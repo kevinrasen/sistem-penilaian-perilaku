@@ -1,0 +1,83 @@
+.monitor-page-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px; margin-bottom: 26px; }
+.monitor-overview { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; padding: 24px; background: #fff; border-block: 1px solid var(--sikap-line); }
+.monitor-caption { display: block; font-size: 12px; color: var(--sikap-muted); margin-bottom: 3px; }
+.monitor-value { display: block; font-size: 28px; line-height: 1.4; color: var(--sikap-ink); }
+.monitor-overview-progress { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.monitor-overview > div { min-width: 0; overflow-wrap: anywhere; }
+.monitor-ring { position: relative; width: 66px; height: 66px; flex: 0 0 66px; border-radius: 50%; background: conic-gradient(var(--sikap-blue) var(--completion), #e4e8ef 0); display: flex; align-items: center; justify-content: center; }
+.monitor-ring::before { content: ''; position: absolute; inset: 7px; border-radius: 50%; background: #fff; }
+.monitor-ring span { position: relative; font-size: 12px; font-weight: 600; color: var(--sikap-blue); }
+.monitor-scope { margin: 12px 0 20px; }
+.monitor-workspace { background: #fff; border-block: 1px solid var(--sikap-line); }
+.monitor-filter-grid { display: grid; grid-template-columns: minmax(0, 1fr); align-items: end; gap: 12px; margin: 0; padding: 18px; }
+.monitor-filter-grid > div { min-width: 0; }
+.monitor-filter-grid .form-label { font-size: 11px; }
+.monitor-search-field { position: relative; }
+.monitor-search-field > i { position: absolute; left: 13px; top: 11px; color: var(--sikap-muted); }
+.monitor-search-field input { padding-left: 36px; }
+.monitor-column-headings { display: none; }
+.monitor-workspace .monitor-group { border: 0; border-top: 1px solid var(--sikap-line); }
+.monitor-workspace .monitor-group > summary { display: grid; grid-template-columns: minmax(0, 1fr) 44px; padding: 18px; gap: 12px; }
+.monitor-workspace .monitor-group > summary::after { display: none; }
+.monitor-workspace .monitor-group > summary > span { min-width: 0; overflow-wrap: anywhere; }
+.monitor-person { display: flex; align-items: center; gap: 12px; }
+.monitor-person strong, .monitor-position strong { display: block; font-size: 12px; font-weight: 600; }
+.monitor-person small, .monitor-position small, .monitor-task-progress small { display: block; font-size: 11px; margin-top: 4px; }
+.monitor-avatar { width: 36px; height: 36px; flex: 0 0 36px; font-size: 12px; }
+.monitor-position, .monitor-task-progress { grid-column: 1 / -1; }
+.monitor-task-status { grid-column: 1; }
+.monitor-disclosure { grid-column: 2; grid-row: 1; width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid #8190a5; border-radius: 6px; color: #596579; }
+.monitor-group[open] .monitor-disclosure i { transform: rotate(180deg); }
+.monitor-pending { color: #855315; background: #fff3e4; }
+.monitor-target-context { padding: 14px 18px; background: #f8f9fc; }
+.monitor-target-table { max-height: 420px; }
+.monitor-target-table table { min-width: 640px; }
+.monitor-pagination { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 18px; border-top: 1px solid var(--sikap-line); }
+.monitor-page-size { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.monitor-page-size select { width: 85px; }
+.monitor-pagination nav .pagination { margin: 0; }
+.monitor-pagination nav > div:first-child, .monitor-pagination nav > div:last-child > div:first-child { display: none !important; }
+.monitor-pagination nav > div:last-child { display: block !important; }
+.monitor-secondary-actions { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 22px; margin-top: 24px; }
+.monitor-department-progress { flex: 1; min-width: 200px; max-width: 700px; }
+.monitor-empty { padding: 36px 20px; border-top: 1px solid var(--sikap-line); }
+.monitor-print-context { display: none; }
+@media (min-width: 768px) {
+    .monitor-overview { grid-template-columns: 1.2fr 1fr 1fr; }
+    .monitor-overview > div + div { border-left: 1px solid var(--sikap-line); padding-left: 22px; }
+    .monitor-filter-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .monitor-apply { justify-self: start; }
+}
+@media (min-width: 1200px) {
+    .monitor-filter-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .monitor-search { grid-column: span 2; }
+    .monitor-column-headings, .monitor-workspace .monitor-group > summary { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1.1fr) minmax(100px, .65fr) 36px; gap: 18px; }
+    .monitor-column-headings { display: grid; padding: 13px 18px; background: #f8f9fc; color: var(--sikap-muted); text-transform: uppercase; font-size: 10px; border-top: 1px solid var(--sikap-line); }
+    .monitor-position, .monitor-task-progress, .monitor-task-status, .monitor-disclosure { grid-column: auto; grid-row: auto; }
+}
+@media (max-width: 575px) {
+    .monitor-value { font-size: 25px; }
+    .monitor-disclosure { width: 44px; height: 44px; }
+    .monitor-pagination { align-items: flex-start; }
+}
+@media (min-width: 1600px) {
+    .monitor-filter-grid { grid-template-columns: minmax(200px, 1.5fr) repeat(4, minmax(120px, 1fr)) auto; }
+    .monitor-filter-grid:has(#unit) { grid-template-columns: minmax(200px, 1.5fr) repeat(5, minmax(120px, 1fr)) auto; }
+    .monitor-search { grid-column: auto; }
+}
+@media print {
+    body:has(.monitor-page) { background: #fff; }
+    body:has(.monitor-page) .app-sidebar, body:has(.monitor-page) .app-header, body:has(.monitor-page) .skip-link,
+    .monitor-filter-grid, .monitor-print, .monitor-pagination, .monitor-secondary-actions, .monitor-disclosure { display: none !important; }
+    body:has(.monitor-page) .app-shell { margin: 0 !important; }
+    body:has(.monitor-page) .app-main { padding: 0; }
+    .monitor-print-context { display: block; font-size: 11px; margin-bottom: 18px; }
+    .monitor-overview { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .monitor-ring { display: none; }
+    .monitor-workspace .monitor-group > summary { display: flex; flex-wrap: wrap; break-after: avoid; }
+    .monitor-person, .monitor-position, .monitor-task-progress { flex: 1; min-width: 130px; }
+    .monitor-target-table { max-height: none; overflow: visible; }
+    .monitor-target-table table { min-width: 0; }
+    .monitor-group > summary { background: #fff !important; }
+    .progress { print-color-adjust: exact; }
+}

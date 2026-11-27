@@ -2,12 +2,13 @@
 @section('page-title', 'Penilaian Pegawai')
 
 @section('content')
+<h1 class="h3 fw-bold mb-4">Penilaian Pegawai</h1>
 @include('assessment.period-status')
 <div class="row mb-5" id="employee-list">
     <div class="col-12">
         <div class="card shadow-sm border-0">
             <div class="card-header bg-white border-bottom-0 pt-4 pb-0">
-                <h4 class="fw-bold text-primary mb-0"><i class="bi bi-people-fill me-2"></i>Daftar Pegawai yang Dapat Dinilai</h4>
+                <h2 class="h5 fw-bold mb-0">Daftar Pegawai yang Dapat Dinilai</h2>
                 <p class="text-muted small mt-1">Anda dapat memberikan penilaian terhadap sesama pegawai, atasan, atau bawahan sesuai kebijakan jenjang jabatan.</p>
             </div>
             <div class="card-body">
@@ -38,9 +39,9 @@
                                     </td>
                                     <td class="text-center">
                                         @if(in_array($target->id, $myAssessments))
-                                            <button class="btn btn-success btn-sm disabled rounded-pill">
-                                                <i class="bi bi-check-circle me-1"></i> Selesai Dinilai
-                                            </button>
+                                            <span class="badge text-bg-success">
+                                                <i class="bi bi-check-circle me-1" aria-hidden="true"></i>Selesai Dinilai
+                                            </span>
                                         @else
                                             <a href="{{ route('assessment.create', $target->id) }}" class="btn btn-outline-primary btn-sm rounded-pill px-3 fw-semibold shadow-sm">
                                                 <i class="bi bi-pencil-square me-1"></i> Beri Penilaian

@@ -27,7 +27,7 @@
             </div>
             <dl class="row small border-top border-bottom py-3 mb-4">
                 <dt class="col-sm-4">Nama Lengkap</dt><dd class="col-sm-8">{{ $user->name }}</dd>
-                <dt class="col-sm-4">NIP</dt><dd class="col-sm-8">{{ $user->nip ?: '-' }}</dd>
+                <dt class="col-sm-4">NIP</dt><dd class="col-sm-8">{{ $user->nip ?: '-' }} @if(str_starts_with($user->nip ?? '', '00000000'))<span class="badge text-bg-secondary">Dummy</span>@endif</dd>
                 <dt class="col-sm-4">OPD</dt><dd class="col-sm-8">{{ $user->workUnit?->name ?? 'BKPSDM' }}</dd>
                 <dt class="col-sm-4">Jabatan</dt><dd class="col-sm-8">{{ $user->role?->name ?? '-' }}</dd>
                 <dt class="col-sm-4">Bidang</dt><dd class="col-sm-8 mb-0">{{ $user->department?->name ?? 'Semua Bidang' }}</dd>

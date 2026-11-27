@@ -13,7 +13,7 @@
     </div>
     <p class="text-muted">{{ $user->workUnit?->name ?? 'BKPSDM' }}</p>
     @if(auth()->id() === $user->id || auth()->user()->isMonitor())
-        <dl class="row"><dt class="col-sm-4">NIP</dt><dd class="col-sm-8">{{ $user->nip ?: '-' }}</dd></dl>
+        <dl class="row"><dt class="col-sm-4">NIP</dt><dd class="col-sm-8">{{ $user->nip ?: '-' }} @if(str_starts_with($user->nip ?? '', '00000000'))<span class="badge text-bg-secondary">Dummy</span>@endif</dd></dl>
     @endif
     @if(auth()->id() === $user->id)
         <dl class="row border-top pt-3 mt-4"><dt class="col-sm-4">Email</dt><dd class="col-sm-8">{{ $user->email }}</dd><dt class="col-sm-4">Nomor Telepon</dt><dd class="col-sm-8">{{ $user->phone ?: '-' }}</dd></dl>
@@ -24,7 +24,7 @@
         @elseif($canAssess)
             <a href="{{ route('assessment.create', $user) }}" class="btn btn-primary"><i class="bi bi-pencil-square me-2"></i>Beri Penilaian</a>
         @endif
-        <a href="{{ auth()->user()->isMonitor() ? route('admin.summary') : route('assessment.index') }}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-2"></i>{{ auth()->user()->isMonitor() ? 'Rekap Nilai Pegawai' : 'Daftar Pegawai' }}</a>
+        <a href="{{ $backUrl }}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-2"></i>{{ $backLabel }}</a>
     </div>
 </div>
 @endsection

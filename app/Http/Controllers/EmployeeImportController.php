@@ -24,7 +24,13 @@ class EmployeeImportController extends Controller
 
     public function index(Request $request)
     {
-        return view('admin.employees.import', ['units' => WorkUnit::where('is_active', true)->get(), 'preview' => $request->session()->get('employee_import')]);
+        $preview = $request->session()->get('employee_import');
+
+        return view('admin.employees.import', [
+            'units' => WorkUnit::where('is_active', true)->get(), 'preview' => $preview,
+            'previewUnit' => $preview ? WorkUnit::find($preview['unit']) : null,
+            'previewExpired' => $preview && $preview['expires'] < now()->timestamp,
+        ]);
     }
 
     public function template()
@@ -144,7 +150,12 @@ class EmployeeImportController extends Controller
     public function confirm(Request $request, EmployeeWriter $writer)
     {
         $preview = $request->session()->get('employee_import');
-        abort_unless($preview && $preview['actor'] === $request->user()->id && $preview['expires'] >= now()->timestamp && hash_equals($preview['token'], (string) $request->token), 419);
+        abort_unless($preview && $preview['actor'] === $request->user()->id && hash_equals($preview['token'], (string) $request->token), 419);
+        if ($preview['expires'] < now()->timestamp) {
+            $request->session()->forget('employee_import');
+
+            return to_route('admin.employees.import')->withErrors(['file' => 'Pratinjau sudah kedaluwarsa. Unggah ulang file untuk membuat pratinjau baru.']);
+        }
         DB::transaction(function () use ($preview, $writer) {
             WorkUnit::orderBy('id')->lockForUpdate()->get();
             $preview = $this->validateRows($preview);

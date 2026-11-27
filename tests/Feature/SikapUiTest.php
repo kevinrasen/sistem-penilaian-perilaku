@@ -6,12 +6,24 @@ use Tests\TestCase;
 
 class SikapUiTest extends TestCase
 {
+    public function test_login_validation_errors_are_associated_with_the_inputs(): void
+    {
+        $this->withSession(['errors' => (new \Illuminate\Support\ViewErrorBag)->put('default', new \Illuminate\Support\MessageBag([
+            'email' => 'Email tidak valid.', 'password' => 'Kata sandi wajib diisi.',
+        ]))])->get('/login')->assertOk()
+            ->assertSee('aria-describedby="email-error"', false)
+            ->assertSee('id="email-error"', false)
+            ->assertSee('aria-describedby="password-error"', false)
+            ->assertSee('id="password-error"', false);
+    }
+
     public function test_login_uses_sikap_brand_and_real_authentication_form(): void
     {
         $this->get('/login')->assertOk()
             ->assertSee('SIKAP')->assertSee('css/sikap.css')
             ->assertSee('name="password"', false)->assertSee('autocomplete="current-password"', false)
             ->assertSee('name="_token"', false)
+            ->assertSee('Langsung ke konten')->assertSee('id="main-content" tabindex="-1"', false)
             ->assertDontSee('Pilih akun simulasi')->assertDontSee('demo1@example.test')
             ->assertDontSee('id="appSidebar"', false);
     }
@@ -19,7 +31,35 @@ class SikapUiTest extends TestCase
     public function test_landing_retains_system_title_photo_and_real_login_link(): void
     {
         $this->get('/')->assertOk()->assertSee('SIKAP')
-            ->assertSee(config('app.name'))->assertSee('images/pemkot-bekasi.jpeg')
+            ->assertSee(config('app.name'))->assertSee('images/bkpsdm-bekasi-hd.jpeg')
             ->assertSee(route('login'))->assertDontSee('Prototipe')->assertDontSee('Mode Demo');
+    }
+
+    public function test_landing_has_light_theme_feature_band_and_no_demo_controls(): void
+    {
+        $this->get('/')->assertOk()->assertSee('class="landing-page"', false)
+            ->assertSee('css/landing.css')->assertSee('Ringkasan sistem')
+            ->assertSee('Monitoring Penilaian')->assertSee('Data yang Bermakna')
+            ->assertDontSee('Created with Figma Make')->assertDontSee('Pilih akun simulasi');
+    }
+
+    public function test_landing_reference_typography_keeps_real_links_and_honest_labels(): void
+    {
+        $this->get('/')->assertOk()
+            ->assertSee('<h1>Penilaian perilaku pegawai</h1>', false)
+            ->assertSee('yang lebih <span>objektif.</span>', false)
+            ->assertSee('Lintas Perangkat Daerah')->assertSee('Satu platform, pemantauan terpusat')
+            ->assertSee('Masuk ke Sistem')->assertSee(route('login'))
+            ->assertSee('fetchpriority="high"', false)
+            ->assertDontSee('Monitoring Real-time')->assertDontSee('Aman &middot;', false);
+    }
+
+    public function test_landing_photo_uses_local_hd_asset_with_intrinsic_dimensions(): void
+    {
+        $this->get('/')->assertOk()->assertSee('class="landing-photo-scene"', false)
+            ->assertSee('width="1366" height="768"', false)->assertSee('Foto: BKPSDM Kota Bekasi');
+        $image = getimagesize(public_path('images/bkpsdm-bekasi-hd.jpeg'));
+        $this->assertSame(1366, $image[0]);
+        $this->assertSame(768, $image[1]);
     }
 }

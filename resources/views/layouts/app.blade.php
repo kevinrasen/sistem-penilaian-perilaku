@@ -11,6 +11,7 @@
     @stack('styles')
 </head>
 <body>
+<a class="skip-link" href="#main-content">Langsung ke konten</a>
 @auth
     <aside class="offcanvas-lg offcanvas-start app-sidebar" tabindex="-1" id="appSidebar" aria-labelledby="sidebar-title">
         <div class="sidebar-heading d-flex justify-content-between align-items-center gap-2">
@@ -33,8 +34,7 @@
                 <a class="sidebar-link {{ request()->routeIs('admin.monitoring') ? 'active' : '' }}" href="{{ route('admin.monitoring') }}"><i class="bi bi-list-check"></i><span>Monitoring Penilaian</span></a>
                 <span class="sidebar-section">Hasil</span>
                 <a class="sidebar-link {{ request()->routeIs('admin.visualizations') ? 'active' : '' }}" href="{{ route('admin.visualizations') }}"><i class="bi bi-bar-chart"></i><span>Visualisasi Penilaian</span></a>
-                <a class="sidebar-link {{ request()->routeIs('admin.summary') ? 'active' : '' }}" href="{{ route('admin.summary') }}"><i class="bi bi-table"></i><span>Rekap Nilai Pegawai</span></a>
-                <a class="sidebar-link {{ request()->routeIs('admin.reports') ? 'active' : '' }}" href="{{ route('admin.reports') }}"><i class="bi bi-file-earmark-text"></i><span>Laporan Penilaian</span></a>
+                <a class="sidebar-link {{ request()->routeIs('admin.summary', 'admin.reports') ? 'active' : '' }}" href="{{ route('admin.summary') }}"><i class="bi bi-table"></i><span>Rekap &amp; Laporan</span></a>
             @else
                 <a class="sidebar-link {{ request()->routeIs('assessment.index') ? 'active' : '' }}" href="{{ route('assessment.index') }}"><i class="bi bi-people"></i><span>Penilaian Pegawai</span></a>
                 @if(request()->routeIs('assessment.create', 'assessment.store'))
@@ -66,7 +66,7 @@
     @else
         <nav class="public-nav" aria-label="Navigasi utama"><a href="{{ route('landing') }}" aria-label="SIKAP - Beranda"><x-sikap-brand /></a><a class="btn btn-outline-secondary" href="{{ route('landing') }}"><i class="bi bi-arrow-left me-2"></i>Beranda</a></nav>
     @endauth
-    <main class="app-main" id="main-content"><div class="app-content">
+    <main class="app-main" id="main-content" tabindex="-1"><div class="app-content">
         @if(session('success'))<div class="alert alert-success alert-dismissible fade show" role="alert"><i class="bi bi-check-circle me-2"></i>{{ session('success') }}<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup pemberitahuan"></button></div>@endif
         @if(session('error'))<div class="alert alert-danger alert-dismissible fade show" role="alert"><i class="bi bi-exclamation-triangle me-2"></i>{{ session('error') }}<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup pemberitahuan"></button></div>@endif
         @yield('content')
@@ -75,6 +75,11 @@
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 <script>
 document.querySelectorAll('.sidebar-link.active').forEach(link => link.setAttribute('aria-current', 'page'));
+document.querySelectorAll('.table-responsive').forEach(region => {
+    region.tabIndex = 0;
+    region.setAttribute('role', 'region');
+    if (!region.hasAttribute('aria-labelledby') && !region.hasAttribute('aria-label')) region.setAttribute('aria-label', 'Tabel ' + document.title.split('|')[0].trim());
+});
 document.querySelectorAll('.sidebar-nav a').forEach(link => link.addEventListener('click', () => {
     if (innerWidth < 992 && window.bootstrap) bootstrap.Offcanvas.getInstance(document.getElementById('appSidebar'))?.hide();
 }));

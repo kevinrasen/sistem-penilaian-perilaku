@@ -23,9 +23,18 @@ class ProfileController extends Controller
         abort_unless($request->user()->canViewProfile($user), 403);
 
         $period = AssessmentPeriod::current($request->user()->work_unit_id);
+        $backLabel = $request->user()->isMonitor() ? 'Rekap & Laporan' : 'Daftar Pegawai';
+        $backUrl = $request->user()->isMonitor() ? route('admin.summary') : route('assessment.index');
+        if ($request->user()->isSuperAdmin() && $request->query('from') === 'employees') {
+            $filters = $request->query('filters', []);
+            $filters = is_array($filters) ? array_filter(\Illuminate\Support\Arr::only($filters, ['q','unit','department','level','status','page','per_page']), 'is_scalar') : [];
+            $backUrl = route('admin.employees.index', $filters);
+            $backLabel = 'Manajemen Pegawai';
+        }
 
         return view('profile.show', [
             'user' => $user->load(['role', 'department']),
+            'backUrl' => $backUrl, 'backLabel' => $backLabel,
             'canAssess' => $request->user()->canEvaluate($user)
                 && $period && $period->tasks()->where('evaluator_id', $request->user()->id)->where('evaluatee_id', $user->id)->exists()
                 && ! Assessment::where('assessment_period_id', $period->id)->where('evaluator_id', $request->user()->id)->where('evaluatee_id', $user->id)->exists(),

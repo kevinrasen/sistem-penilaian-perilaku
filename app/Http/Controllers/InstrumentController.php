@@ -12,9 +12,14 @@ use Illuminate\Validation\ValidationException;
 
 class InstrumentController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        return view('admin.instruments.index', ['instruments' => Instrument::with(['versions' => fn ($q) => $q->orderByDesc('number'), 'workUnit'])->orderBy('name')->get()]);
+        $request->validate(['instrument' => 'nullable|integer|exists:instruments,id']);
+        $instruments = Instrument::with(['versions' => fn ($q) => $q->with('questions')->orderByDesc('number'), 'workUnit'])->orderBy('name')->get();
+        $selectedInstrument = $request->filled('instrument') ? $instruments->firstWhere('id', (int) $request->instrument) : $instruments->first();
+        $selectedVersion = $selectedInstrument?->versions->first();
+
+        return view('admin.instruments.index', compact('instruments', 'selectedInstrument', 'selectedVersion'));
     }
 
     public function create()
@@ -48,7 +53,6 @@ class InstrumentController extends Controller
     {
         $data = $request->validate(['code' => ['required', 'regex:/^[A-Z0-9_-]+$/', 'max:40', Rule::unique('instruments')->ignore($version->instrument_id)], 'name' => 'required|string|max:150', 'description' => 'nullable|string|max:2000', 'work_unit_id' => 'nullable|exists:work_units,id',
             'instructions' => 'nullable|string|max:2000', 'scale_min' => 'required|integer|min:-1000|max:999', 'scale_max' => 'required|integer|gt:scale_min|max:1000',
-            'low_boundary' => 'required|numeric|decimal:0,2|gte:scale_min|lte:scale_max', 'high_boundary' => 'required|numeric|decimal:0,2|gte:low_boundary|lte:scale_max',
             'questions' => 'required|array|min:1|max:100', 'questions.*.name' => 'required|string|max:255', 'questions.*.description' => 'nullable|string|max:1000', 'score_labels' => 'nullable|array', 'score_labels.*' => 'nullable|string|max:100']);
         DB::transaction(function () use ($data, $version) {
             if ($version->exists) {
@@ -58,6 +62,9 @@ class InstrumentController extends Controller
             } else {
                 $instrument = new Instrument;
             }
+            // Keep legacy scoring compatible while category configuration is disabled.
+            $data['low_boundary'] = max($data['scale_min'], min($data['scale_max'], $version->exists ? $version->low_boundary : $data['scale_max'] * 0.6));
+            $data['high_boundary'] = max($data['low_boundary'], min($data['scale_max'], $version->exists ? $version->high_boundary : $data['scale_max'] * 0.8));
             if ($data['work_unit_id'] ?? null) {
                 abort_unless(WorkUnit::findOrFail($data['work_unit_id'])->is_active, 422);
             }
@@ -88,24 +95,12 @@ class InstrumentController extends Controller
             $version->update(['status' => 'published']);
         });
 
-        return to_route('admin.instruments.index')->with('success', 'Versi instrumen diterbitkan dan dikunci.');
+        return to_route('admin.instruments.index')->with('success', 'Instrumen diterbitkan dan dikunci. Untuk perubahan, buat instrumen baru.');
     }
 
     public function clone(InstrumentVersion $version)
     {
-        DB::transaction(function () use ($version) {
-            $version = InstrumentVersion::with('questions')->whereKey($version->id)->lockForUpdate()->firstOrFail();
-            $instrument = Instrument::whereKey($version->instrument_id)->lockForUpdate()->firstOrFail();
-            $copy = $version->replicate(['conversion_multiplier']);
-            $copy->number = $instrument->versions()->max('number') + 1;
-            $copy->status = 'draft';
-            $copy->save();
-            foreach ($version->questions as $question) {
-                $copy->questions()->create(['name' => $question->name, 'description' => $question->description, 'position' => $question->position]);
-            }
-        });
-
-        return to_route('admin.instruments.index')->with('success', 'Draft versi baru dibuat.');
+        return to_route('admin.instruments.create')->with('error', 'Fitur versi dinonaktifkan. Buat instrumen baru untuk perubahan.');
     }
 
     public function retire(InstrumentVersion $version)

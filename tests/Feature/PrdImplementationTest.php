@@ -87,6 +87,27 @@ class PrdImplementationTest extends TestCase
             'score_labels' => ['1' => 'Buruk', '5' => 'Baik'], 'questions' => array_map(fn ($i) => ['name' => 'Pertanyaan '.$i], range(1, 5))];
     }
 
+    public function test_instrument_workspace_disables_version_creation_and_category_configuration(): void
+    {
+        $this->actingAs($this->super)->post(route('admin.instruments.store'), $this->instrumentData('UI-TEST'))->assertSessionHasNoErrors();
+        $instrument = Instrument::where('code', 'UI-TEST')->firstOrFail();
+        $version = $instrument->versions()->firstOrFail();
+        $query = ['instrument' => $instrument->id, 'version' => $version->id];
+        $this->get(route('admin.instruments.index', $query))->assertOk()->assertSee('Template Instrumen')->assertSee('Edit Instrumen')->assertSee('Pertanyaan 5')
+            ->assertViewHas('selectedVersion', fn ($selected) => $selected->is($version));
+        $this->post(route('admin.instruments.publish', $version))->assertSessionHasNoErrors();
+        $this->get(route('admin.instruments.index', $query))->assertOk()->assertSee('Buat Instrumen Baru')->assertDontSee('>Edit Instrumen<', false)
+            ->assertDontSee('Batas Kategori')->assertDontSee('id="instrument-version"', false)->assertDontSee('Versi Baru');
+        $this->post(route('admin.instruments.clone', $version))->assertRedirect(route('admin.instruments.create'));
+        $this->assertSame(1, $instrument->versions()->count());
+        $this->assertSame('published', $version->fresh()->status);
+        $this->assertSame(5, $version->questions()->count());
+        $this->get(route('admin.instruments.create'))->assertOk()->assertDontSee('name="low_boundary"', false)->assertDontSee('name="high_boundary"', false);
+        $this->get(route('admin.instruments.edit', $version))->assertForbidden();
+        $this->get(route('admin.instruments.index', ['instrument' => $instrument->id, 'version' => 999999]))->assertOk();
+        $this->actingAs($this->admin)->get(route('admin.instruments.index', $query))->assertForbidden();
+    }
+
     public function test_super_admin_management_pages_render_and_local_admin_is_read_only(): void
     {
         $routes = ['admin.units.index', 'admin.units.create', 'admin.instruments.index', 'admin.instruments.create',
@@ -102,6 +123,46 @@ class PrdImplementationTest extends TestCase
         $this->actingAs($this->super)->get(route('dashboard'))->assertOk()->assertSee('Manajemen Instrumen')->assertSee('Perangkat Daerah');
     }
 
+    public function test_instrument_can_be_saved_without_category_fields_and_ignores_category_overrides(): void
+    {
+        $data = $this->instrumentData('TANPA-KATEGORI');
+        unset($data['low_boundary'], $data['high_boundary']);
+        $this->actingAs($this->super)->post(route('admin.instruments.store'), $data)->assertSessionHasNoErrors();
+        $version = Instrument::where('code', 'TANPA-KATEGORI')->firstOrFail()->versions()->firstOrFail();
+        $this->assertSame(3.0, $version->low_boundary);
+        $this->assertSame(4.0, $version->high_boundary);
+        $this->put(route('admin.instruments.update', $version), [...$data, 'low_boundary' => -999, 'high_boundary' => 999])->assertSessionHasNoErrors();
+        $this->assertSame(3.0, $version->fresh()->low_boundary);
+        $this->assertSame(4.0, $version->fresh()->high_boundary);
+        $this->assertSame(1, $version->instrument->versions()->count());
+    }
+
+    public function test_unit_directory_selects_one_opd_and_keeps_other_subunits_out_of_detail(): void
+    {
+        $this->actingAs($this->super)->get(route('admin.units.index', ['unit' => $this->otherUnit->id]))->assertOk()
+            ->assertSee('Daftar OPD')->assertSee('unit-workspace')->assertSee($this->otherDepartment->name)
+            ->assertDontSee($this->department->name)
+            ->assertViewHas('selectedUnit', fn ($unit) => $unit->is($this->otherUnit));
+        $this->getJson(route('admin.units.index', ['unit' => 999999]))->assertUnprocessable();
+        $this->actingAs($this->admin)->get(route('admin.units.index', ['unit' => $this->otherUnit->id]))->assertForbidden();
+    }
+
+    public function test_employee_redesign_preserves_filters_and_pagination(): void
+    {
+        for ($i = 1; $i <= 18; $i++) {
+            $this->account('staff', $this->unit, $this->department)->update(['name' => sprintf('Pegawai UI %02d', $i)]);
+        }
+        $filters = ['q' => 'Pegawai UI', 'unit' => $this->unit->id, 'department' => $this->department->id, 'level' => 3, 'status' => 'active'];
+        $this->actingAs($this->super)->get(route('admin.employees.index', $filters))->assertOk()
+            ->assertSee('employee-directory')->assertSee('employee-pagination')->assertSee('Impor Excel')
+            ->assertSee('id="unit"', false)->assertSee('id="department"', false)
+            ->assertSee('id="level"', false)->assertSee('id="status"', false)
+            ->assertViewHas('employees', fn ($rows) => $rows->total() === 18 && $rows->count() === 15 && $rows->hasMorePages());
+        $this->get(route('admin.employees.index', [...$filters, 'page' => 2]))->assertOk()
+            ->assertSee('Pegawai UI 18')->assertDontSee('Pegawai UI 01')
+            ->assertViewHas('employees', fn ($rows) => $rows->currentPage() === 2 && $rows->count() === 3 && str_contains($rows->previousPageUrl(), 'level=3') && str_contains($rows->previousPageUrl(), 'q=Pegawai%20UI'));
+    }
+
     public function test_local_admin_cannot_read_other_opd_pages_ids_exports_profiles_or_logo(): void
     {
         $a = $this->account('staff', $this->otherUnit, $this->otherDepartment);
@@ -111,7 +172,12 @@ class PrdImplementationTest extends TestCase
         foreach (['dashboard', 'admin.visualizations', 'admin.summary', 'admin.reports', 'admin.monitoring'] as $route) {
             $this->actingAs($this->admin)->get(route($route, ['unit' => $this->otherUnit->id]))->assertForbidden();
             $this->get(route($route, ['period' => $period->id]))->assertForbidden();
-            $this->get(route($route))->assertOk()->assertDontSee($b->name)->assertDontSee($this->otherUnit->name);
+            if ($route === 'admin.reports') {
+                $this->get(route($route))->assertRedirect(route('admin.summary'));
+                $this->get(route('admin.summary', ['tab' => 'reports']))->assertOk()->assertDontSee($b->name)->assertDontSee($this->otherUnit->name);
+            } else {
+                $this->get(route($route))->assertOk()->assertDontSee($b->name)->assertDontSee($this->otherUnit->name);
+            }
         }
         $this->get(route('admin.visualizations', ['employee' => $b->id]))->assertForbidden();
         $this->get(route('admin.summary', ['department' => $this->otherDepartment->id]))->assertForbidden();
@@ -144,9 +210,10 @@ class PrdImplementationTest extends TestCase
         $this->actingAs($this->admin)->get(route('admin.visualizations', ['period' => $period->id, 'employee' => $this->peer->id]))->assertOk()
             ->assertSee('id="employee-radar-chart"', false)->assertViewHas('summaries', fn ($s) => $s->count() === 1 && $s[0]['average_score'] === 4.0 && $s[0]['final_score'] === null && $s[0]['aspects']->count() === 5);
         $oldIds = $version->questions->pluck('id')->all();
-        $this->actingAs($this->super)->post(route('admin.instruments.clone', $version))->assertSessionHasNoErrors();
-        $copy = $version->instrument->versions()->orderByDesc('number')->first();
-        $this->put(route('admin.instruments.update', $copy), $this->instrumentData())->assertSessionHasNoErrors();
+        $this->actingAs($this->super)->post(route('admin.instruments.clone', $version))->assertRedirect(route('admin.instruments.create'));
+        $this->post(route('admin.instruments.store'), $this->instrumentData('PENGGANTI'))->assertSessionHasNoErrors();
+        $copy = Instrument::where('code', 'PENGGANTI')->firstOrFail()->versions()->firstOrFail();
+        $this->assertNotSame($version->instrument_id, $copy->instrument_id);
         $this->assertSame($oldIds, $version->fresh()->questions->pluck('id')->all());
         $this->assertSame(5, Assessment::first()->details()->count());
         $this->assertNull($copy->fresh()->conversion_multiplier);
@@ -172,12 +239,12 @@ class PrdImplementationTest extends TestCase
         $data = $this->instrumentData('OPD-SPECIFIC');
         $data['work_unit_id'] = $this->otherUnit->id;
         $this->postJson(route('admin.instruments.store'), array_replace($data, ['scale_max' => 1]))->assertUnprocessable();
-        $this->postJson(route('admin.instruments.store'), array_replace($data, ['low_boundary' => 3.999]))->assertUnprocessable();
         $this->postJson(route('admin.instruments.store'), array_replace($data, ['score_labels' => ['1.5' => 'Tidak sah']]))->assertUnprocessable();
         $this->assertDatabaseMissing('instruments', ['code' => 'OPD-SPECIFIC']);
         $this->post(route('admin.instruments.store'), array_replace($data, ['low_boundary' => 2.25]))->assertSessionHasNoErrors();
         $version = Instrument::where('code', 'OPD-SPECIFIC')->firstOrFail()->versions()->first();
-        $this->assertSame(2.25, $version->low_boundary);
+        $this->assertSame(3.0, $version->low_boundary);
+        $this->assertSame(4.0, $version->high_boundary);
         $this->post(route('admin.instruments.publish', $version))->assertSessionHasNoErrors();
         $this->postJson(route('admin.periods.store'), ['name' => 'Salah OPD', 'work_unit_id' => $this->unit->id, 'instrument_version_id' => $version->id, 'starts_on' => now()->toDateString(), 'ends_on' => now()->addDay()->toDateString(), 'participants' => [$this->staff->id, $this->peer->id]])->assertUnprocessable();
     }
@@ -208,6 +275,42 @@ class PrdImplementationTest extends TestCase
     private function importRow(string $email = 'baru@example.com', string $nip = '001234567890123456'): array
     {
         return ['Pegawai Baru', '<raw>'.$nip.'</raw>', $email, $this->unit->code, $this->department->code, 'staff', 'aktif'];
+    }
+
+    public function test_import_preview_keeps_batch_context_and_recovers_from_expiry(): void
+    {
+        $preview = ['token' => 'synthetic-token', 'actor' => $this->super->id, 'unit' => $this->otherUnit->id,
+            'mode' => 'update', 'expires' => now()->addMinute()->timestamp, 'rows' => [], 'valid' => true];
+        $page = $this->actingAs($this->super)->withSession(['employee_import' => $preview])
+            ->get(route('admin.employees.import'))->assertOk()->assertSee('Konteks Pratinjau')
+            ->assertSee('Dinas Pendidikan')->assertSee('Perbarui Pegawai');
+        $dom = new \DOMDocument;
+        @$dom->loadHTML($page->getContent());
+        $xpath = new \DOMXPath($dom);
+        $this->assertSame((string) $this->otherUnit->id, $xpath->query('//select[@name="unit"]/option[@selected]')->item(0)?->getAttribute('value'));
+        $this->assertSame('update', $xpath->query('//select[@name="mode"]/option[@selected]')->item(0)?->getAttribute('value'));
+        $this->travel(61)->seconds();
+        $this->get(route('admin.employees.import'))->assertOk()->assertSee('Pratinjau sudah kedaluwarsa')
+            ->assertDontSee('Konfirmasi Impor');
+        $this->post(route('admin.employees.confirm'), ['token' => $preview['token']])
+            ->assertRedirect(route('admin.employees.import'))->assertSessionHasErrors('file')
+            ->assertSessionMissing('employee_import');
+    }
+
+    public function test_local_admin_forbidden_page_has_safe_navigation(): void
+    {
+        $this->actingAs($this->admin)->get(route('admin.employees.index'))->assertForbidden()
+            ->assertSee('Akses tidak tersedia')->assertSee(route('dashboard'));
+    }
+
+    public function test_employee_profile_returns_to_filtered_management_without_external_redirects(): void
+    {
+        $filters = ['q' => 'Audit', 'page' => '2', 'url' => 'https://example.test'];
+        $this->actingAs($this->super)->get(route('profile.show', ['user' => $this->staff, 'from' => 'employees', 'filters' => $filters]))
+            ->assertOk()->assertViewHas('backUrl', route('admin.employees.index', ['q' => 'Audit', 'page' => '2']))
+            ->assertViewHas('backLabel', 'Manajemen Pegawai');
+        $this->actingAs($this->admin)->get(route('profile.show', ['user' => $this->staff, 'from' => 'employees', 'filters' => $filters]))
+            ->assertOk()->assertViewHas('backUrl', route('admin.summary'));
     }
 
     public function test_excel_import_previews_then_confirms_atomic_inactive_accounts_and_preserves_nip(): void

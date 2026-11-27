@@ -7,6 +7,7 @@ use App\Models\Role;
 use App\Models\User;
 use App\Models\WorkUnit;
 use App\Services\EmployeeWriter;
+use App\Services\IdentityPhoto;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -53,11 +54,12 @@ class EmployeeController extends Controller
     {
         $data = $request->validate(['name' => 'required|string|max:150', 'email' => ['required', 'email', 'max:255', Rule::unique('users')->ignore($user->id)],
             'nip' => ['nullable', 'string', 'regex:/^[0-9]+$/', 'max:40', Rule::unique('users')->ignore($user->id)],
+            'photo' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048|dimensions:max_width=4096,max_height=4096', 'remove_photo' => 'sometimes|boolean',
             'password' => [$user->exists ? 'nullable' : 'required', 'string', 'min:8', 'max:128', 'confirmed'], 'role_id' => 'required|exists:roles,id', 'work_unit_id' => 'nullable|exists:work_units,id', 'department_id' => 'nullable|exists:departments,id', 'is_active' => 'required|boolean']);
-        DB::transaction(function () use ($user, $data, $writer) {
+        app(IdentityPhoto::class)->save($user, $request->file('photo'), $request->boolean('remove_photo'), 'photo_path', 'profile-photos', function () use ($user, $data, $writer) {
             WorkUnit::orderBy('id')->lockForUpdate()->get();
             $writer->save($user,$data);
-        }, 3);
+        });
 
         return to_route('admin.employees.index')->with('success','Data pegawai berhasil disimpan.');
     }

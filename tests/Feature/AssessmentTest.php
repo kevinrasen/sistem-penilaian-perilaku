@@ -73,6 +73,78 @@ class AssessmentTest extends TestCase
         return $report;
     }
 
+    public function test_visualization_compares_selected_employee_with_valid_period_reports(): void
+    {
+        $target = $this->employee();
+        $other = $this->employee(3, 2);
+        $ids = Aspect::pluck('id')->all();
+        $this->report($target, array_fill_keys($ids, 8))->update(['department_id_snapshot' => 1]);
+        $this->report($other, array_fill_keys($ids, 4), false)->update(['department_id_snapshot' => 2]);
+        $this->report($target, [$ids[0] => 10])->update(['department_id_snapshot' => 1]);
+
+        $this->actingAs($this->employee(0, null))
+            ->get(route('admin.visualizations', ['employee' => $target->id, 'department' => 1]))
+            ->assertOk()->assertSee('Spider Chart Kompetensi Perilaku')
+            ->assertSee('Rincian Skor per Aspek')->assertSee('Sebaran Jawaban per Pertanyaan')
+            ->assertViewHas('visualization', function ($data) {
+                $this->assertEquals(8, $data['profile']['average']);
+                $this->assertSame(1, $data['profile']['report_count']);
+                $this->assertSame(1, $data['profile']['excluded_count']);
+                $this->assertEquals(6, $data['benchmark']['average']);
+                $this->assertSame(2, $data['benchmark']['report_count']);
+                $this->assertTrue($data['balanced']);
+                return true;
+            });
+    }
+
+    public function test_zero_scale_starts_unselected_and_preserves_an_explicit_zero_after_validation(): void
+    {
+        $user = $this->employee();
+        $target = $this->employee();
+        AssessmentPeriod::current()->version->update(['scale_min' => 0]);
+        $page = $this->actingAs($user)->get(route('assessment.create', $target))->assertOk()
+            ->assertSee('js/assessment-submission.js', false)
+            ->assertSee('id="assessment-submit-status"', false);
+        $dom = new \DOMDocument;
+        @$dom->loadHTML($page->getContent());
+        $xpath = new \DOMXPath($dom);
+        $this->assertSame(0, $xpath->query('//input[@type="radio" and @checked]')->length);
+        $id = Aspect::first()->id;
+        $page = $this->withSession(['_old_input' => ['aspects' => [$id => '0'], 'recommendation' => '0']])
+            ->get(route('assessment.create', $target))->assertOk();
+        @$dom->loadHTML($page->getContent());
+        $xpath = new \DOMXPath($dom);
+        $this->assertSame(2, $xpath->query('//input[@type="radio" and @checked]')->length);
+        $this->post(route('assessment.store', $target), [...$this->payload(), 'aspects' => array_fill_keys(Aspect::pluck('id')->all(), 0)])
+            ->assertSessionHas('success');
+        $this->assertSame(0, (int) AssessmentDetail::sum('score'));
+        $this->assertDatabaseCount('assessment_details', 10);
+    }
+
+    public function test_assessment_groups_have_names_and_linked_validation_feedback(): void
+    {
+        $user = $this->employee();
+        $target = $this->employee();
+        $id = Aspect::first()->id;
+        $this->actingAs($user)->withSession(['errors' => (new \Illuminate\Support\ViewErrorBag)->put('default', new \Illuminate\Support\MessageBag([
+            "aspects.$id" => 'Pilih nilai untuk aspek ini.',
+        ]))])->get(route('assessment.create', $target))->assertOk()
+            ->assertSee('<h1 class="h3 fw-bold mb-4">Form Penilaian</h1>', false)
+            ->assertSee('id="aspect-error-'.$id.'"', false)
+            ->assertSee('aria-describedby="aspect-description-'.$id.' aspect-error-'.$id.'"', false)
+            ->assertSee('<legend', false)->assertSee('Pilih nilai untuk aspek ini.');
+    }
+
+    public function test_individual_report_date_uses_wib_at_the_utc_day_boundary(): void
+    {
+        $target = $this->employee();
+        $report = $this->report($target, $this->payload()['aspects']);
+        $report->forceFill(['created_at' => '2026-11-12 20:30:00'])->save();
+        $this->actingAs($this->employee(0, null))->get(route('admin.summary', ['tab' => 'reports']))
+            ->assertOk()->assertSee('13 Nov 2026')->assertSee('Tanggal (WIB)');
+        $this->get(route('dashboard'))->assertOk()->assertSee('13 Nov 2026');
+    }
+
     public function test_admin_summary_averages_all_evaluators_and_separates_employees(): void
     {
         $target = $this->employee();
@@ -172,6 +244,28 @@ class AssessmentTest extends TestCase
         $this->assertDatabaseCount('assessments', 0);
     }
 
+    public function test_report_ui_exposes_filter_context_table_semantics_and_neutral_invalid_scores(): void
+    {
+        $target = $this->employee();
+        $valid = $this->report($target, $this->payload()['aspects']);
+        $invalid = $this->report($target, [Aspect::first()->id => 10]);
+        $this->actingAs($this->employee(0, null));
+        $filters = ['employee' => $target->id, 'period' => AssessmentPeriod::current()->id];
+        $this->get(route('admin.summary', $filters))->assertOk()
+            ->assertSee('Pegawai: '.$target->name)
+            ->assertSee('aria-labelledby="summary-heading"', false)
+            ->assertSee('scope="row" class="report-identity-cell"', false)
+            ->assertSee('scope="col"', false);
+        $this->get(route('admin.summary', [...$filters, 'tab' => 'reports']))->assertOk()
+            ->assertSee('Pegawai: '.$target->name)
+            ->assertSee('aria-labelledby="assessment-reports-'.$target->id.'"', false)
+            ->assertSee('Tinggi')->assertSee('Kategori sementara')
+            ->assertSee('class="report-invalid"', false)
+            ->assertSee('Laporan tidak valid')
+            ->assertSee('aria-controls="detail-'.$valid->id.'"', false)
+            ->assertSee('aria-controls="detail-'.$invalid->id.'"', false);
+    }
+
     public function test_admin_pages_have_separate_content_and_urls(): void
     {
         $this->actingAs($this->employee(0, null));
@@ -186,9 +280,32 @@ class AssessmentTest extends TestCase
         $this->get(route('admin.summary'))->assertOk()->assertViewIs('admin.summary')
             ->assertSee('id="assessment-summary"', false)
             ->assertDontSee('id="employee-bubble-chart"', false);
-        $this->get(route('admin.reports'))->assertOk()->assertViewIs('admin.reports')
-            ->assertSee('id="assessment-reports"', false)
-            ->assertDontSee('id="assessment-summary"', false);
+        $this->get(route('admin.summary', ['tab' => 'reports']))->assertOk()->assertViewIs('admin.summary')
+            ->assertSee('id="assessment-summary"', false)
+            ->assertDontSee('name="tab"', false)->assertDontSee('reports-tabs');
+        $filters = ['period' => AssessmentPeriod::current()->id, 'department' => 1, 'threshold' => 7, 'employee' => $this->employee()->id];
+        $this->get(route('admin.reports', [...$filters, 'tab' => 'reports']))->assertRedirect(route('admin.summary', $filters));
+        $this->get(route('admin.summary', [...$filters, 'tab' => 'reports']))->assertOk()
+            ->assertSee('name="employee" value="'.$filters['employee'].'"', false)
+            ->assertDontSee('Kesimpulan Hasil');
+        $this->get(route('admin.summary', ['tab' => 'unknown']))->assertOk()->assertSee('id="assessment-summary"', false);
+    }
+
+    public function test_unified_reports_group_each_report_under_its_employee(): void
+    {
+        $first = $this->employee();
+        $second = $this->employee();
+        $firstReport = $this->report($first, $this->payload()['aspects']);
+        $secondReport = $this->report($second, [Aspect::first()->id => 2]);
+        $page = $this->actingAs($this->employee(0, null))->get(route('admin.summary'))->assertOk();
+        $dom = new \DOMDocument;
+        @$dom->loadHTML($page->getContent());
+        $xpath = new \DOMXPath($dom);
+        foreach ([$first->id => $firstReport->id, $second->id => $secondReport->id] as $employeeId => $reportId) {
+            $this->assertSame(1, $xpath->query('//*[@id="summary-'.$employeeId.'"]//*[@aria-controls="detail-'.$reportId.'"]')->length);
+        }
+        $this->assertSame(0, $xpath->query('//*[@id="summary-'.$first->id.'"]//*[@aria-controls="detail-'.$secondReport->id.'"]')->length);
+        $page->assertSee('Laporan tidak valid')->assertSee('Unduh CSV')->assertDontSee('reports-tabs');
     }
 
     public function test_admin_pages_reject_guests_and_non_admin_users(): void

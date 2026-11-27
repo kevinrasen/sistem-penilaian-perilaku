@@ -8,8 +8,10 @@ use App\Models\InstrumentVersion;
 use App\Models\User;
 use App\Models\WorkUnit;
 use App\Services\AssessmentCalculator;
+use App\Services\AssessmentInsights;
 use App\Services\OpdScope;
 use App\Services\PeriodWorkflow;
+use App\Services\VisualizationProfile;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -33,9 +35,17 @@ class AssessmentController extends Controller
     public function adminPage(AssessmentCalculator $calculator)
     {
         $data = $this->adminData($calculator);
+        if (request()->routeIs('admin.reports')) {
+            return redirect()->route('admin.summary', request()->except('tab'));
+        }
         $page = match (request()->route()->getName()) {
-            'admin.visualizations' => 'admin.visualizations','admin.summary' => 'admin.summary','admin.reports' => 'admin.reports'
+            'admin.visualizations' => 'admin.visualizations','admin.summary' => 'admin.summary'
         };
+        if ($page === 'admin.visualizations') {
+            $periodReports = Assessment::with(['evaluatee', 'details'])->where('assessment_period_id', $data['selectedPeriod']?->id ?? 0)->get();
+            $periodSummaries = $calculator->summarize($periodReports, $data['aspects'], $data['version']);
+            $data['visualization'] = app(VisualizationProfile::class)->build($data['summaries'], $periodSummaries, $data['aspects'], $data['version']);
+        }
 
         return view($page, $data);
     }
@@ -92,6 +102,12 @@ class AssessmentController extends Controller
         if ($selectedEmployee) {
             $progressTasks = $progressTasks->where('evaluatee_id', $selectedEmployee);
         }
+        $expectedCounts = $progressTasks->countBy('evaluatee_id');
+        $summaries = $summaries->map(fn ($summary) => [...$summary, 'insight' => app(AssessmentInsights::class)->forEmployee(
+            $summary, $version,
+            $selectedPeriod && ! $selectedPeriod->is_legacy ? (int) $expectedCounts->get($summary['employee']->id, 0) : null,
+            in_array($selectedPeriod?->status, ['closed', 'archived'], true)
+        )]);
         $unitSummaries = auth()->user()->isSuperAdmin() ? WorkUnit::with(['periods' => fn ($q) => $q->with('version')->withCount('tasks')->where('status', '!=', 'draft')->orderByDesc('id')])->orderBy('name')->get()->map(function ($workUnit) {
             $period = $workUnit->periods->firstWhere('status', 'open') ?? $workUnit->periods->first();
             $completed = $period && ! $period->is_legacy ? Assessment::where('assessment_period_id', $period->id)->whereHas('period.tasks', fn ($tasks) => $tasks->whereColumn('assessment_tasks.evaluator_id', 'assessments.evaluator_id')->whereColumn('assessment_tasks.evaluatee_id', 'assessments.evaluatee_id'))->count() : 0;

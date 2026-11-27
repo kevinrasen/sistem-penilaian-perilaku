@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class WorkUnit extends Model
 {
-    protected $fillable = ['code', 'name', 'is_active'];
+    protected $fillable = ['code', 'institution_code', 'name', 'is_active'];
 
     protected function casts(): array
     {

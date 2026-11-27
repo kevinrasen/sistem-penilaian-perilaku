@@ -2,7 +2,9 @@
 @section('page-title',$employee->exists ? 'Ubah Pegawai' : 'Tambah Pegawai')
 @section('content')
 <div class="profile-content"><h1 class="h3 fw-bold mb-4">{{ $employee->exists ? 'Ubah Pegawai' : 'Tambah Pegawai' }}</h1><x-form-errors />
-<form method="POST" action="{{ $employee->exists ? route('admin.employees.update',$employee) : route('admin.employees.store') }}">@csrf @if($employee->exists) @method('PUT') @endif
+<form method="POST" enctype="multipart/form-data" action="{{ $employee->exists ? route('admin.employees.update',$employee) : route('admin.employees.store') }}">@csrf @if($employee->exists) @method('PUT') @endif
+<x-identity-photo-editor :src="$employee->photo_path ? route('profile.photo', $employee) : null" label="Foto Pegawai" :name="$employee->name" />
+@if(str_starts_with($employee->nip ?? '', '00000000'))<p class="small text-muted">NIP akun ini adalah data dummy untuk demonstrasi. Ganti dengan NIP resmi saat tersedia.</p>@endif
 <div class="row g-3 mb-4">
 @foreach(['name'=>'Nama Pegawai','nip'=>'NIP (opsional)','email'=>'Email Login'] as $field=>$label)<div class="col-md-6"><label for="{{ $field }}" class="form-label">{{ $label }}</label><input id="{{ $field }}" name="{{ $field }}" class="form-control" type="{{ $field==='email'?'email':'text' }}" value="{{ old($field,$employee->$field) }}" @required($field!=='nip') maxlength="{{ $field==='nip'?40:($field==='email'?255:150) }}"></div>@endforeach
 <div class="col-md-6"><label for="role_id" class="form-label">Jabatan / Peran</label><select id="role_id" name="role_id" class="form-select" required>@foreach($roles as $role)<option value="{{ $role->id }}" data-code="{{ $role->code }}" @selected(old('role_id',$employee->role_id ?? $roles->firstWhere('code','staff')?->id)==$role->id)>{{ $role->name }}</option>@endforeach</select></div>
