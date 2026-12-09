@@ -34,13 +34,15 @@ Gunakan PHP **8.3** dari Laragon pada laptop ini, agar tidak memakai PHP 8.5 yan
 
 ~~~powershell
 cd "D:\Sistem Penilaian Perilaku"
-.\run.ps1
+npm run dev
 ~~~
 
 3. Buka [http://127.0.0.1:8000](http://127.0.0.1:8000).
-4. Jika port 8000 sedang dipakai server lain, jalankan `.\run.ps1 -Port 8001`.
+4. Tekan `Ctrl+C` pada terminal untuk menghentikan Laravel dan Vite sekaligus. Hentikan server project yang sebelumnya berjalan sebelum menjalankan perintah ini agar tidak ada server ganda.
 
-Script `run.ps1` memakai `C:\laragon\bin\php\php-8.3.30-Win32-vs16-x64\php.exe`. Server yang sudah aktif tidak perlu dijalankan lagi.
+`npm run dev` menjalankan Laravel melalui `run.ps1` (PHP 8.3 dari Laragon) dan Vite sekaligus. Buka port Laravel yang tercetak pada terminal, biasanya 8000; port 5173 melayani aset frontend. MySQL tetap perlu dinyalakan terlebih dahulu.
+
+Untuk menjalankan backend saja, gunakan `.\run.ps1`; untuk Vite saja, gunakan `npm run dev:assets`. Jika membutuhkan port backend lain, gunakan `.\run.ps1 -Port 8001` dengan `npm run dev:assets` pada terminal terpisah.
 
 ## Instalasi pada Database Baru
 
@@ -129,6 +131,6 @@ npm run build
 
 Tes PHP memakai SQLite terisolasi, termasuk migrasi dan penjagaan data historis. Tes JavaScript memeriksa batas warna, distribusi skor, filter pegawai, dan luas bubble.
 
-Aset grafik dapat dipakai dari hasil build tanpa menjalankan Vite. Untuk pengembangan frontend, jalankan `npm run dev` di terminal lain. Jika Vite sudah berhenti tetapi browser masih mencari port 5173, hapus hanya penanda cache `public/hot` lalu jalankan `npm run build`.
+Aset grafik dapat dipakai dari hasil build tanpa menjalankan Vite. Untuk pengembangan frontend dan backend bersama, gunakan `npm run dev`. Jika backend sudah berjalan sendiri, gunakan `npm run dev:assets` di terminal lain. Jika Vite sudah berhenti tetapi browser masih mencari port 5173, hapus hanya penanda cache `public/hot` lalu jalankan `npm run build`.
 
 Cadangan migrasi lokal tersimpan di disk privat dan tidak masuk Git. Jangan commit `.env`, password, data backup, atau berkas profil.

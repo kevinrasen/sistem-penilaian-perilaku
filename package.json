@@ -3,7 +3,9 @@
     "type": "module",
     "scripts": {
         "build": "vite build",
-        "dev": "vite"
+        "dev": "concurrently --kill-others --names Laravel,Vite \"npm:dev:server\" \"npm:dev:assets\"",
+        "dev:server": "powershell -NoProfile -ExecutionPolicy Bypass -File ./run.ps1",
+        "dev:assets": "vite"
     },
     "devDependencies": {
         "autoprefixer": "^10.4.20",
