@@ -4,6 +4,15 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 
+// Laravel 11 selalu memuat vendor/laravel/framework/config/database.php, yang memakai
+// PDO::MYSQL_ATTR_SSL_CA (deprecated di PHP 8.5). Peringatan itu muncul sebelum penangan
+// error Laravel aktif, sehingga tercetak ke halaman. Sembunyikan E_DEPRECATED hanya pada fase
+// ini; HandleExceptions mengembalikan error_reporting(-1) dan mencatat deprecation ke log.
+// Hapus setelah upgrade ke Laravel 12.
+if (PHP_VERSION_ID >= 80500) {
+    error_reporting(error_reporting() & ~E_DEPRECATED);
+}
+
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
         web: __DIR__.'/../routes/web.php',

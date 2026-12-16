@@ -212,8 +212,6 @@ input, select, textarea { scroll-margin-block: 90px; }
 .monitor-group > .small { padding: 0 20px; }
 .monitor-group .table-responsive { border: 0; border-radius: 0; }
 .monitor-meter { width: 140px; margin-left: auto; flex-shrink: 0; }
-.bubble-chart-container { position: relative; height: 400px; width: 100%; }
-.question-chart-container { position: relative; height: 550px; min-width: 0; width: 100%; }
 .scale-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
 .admin-data-table { min-width: 960px; }
 .employee-selected > td { background: #eaf0ff !important; }
@@ -265,7 +263,6 @@ input, select, textarea { scroll-margin-block: 90px; }
     .metric-icon { width: 32px; height: 32px; font-size: 16px; }
     .monitor-group > summary { flex-wrap: wrap; padding: 15px; }
     .monitor-meter { width: 95px; }
-    .bubble-chart-container { height: 330px; }
     .auth-layout { grid-template-columns: 1fr; margin: 15px auto; gap: 16px; }
     .auth-story { padding: 15px 20px; }
     .auth-story h1 { font-size: 25px; margin-top: 20px; }

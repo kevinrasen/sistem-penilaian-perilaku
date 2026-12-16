@@ -63,16 +63,20 @@ Diurutkan berdasarkan prioritas.
 
 Rincian lengkap ada di [AUDIT-VISUALISASI-2026-12-16.md](AUDIT-VISUALISASI-2026-12-16.md).
 
-- [ ] **W7. Hilangkan pesan `Deprecated: PDO::MYSQL_ATTR_SSL_CA`** yang tercetak di atas setiap halaman (PHP 8.5). Wajib selesai sebelum mengambil screenshot BAB 4. *(V1)*
+- [x] **W7. Hilangkan pesan `Deprecated: PDO::MYSQL_ATTR_SSL_CA`** yang tercetak di atas setiap halaman (PHP 8.5). Wajib selesai sebelum mengambil screenshot BAB 4. *(V1)*
+  - Selesai: `bootstrap/app.php` mematikan E_DEPRECATED hanya di PHP ≥ 8.5. Hapus setelah upgrade ke Laravel 12.
 Keputusan 2026-12-16: halaman dipecah menurut mode. Radar hanya untuk **satu pegawai** (sesuai konsep awal). Mode **Seluruh Pegawai/bidang** memakai grafik lain.
 
-- [ ] **W8. Mode satu pegawai: radar dipertahankan, dengan penyesuaian.** *(V2–V4)*
+- [x] **W8. Mode satu pegawai: radar dipertahankan, dengan penyesuaian.** *(V2–V4)*
   - Insight dan tabel menampilkan selisih terhadap rata-rata periode, misalnya "Tanggung Jawab 6,50 (−0,78)". Bila selisih antaraspek kecil (di bawah 0,5), tampilkan "Perbedaan antaraspek kecil".
   - Tabel aspek diurutkan dari selisih paling negatif, dan kolom selisih ditambahkan.
   - Sumbu radar tetap mengikuti skala instrumen (tidak dipotong).
   - Di layar sempit (ponsel), radar diganti batang horizontal.
-- [ ] **W9. Mode keseluruhan/bidang: radar disembunyikan, diganti batang bertumpuk 100% per aspek** (Rendah/Menengah/Tinggi), diurutkan dari porsi Rendah terbesar. Grafik ini juga menggantikan bubble "Sebaran Jawaban per Pertanyaan". Tabel distribusi skor 1–10 tetap ada. *(V2, V5)*
-- [ ] **W10. Ganti bubble "Sebaran Penilaian Pegawai" dengan daftar batang terurut**: satu baris per pegawai, diurutkan dari rata-rata terendah, dengan garis rata-rata periode dan jumlah laporan rendah dalam angka. Tampilkan 10 terbawah dengan opsi "tampilkan semua". Disembunyikan di mode satu pegawai. *(V6)*
+  - Selesai: selisih dihitung di `VisualizationProfile` (mode pembanding aktif bila pegawai/bidang dipilih). Sebaran per pertanyaan juga tampil di bawah tabel.
+- [x] **W9. Mode keseluruhan/bidang: radar disembunyikan, diganti batang bertumpuk 100% per aspek** (Rendah/Menengah/Tinggi), diurutkan dari porsi Rendah terbesar. Grafik ini juga menggantikan bubble "Sebaran Jawaban per Pertanyaan". Tabel distribusi skor 1–10 tetap ada. *(V2, V5)*
+  - Selesai: partial `admin/partials/aspect-bands.blade.php` (HTML, tanpa Chart.js). Di mode keseluruhan, kolom "Rata-rata Periode" disembunyikan karena nilainya sama dengan skor profil.
+- [x] **W10. Ganti bubble "Sebaran Penilaian Pegawai" dengan daftar batang terurut**: satu baris per pegawai, diurutkan dari rata-rata terendah, dengan garis rata-rata periode dan jumlah laporan rendah dalam angka. Tampilkan 10 terbawah dengan opsi "tampilkan semua". Disembunyikan di mode satu pegawai. *(V6)*
+  - Selesai: `#employee-ranking`. Batas laporan rendah dan angka KPI tetap ikut berubah. `question-chart.js` yang sudah tidak dipakai dihapus.
 
 ---
 

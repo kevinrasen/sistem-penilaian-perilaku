@@ -7,18 +7,39 @@ use Illuminate\Support\Collection;
 
 class VisualizationProfile
 {
-    public function build(Collection $summaries, Collection $periodSummaries, Collection $aspects, InstrumentVersion $version): array
+    /** Selisih antaraspek di bawah nilai ini dianggap kecil, agar insight tidak membesar-besarkan perbedaan. */
+    public const SMALL_DIFFERENCE = 0.5;
+
+    /**
+     * @param  bool  $compare  true bila profil adalah subset (pegawai/bidang) yang dibandingkan dengan seluruh periode.
+     */
+    public function build(Collection $summaries, Collection $periodSummaries, Collection $aspects, InstrumentVersion $version, bool $compare = false): array
     {
         $profile = $this->aggregate($summaries, $aspects, $version);
         $benchmark = $this->aggregate($periodSummaries, $aspects, $version);
-        $scored = $profile['aspects']->whereNotNull('average_score');
-        $lowest = $scored->min('average_score');
-        $highest = $scored->max('average_score');
+        $benchmarkById = $benchmark['aspects']->keyBy('id');
+        $profile['aspects'] = $profile['aspects']->map(function ($aspect) use ($benchmarkById) {
+            $reference = $benchmarkById->get($aspect['id'])['average_score'] ?? null;
 
-        return ['profile' => $profile, 'benchmark' => $benchmark,
-            'highest' => $scored->where('average_score', $highest)->pluck('name')->all(),
-            'lowest' => $scored->where('average_score', $lowest)->pluck('name')->all(),
-            'balanced' => $scored->isNotEmpty() && $lowest === $highest];
+            return [...$aspect, 'benchmark' => $reference,
+                'delta' => $aspect['average_score'] === null || $reference === null ? null : $aspect['average_score'] - $reference];
+        })->values();
+
+        // Mode pembanding: kekuatan/prioritas dinilai dari selisih terhadap periode; selain itu dari rata-rata.
+        $metric = $compare ? 'delta' : 'average_score';
+        $scored = $profile['aspects']->whereNotNull($metric);
+        $lowest = $scored->min($metric);
+        $highest = $scored->max($metric);
+        $pick = fn ($value) => $scored->where($metric, $value)->values();
+
+        return ['profile' => $profile, 'benchmark' => $benchmark, 'compare' => $compare,
+            'highest' => $pick($highest)->pluck('name')->all(),
+            'lowest' => $pick($lowest)->pluck('name')->all(),
+            'highest_detail' => $pick($highest)->all(),
+            'lowest_detail' => $pick($lowest)->all(),
+            'balanced' => $scored->isNotEmpty() && $lowest === $highest,
+            'small_difference' => $scored->isNotEmpty() && $highest - $lowest < self::SMALL_DIFFERENCE,
+            'spread' => $scored->isEmpty() ? null : $highest - $lowest];
     }
 
     private function aggregate(Collection $summaries, Collection $aspects, InstrumentVersion $version): array
@@ -35,8 +56,13 @@ class VisualizationProfile
                 $scores = $summaries->flatMap(fn ($summary) => collect($summary['aspects'])->firstWhere('id', $aspect->id)['scores'] ?? []);
                 $average = $scores->isEmpty() ? null : $scores->avg();
 
+                $bands = ['low' => 0, 'middle' => 0, 'high' => 0];
+                foreach ($scores as $score) {
+                    $bands[$this->category((float) $score, $version)]++;
+                }
+
                 return ['id' => $aspect->id, 'name' => $aspect->name, 'count' => $scores->count(),
-                    'average_score' => $average, 'category' => $this->category($average, $version)];
+                    'average_score' => $average, 'category' => $this->category($average, $version), 'bands' => $bands];
             })->values()];
     }
 

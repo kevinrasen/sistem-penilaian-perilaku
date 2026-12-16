@@ -31,3 +31,12 @@ test('missing scores stay null and label truncation does not change source data'
     assert.deepEqual(config.data.datasets[1].data, [null, null, null]);
     assert.equal(config.options.scales.r.pointLabels.callback('A'.repeat(50)), 'A'.repeat(29) + '...');
 });
+
+test('compact mode replaces the radar with horizontal bars on the instrument scale', () => {
+    const config = radarConfiguration(profile, benchmark, scale, { compact: true });
+    assert.equal(config.type, 'bar');
+    assert.equal(config.options.indexAxis, 'y');
+    assert.equal(config.options.scales.x.min, 1);
+    assert.equal(config.options.scales.x.max, 5);
+    assert.deepEqual(config.data.datasets[0].data, [2, 3, 4]);
+});
