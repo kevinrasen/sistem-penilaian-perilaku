@@ -2,10 +2,13 @@
 
 namespace Tests\Feature;
 
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class SikapUiTest extends TestCase
 {
+    use RefreshDatabase;
+
     public function test_login_validation_errors_are_associated_with_the_inputs(): void
     {
         $this->withSession(['errors' => (new \Illuminate\Support\ViewErrorBag)->put('default', new \Illuminate\Support\MessageBag([
@@ -15,6 +18,17 @@ class SikapUiTest extends TestCase
             ->assertSee('id="email-error"', false)
             ->assertSee('aria-describedby="password-error"', false)
             ->assertSee('id="password-error"', false);
+    }
+
+    public function test_login_is_limited_to_ten_attempts_per_minute_with_an_indonesian_notice(): void
+    {
+        foreach (range(1, 10) as $attempt) {
+            $this->post('/login', ['email' => 'tidak-ada@example.test', 'password' => 'salah'])->assertRedirect();
+        }
+        $this->post('/login', ['email' => 'tidak-ada@example.test', 'password' => 'salah'])
+            ->assertStatus(429)->assertHeader('Retry-After')
+            ->assertSee('Terlalu banyak percobaan')->assertSee('Kembali ke Halaman Masuk')
+            ->assertDontSee('Too Many Requests');
     }
 
     public function test_login_uses_sikap_brand_and_real_authentication_form(): void
