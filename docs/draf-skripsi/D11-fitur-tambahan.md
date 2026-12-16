@@ -3,7 +3,7 @@
 Dokumen ini berisi **fakta kode** lima fitur yang sudah ada di SIKAP tetapi belum dibahas di draf. Room LaTeX memakainya untuk memutuskan apa yang masuk 4.5 dan menulisnya.
 Dicek dari kode pada 2026-12-17 (commit `a1efb98`).
 
-Konvensi sama dengan D8: **Test** adalah nama method di `tests/Feature`, dan semuanya lulus (122 test PHP).
+Konvensi sama dengan D8: **Test** adalah nama method di `tests/Feature`, dan semuanya lulus (123 test PHP setelah W15).
 
 ---
 
@@ -103,7 +103,7 @@ Bila ruang terbatas, fitur 4 dan 5 bisa digabung dalam satu subbagian "Keamanan 
 - Black Box D10: pembatasan ini teramati ketika skrip pengujian login berulang dengan cepat dan mendapat HTTP 429. Lihat catatan di `docs/draf-skripsi/blackbox/README.md`.
 - BB-01: password salah ditolak dengan pesan di atas.
 - Test formulir login: `test_login_validation_errors_are_associated_with_the_inputs` (pesan kesalahan terhubung ke kolom isian).
-- **Belum ada test otomatis** khusus untuk batas 10 kali per menit. Lihat usulan W15 di checklist.
+- Test batas: `test_login_is_limited_to_ten_attempts_per_minute_with_an_indonesian_notice` (ditambahkan di W15): percobaan ke-11 dalam satu menit dijawab HTTP 429 dengan halaman berbahasa Indonesia "Terlalu banyak percobaan".
 
 ---
 
@@ -126,4 +126,4 @@ Bila ruang terbatas, fitur 4 dan 5 bisa digabung dalam satu subbagian "Keamanan 
 
 ## Temuan saat menyusun D11
 
-- Pembatasan login belum punya test otomatis, dan halaman HTTP 429 masih memakai halaman bawaan Laravel yang berbahasa Inggris ("Too Many Requests"). Halaman 403 sudah punya versi Indonesia (`resources/views/errors/403.blade.php`). Dicatat sebagai **usulan W15** di checklist.
+- Pembatasan login belum punya test otomatis, dan halaman HTTP 429 masih memakai halaman bawaan Laravel yang berbahasa Inggris ("Too Many Requests"). Sudah diperbaiki sebagai **W15** di checklist (halaman 429 berbahasa Indonesia dan test baru).
