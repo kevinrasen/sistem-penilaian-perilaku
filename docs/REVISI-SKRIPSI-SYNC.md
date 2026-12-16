@@ -224,7 +224,31 @@ Keputusan 2026-12-16: halaman dipecah menurut mode. Radar hanya untuk **satu peg
   - Cakupan: login (normal dan gagal); Admin (dashboard, pegawai, tambah pegawai, impor dan pratinjau kesalahan, bidang, instrumen, periode, monitoring setelah pengingat, visualisasi keseluruhan dan per pegawai, rekap, log); Pimpinan (dashboard dengan ringkasan, rekap tanpa identitas penilai); Pegawai (dashboard dengan notifikasi pengingat, daftar target, formulir, riwayat, profil); serta satu tampilan ponsel.
   - Saran isi 4.4: kalimat "Spesifikasi berikut belum berupa tangkapan layar..." dan penanda [RANCANGAN DIPERLUKAN] dihapus. Tabel 4.15 diubah menjadi daftar halaman → gambar → UC (bisa memakai DAFTAR.md). Bila screenshot ditempatkan di 4.5.2 (D8), 4.4 cukup memuat beberapa gambar utama per aktor agar tidak berulang.
   - Tidak ada wireframe terpisah di repo. Screenshot inilah antarmuka finalnya.
-- [ ] **D7. 4.5.1 Lingkungan.** Isi bagian yang masih *[BUKTI DIPERLUKAN]*: Laravel 11, PHP 8.2, MySQL, dan daftar dependensi dari `composer.json`.
+- [ ] **D7. 4.5.1 Lingkungan.** Isi bagian yang masih *[BUKTI DIPERLUKAN]*: Laravel 11, PHP, MySQL, dan daftar dependensi dari `composer.json`.
+  - **Fakta lingkungan** (dicek 2026-12-16 dari `composer.lock`, `package-lock.json`, `.env` tanpa rahasia, dan server lokal):
+
+    | Komponen | Versi / nilai | Sumber |
+    |---|---|---|
+    | Framework | Laravel **11.51.0** | `composer.lock` |
+    | Bahasa server | PHP **8.5.8** (dikembangkan dan diuji); syarat minimum PHP **8.2** | `php -v`, `composer.json` |
+    | Basis data | MySQL **8.4.3** (pengembangan); SQLite in-memory untuk test otomatis | `php artisan db:show`, `phpunit.xml` |
+    | Lingkungan lokal | Laragon di Windows 11 (PHP, MySQL, web server) | path `php.ini` |
+    | Tampilan | Blade (Laravel), Bootstrap **5.3.2** dan Bootstrap Icons **1.11.1** via CDN, font Inter, CSS sendiri di `public/css/` (sikap, landing, monitoring, reports, visualizations) | `layouts/app.blade.php` |
+    | Grafik | Chart.js **4.5.1**, di-bundle dengan Vite **6.4.1** (laravel-vite-plugin 1.3.0) | `package-lock.json` |
+    | Baca/tulis Excel | shuchkin/simplexlsx **1.1.19** (impor), shuchkin/simplexlsxgen **1.5.17** (template dan ekspor) | `composer.lock` |
+    | Autentikasi UI | laravel/ui **4.6.3** | `composer.lock` |
+    | Pengujian | PHPUnit **11.5.55** (121 test fitur/unit), `node:test` bawaan Node.js **22** (19 test JS), Playwright Python (screenshot D6) | `composer.lock`, `tests/` |
+    | Gaya kode | Laravel Pint 1.29.0 | `composer.lock` |
+    | Pengendalian versi | Git (17 commit sejak 2026-10-06) | `git log` |
+
+  - Konfigurasi penting (tanpa rahasia):
+    - `SESSION_DRIVER`, `CACHE_STORE`, dan `QUEUE_CONNECTION` = `database`.
+    - `APP_TIMEZONE` = UTC; waktu ditampilkan dalam **WIB (Asia/Jakarta)** di kode.
+    - Login dibatasi **10 percobaan per menit**. Perubahan akun di profil dibatasi 6 per menit.
+  - Ekstensi PHP yang dibutuhkan: pdo_mysql (pdo_sqlite untuk test), mbstring, openssl, fileinfo (validasi unggahan foto/Excel), gd.
+  - Langkah instalasi untuk lampiran: `composer install`, `npm install`, salin `.env.example` ke `.env` dan atur DB, `php artisan key:generate`, `php artisan migrate`, `npm run build`, lalu `php artisan serve`. Data demo skripsi: `php artisan db:seed --class=ThesisDemoSeeder` (di database kosong).
+  - **Jangan ditulis:** Tailwind CSS. Paket ini masih ada di `package.json` sebagai sisa kerangka Laravel, tetapi hanya dipakai `welcome.blade.php` yang tidak punya route. Antarmuka memakai Bootstrap.
+  - Catatan: `run.ps1` (skrip `npm run dev`) masih mengarah ke PHP 8.3, sedangkan pengembangan saat ini memakai PHP 8.5.8. Pada PHP 8.5, Laravel 11 memunculkan peringatan *deprecated* yang diredam di `bootstrap/app.php` (W7). Bila ditanya penguji, versi yang aman disebut adalah PHP 8.2–8.4, sesuai dukungan resmi Laravel 11.
 - [ ] **D8. 4.5.2 Implementasi.** Cocokkan setiap UC dengan controller/halaman beserta screenshot-nya.
 - [ ] **D9. 4.5.3 Iterasi.** Gunakan riwayat commit dan dokumen di `docs/` (audit, evaluasi) sebagai bukti iterasi Agile.
 - [ ] **D10. 4.6.1 Black Box.** Jalankan BB-01 s.d. BB-22 dan isi hasil aktual. Test otomatis di `tests/Feature` bisa menjadi bukti pendukung.
