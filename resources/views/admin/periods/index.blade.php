@@ -23,7 +23,7 @@
         <h2 class="h6 fw-bold mb-1" id="period-title-{{ $period->id }}">{{ $period->name }}</h2>
         <p class="small text-muted mb-3">{{ $period->workUnit?->name }}</p>
         <dl class="period-details">
-            <div><dt>Jadwal (WIB)</dt><dd>{{ $period->starts_on->format('d M Y') }} - {{ $period->ends_on->format('d M Y') }}</dd></div>
+            <div><dt>Jadwal (WIB)</dt><dd>{{ $period->starts_on->translatedFormat('d M Y') }} - {{ $period->ends_on->translatedFormat('d M Y') }}</dd></div>
             <div><dt>Instrumen</dt><dd>{{ $period->version?->title }} &middot; v{{ $period->version?->number }}<br>Skala {{ $period->version?->scale_min }}-{{ $period->version?->scale_max }}</dd></div>
             <div><dt>Peserta</dt><dd>{{ $period->is_legacy ? 'Arsip awal' : $period->participants_count.' pegawai' }}</dd></div>
             <div><dt>Laporan Masuk</dt><dd>{{ $period->assessments_count }}</dd></div>

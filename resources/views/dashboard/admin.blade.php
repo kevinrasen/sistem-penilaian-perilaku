@@ -29,7 +29,7 @@ $completed=$isSuper?$unitSummaries->sum('completed'):$progressTasks->where('comp
             </div>
             @empty<p class="text-muted">Belum ada perangkat daerah.</p>@endforelse
         @else
-            <div class="period-overview"><div class="period-overview-copy"><span class="badge text-bg-secondary">{{ $selectedPeriod?->status_label??'Belum ada periode' }}</span><h3 class="h6 mt-3">{{ $selectedPeriod?->name??'Belum ada periode' }}</h3>@if($selectedPeriod)<p class="small text-muted mb-0">{{ $selectedPeriod->starts_on->format('d M Y') }} - {{ $selectedPeriod->ends_on->format('d M Y') }} WIB</p>@endif</div><a class="btn btn-outline-secondary icon-button" href="{{ route('admin.monitoring',['period'=>$selectedPeriod?->id]) }}" title="Monitoring" aria-label="Monitoring periode"><i class="bi bi-arrow-right"></i></a></div>
+            <div class="period-overview"><div class="period-overview-copy"><span class="badge text-bg-secondary">{{ $selectedPeriod?->status_label??'Belum ada periode' }}</span><h3 class="h6 mt-3">{{ $selectedPeriod?->name??'Belum ada periode' }}</h3>@if($selectedPeriod)<p class="small text-muted mb-0">{{ $selectedPeriod->starts_on->translatedFormat('d M Y') }} - {{ $selectedPeriod->ends_on->translatedFormat('d M Y') }} WIB</p>@endif</div><a class="btn btn-outline-secondary icon-button" href="{{ route('admin.monitoring',['period'=>$selectedPeriod?->id]) }}" title="Monitoring" aria-label="Monitoring periode"><i class="bi bi-arrow-right"></i></a></div>
         @endif
     </section>
     <section class="dashboard-band"><h2 class="h5 fw-bold">Akses Cepat</h2>
@@ -47,6 +47,6 @@ $completed=$isSuper?$unitSummaries->sum('completed'):$progressTasks->where('comp
 </section>
 <section class="dashboard-band" aria-labelledby="recent-assessments-title">
 <h2 class="h5 fw-bold" id="recent-assessments-title">Penilaian Terbaru</h2>
-<ul class="list-unstyled">@forelse($assessments->take(5) as $assessment)<li class="d-flex flex-wrap justify-content-between gap-2 py-3 border-bottom"><span class="fw-semibold">{{ $assessment->evaluatee_name??$assessment->evaluatee->name }}</span><span class="small text-muted">{{ $assessment->created_at->timezone('Asia/Jakarta')->format('d M Y') }} WIB</span></li>@empty<li class="text-muted py-3">Belum ada penilaian.</li>@endforelse</ul>
+<ul class="list-unstyled">@forelse($assessments->take(5) as $assessment)<li class="d-flex flex-wrap justify-content-between gap-2 py-3 border-bottom"><span class="fw-semibold">{{ $assessment->evaluatee_name??$assessment->evaluatee->name }}</span><span class="small text-muted">{{ $assessment->created_at->timezone('Asia/Jakarta')->translatedFormat('d M Y') }} WIB</span></li>@empty<li class="text-muted py-3">Belum ada penilaian.</li>@endforelse</ul>
 </section>
 @endsection

@@ -51,7 +51,7 @@
                                     <a class="small ms-2" href="{{ route('assessment.create', $row['target_id']) }}">Nilai sekarang</a>
                                 @endif
                             </td>
-                            <td><span class="small text-muted">{{ $row['assessment'] ? $row['assessment']->created_at->timezone('Asia/Jakarta')->format('d M Y, H:i').' WIB' : '-' }}</span></td>
+                            <td><span class="small text-muted">{{ $row['assessment'] ? $row['assessment']->created_at->timezone('Asia/Jakarta')->translatedFormat('d M Y, H:i').' WIB' : '-' }}</span></td>
                             <td class="text-end">{{ $row['average'] === null ? '-' : number_format($row['average'], 2, ',', '.') }}</td>
                             <td>{{ $row['assessment'] ? ($row['assessment']->recommendation_status ? 'Ya' : 'Tidak') : '-' }}</td>
                         </tr>
