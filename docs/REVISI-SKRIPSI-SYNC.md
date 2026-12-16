@@ -250,6 +250,8 @@ Keputusan 2026-12-16: halaman dipecah menurut mode. Radar hanya untuk **satu peg
   - **Jangan ditulis:** Tailwind CSS. Paket ini masih ada di `package.json` sebagai sisa kerangka Laravel, tetapi hanya dipakai `welcome.blade.php` yang tidak punya route. Antarmuka memakai Bootstrap.
   - Catatan: `run.ps1` (skrip `npm run dev`) masih mengarah ke PHP 8.3, sedangkan pengembangan saat ini memakai PHP 8.5.8. Pada PHP 8.5, Laravel 11 memunculkan peringatan *deprecated* yang diredam di `bootstrap/app.php` (W7). Bila ditanya penguji, versi yang aman disebut adalah PHP 8.2–8.4, sesuai dukungan resmi Laravel 11.
 - [ ] **D8. 4.5.2 Implementasi.** Cocokkan setiap UC dengan controller/halaman beserta screenshot-nya.
+  - **Fakta implementasi per UC:** [draf-skripsi/D8-implementasi-per-uc.md](draf-skripsi/D8-implementasi-per-uc.md). Isinya: tabel ringkas UC → aktor → controller → nomor gambar D6; untuk setiap UC, route, aturan bisnis beserta lokasinya di kode, dan nama test sebagai bukti; ditambah lima aturan lintas UC (pembatasan unit, snapshot, WIB, kerahasiaan penilai, transaksi).
+  - Kalimat di 4.5.2 yang perlu dihapus: "fungsi baru masih berstatus usulan" dan penanda [BUKTI DIPERLUKAN].
 - [ ] **D9. 4.5.3 Iterasi.** Gunakan riwayat commit dan dokumen di `docs/` (audit, evaluasi) sebagai bukti iterasi Agile.
 - [ ] **D10. 4.6.1 Black Box.** Jalankan BB-01 s.d. BB-22 dan isi hasil aktual. Test otomatis di `tests/Feature` bisa menjadi bukti pendukung.
 - [ ] **D11. Fitur tambahan yang belum ditulis:** snapshot nama/bidang saat penilaian, interpretasi hasil, profil dan foto pegawai, pembatasan percobaan login, dan perlindungan CSV injection. Pilih mana yang layak masuk 4.5.
