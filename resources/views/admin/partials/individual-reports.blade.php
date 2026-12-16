@@ -20,7 +20,7 @@
                         @endphp
                         <tr>
                             <th scope="row" class="report-identity-cell"><span class="fw-semibold">{{ $assessment->evaluator_name ?? $assessment->evaluator->name }}</span></th>
-                            <td><span class="text-muted small">{{ $assessment->created_at->timezone('Asia/Jakarta')->format('d M Y') }}</span></td>
+                            <td><span class="text-muted small">{{ $assessment->created_at->timezone('Asia/Jakarta')->translatedFormat('d M Y') }}</span></td>
                             <td class="report-number">
                                 @if(!$valid)<span class="report-invalid">Laporan tidak valid</span>
                                 @else

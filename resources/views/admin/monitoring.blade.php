@@ -17,7 +17,7 @@
         <button class="btn btn-outline-secondary monitor-print" id="print-monitoring" type="button" title="Cetak kelompok penilai pada halaman ini"><i class="bi bi-printer me-2" aria-hidden="true"></i>Cetak</button>
     </header>
     <x-form-errors />
-    <div class="monitor-print-context">Halaman {{ $groups->currentPage() }} dari {{ $groups->lastPage() }} &middot; Dicetak {{ now('Asia/Jakarta')->format('d M Y H:i') }} WIB. Hanya kelompok pada halaman ini; rincian target mengikuti filter aktif.</div>
+    <div class="monitor-print-context">Halaman {{ $groups->currentPage() }} dari {{ $groups->lastPage() }} &middot; Dicetak {{ now('Asia/Jakarta')->translatedFormat('d M Y H:i') }} WIB. Hanya kelompok pada halaman ini; rincian target mengikuti filter aktif.</div>
     <section class="monitor-overview" aria-label="Ringkasan monitoring">
         <div class="monitor-overview-progress"><div><span class="monitor-caption">Progres Periode</span><strong class="monitor-value">{{ $percent === null ? '-' : $percent.'%' }}</strong><small class="text-muted">{{ $hasProgress ? $done.' dari '.$total.' tugas selesai' : ($period?->is_legacy ? 'Target historis tidak tersedia' : 'Belum ada tugas penilaian') }}</small></div><div class="monitor-ring" style="--completion:{{ $percent ?? 0 }}%" aria-hidden="true"><span>{{ $percent === null ? '-' : $percent.'%' }}</span></div></div>
         <div><span class="monitor-caption">Kelompok Penilai</span><strong class="monitor-value">{{ $evaluatorCount }}</strong><small class="text-muted">Dalam cakupan periode, bidang, dan jenjang</small></div>
@@ -55,7 +55,7 @@
                 </summary>
                 <div class="monitor-target-context small text-muted">Pegawai yang Dinilai &middot; {{ $group['tasks']->count() }} target sesuai filter</div>
                 <div class="table-responsive monitor-target-table"><table class="table align-middle"><thead><tr><th>Pegawai yang Dinilai</th><th>Status</th><th>Pengingat Terakhir (WIB)</th></tr></thead><tbody>
-                @foreach($group['tasks'] as $task)<tr><td>{{ $task->evaluatee_name }}</td><td><span class="badge {{ $task->completed ? 'text-bg-success' : 'monitor-pending' }}">{{ $task->completed ? 'Selesai' : 'Belum Selesai' }}</span>@if(!$task->evaluator->is_active || !$task->evaluatee->is_active)<div class="small text-danger">Akun terkait nonaktif</div>@endif</td><td>{{ $task->reminded_at?->timezone('Asia/Jakarta')->format('d M Y H:i') ?? '-' }}</td></tr>@endforeach
+                @foreach($group['tasks'] as $task)<tr><td>{{ $task->evaluatee_name }}</td><td><span class="badge {{ $task->completed ? 'text-bg-success' : 'monitor-pending' }}">{{ $task->completed ? 'Selesai' : 'Belum Selesai' }}</span>@if(!$task->evaluator->is_active || !$task->evaluatee->is_active)<div class="small text-danger">Akun terkait nonaktif</div>@endif</td><td>{{ $task->reminded_at?->timezone('Asia/Jakarta')->translatedFormat('d M Y H:i') ?? '-' }}</td></tr>@endforeach
                 </tbody></table></div>
             </details>
         @empty

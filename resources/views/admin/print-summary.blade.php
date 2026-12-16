@@ -4,6 +4,6 @@
 <h1>Rekap Penilaian Perilaku</h1><h2>{{ $selectedPeriod?->workUnit?->name ?? 'BKPSDM' }}</h2>
 <p>Instrumen: {{ $version->title }} (versi {{ $version->number }})</p>
 <p>Periode: {{ $selectedPeriod?->name ?? '-' }} | Bidang: {{ $departments->firstWhere('id', (int) request('department'))?->name ?? 'Seluruh Bidang' }}</p>
-<p>Nilai sementara: rata-rata {{ $aspects->count() }} aspek dengan bobot sama. Rumus dan aturan rekomendasi menunggu konfirmasi instansi. Dicetak {{ now('Asia/Jakarta')->format('d M Y H:i') }} WIB.</p>
+<p>Nilai sementara: rata-rata {{ $aspects->count() }} aspek dengan bobot sama. Rumus dan aturan rekomendasi menunggu konfirmasi instansi. Dicetak {{ now('Asia/Jakarta')->translatedFormat('d M Y H:i') }} WIB.</p>
 <div class="table-scroll"><table><thead><tr><th>Pegawai</th><th>Bidang</th><th>Penilai Valid</th><th>Dikecualikan</th><th>Rata-rata ({{ $version->scale_min }}–{{ $version->scale_max }})</th><th>Konversi Sementara</th><th>Rekomendasi Ya / Tidak</th></tr></thead><tbody>@forelse($summaries as $summary)<tr><td>{{ $summary['employee']->name }}</td><td>{{ $summary['department_name'] ?? 'Lintas Bidang' }}</td><td>{{ $summary['evaluator_count'] }}</td><td>{{ $summary['excluded_count'] }}</td><td>{{ $summary['average_score'] ?? '-' }}</td><td>{{ $summary['final_score'] ?? '-' }}</td><td>{{ $summary['recommendation_yes'] }} / {{ $summary['recommendation_no'] }}</td></tr>@empty<tr><td colspan="7">Belum ada penilaian.</td></tr>@endforelse</tbody></table></div>
 </body></html>

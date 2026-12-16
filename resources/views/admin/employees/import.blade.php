@@ -12,7 +12,7 @@
     @if($previewExpired)
         <p class="alert alert-warning" role="status">Pratinjau sudah kedaluwarsa. Unggah ulang file untuk membuat pratinjau baru.</p>
     @else
-        <p class="small text-muted">Berlaku sampai {{ \Carbon\Carbon::createFromTimestamp($preview['expires'])->timezone('Asia/Jakarta')->format('d M Y H:i') }} WIB. Perubahan OPD, mode, atau file perlu dipratinjau ulang sebelum dikonfirmasi.</p>
+        <p class="small text-muted">Berlaku sampai {{ \Carbon\Carbon::createFromTimestamp($preview['expires'])->timezone('Asia/Jakarta')->translatedFormat('d M Y H:i') }} WIB. Perubahan OPD, mode, atau file perlu dipratinjau ulang sebelum dikonfirmasi.</p>
     @endif
 </section>
 <section class="border-top pt-4"><h2 class="h5 fw-bold">Pratinjau {{ count($preview['rows']) }} Baris</h2><div class="table-responsive"><table class="table align-middle"><thead><tr><th>Baris</th><th>Pegawai</th><th>NIP</th><th>Email</th><th>Validasi</th></tr></thead><tbody>@foreach($preview['rows'] as $row)<tr><td>{{ $row['row'] }}</td><td>{{ $row['data']['nama'] }}</td><td>{{ $row['data']['nip'] }}</td><td>{{ $row['data']['email'] }}</td><td>@if($row['errors'])<ul class="small text-danger mb-0">@foreach($row['errors'] as $error)<li>{{ $error }}</li>@endforeach</ul>@else<span class="text-success">Valid{{ $row['id'] ? '' : ' / akun baru nonaktif' }}</span>@endif</td></tr>@endforeach</tbody></table></div>

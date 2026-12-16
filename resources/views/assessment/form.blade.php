@@ -45,7 +45,7 @@
             <input type="hidden" name="version_id" value="{{ $version->id }}">
             <p class="small text-muted">{{ $version->title }} · Versi {{ $version->number }}</p>
             @if($version->instructions)<p class="text-muted" style="white-space:pre-line">{{ $version->instructions }}</p>@endif
-            <p class="small text-muted">{{ $period->name }} &middot; Batas akhir {{ $period->ends_on->format('d M Y') }} WIB</p>
+            <p class="small text-muted">{{ $period->name }} &middot; Batas akhir {{ $period->ends_on->translatedFormat('d M Y') }} WIB</p>
 
             @foreach($aspects as $aspect)
                 <fieldset class="assessment-question mb-3" aria-describedby="aspect-description-{{ $aspect->id }}{{ $errors->has('aspects.'.$aspect->id) ? ' aspect-error-'.$aspect->id : '' }}">
