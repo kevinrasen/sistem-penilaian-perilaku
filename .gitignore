@@ -27,3 +27,5 @@ yarn-error.log
 
 # Tangkapan layar skripsi dibuat ulang oleh capture.py
 /docs/draf-skripsi/screenshots/*.png
+/docs/draf-skripsi/blackbox/*.png
+/docs/draf-skripsi/blackbox/_ekspor.xlsx
