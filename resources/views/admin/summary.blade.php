@@ -72,7 +72,11 @@
                                     </div>
                                 @endforeach
                             </div>
+                            @if(auth()->user()->isMonitor())
                             @include('admin.partials.individual-reports', ['assessments' => $reportsByEmployee->get($summary['employee']->id, collect()), 'reportHeadingId' => 'assessment-reports-'.$summary['employee']->id, 'reportEmployeeName' => $summary['employee']->name])
+                            @else
+                            <p class="small text-muted mb-0" data-evaluator-identity-hidden>Rincian per penilai tidak ditampilkan untuk menjaga kerahasiaan penilai.</p>
+                            @endif
                         </td>
                     </tr>
                 @empty

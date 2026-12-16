@@ -333,6 +333,32 @@ class PrdImplementationTest extends TestCase
         $this->get(route('admin.units.index', ['unit' => $this->otherUnit->id]))->assertForbidden();
     }
 
+    public function test_leader_reads_reports_of_own_unit_without_evaluator_identity(): void
+    {
+        $leader = $this->account('kadis', $this->unit, null);
+        $period = $this->period(participants: [$this->staff->id, $this->peer->id, $leader->id]);
+        $this->actingAs($this->staff)->post(route('assessment.store', $this->peer), $this->scores($period))->assertSessionHas('success');
+
+        // Admin melihat rincian per penilai; Pimpinan hanya agregat.
+        $this->actingAs($this->admin)->get(route('admin.summary', ['period' => $period->id]))->assertOk()->assertSee('report-identity-cell">Penilai</th>', false);
+        $this->actingAs($leader)->get(route('admin.summary', ['period' => $period->id]))->assertOk()
+            ->assertSee($this->peer->name)->assertDontSee('report-identity-cell">Penilai</th>', false)->assertSee('data-evaluator-identity-hidden', false);
+        $this->get(route('admin.visualizations', ['period' => $period->id]))->assertOk();
+        $this->get(route('admin.summary.export', ['period' => $period->id, 'format' => 'csv']))->assertOk();
+        $this->get(route('dashboard'))->assertOk()->assertSee('Ringkasan Evaluasi')->assertSee('Tugas Penilaian')->assertSee('Rekap &amp; Laporan', false);
+        $this->get(route('assessment.index'))->assertOk();
+
+        // Pimpinan tidak mengelola data dan tidak membaca unit lain.
+        foreach (['admin.monitoring', 'admin.employees.index', 'admin.periods.index', 'admin.instruments.index'] as $route) {
+            $this->get(route($route))->assertForbidden();
+        }
+        $this->get(route('admin.summary', ['unit' => $this->otherUnit->id]))->assertForbidden();
+
+        // Pegawai biasa tetap tanpa akses laporan.
+        $this->actingAs($this->staff)->get(route('admin.summary'))->assertForbidden();
+        $this->get(route('dashboard'))->assertOk()->assertDontSee('Ringkasan Evaluasi');
+    }
+
     public function test_local_admin_forbidden_page_has_safe_navigation(): void
     {
         $this->actingAs($this->admin)->get(route('admin.units.create'))->assertForbidden()

@@ -29,7 +29,13 @@ class AssessmentController extends Controller
             return view('dashboard.admin', $data);
         }
 
-        return view('dashboard.user', $this->employeeData());
+        $data = $this->employeeData();
+        if (auth()->user()->canViewReports()) {
+            // Pimpinan: ringkasan evaluasi agregat di bawah tugas penilaian.
+            $data['leaderSummary'] = $this->adminData($calculator);
+        }
+
+        return view('dashboard.user', $data);
     }
 
     public function adminPage(AssessmentCalculator $calculator)

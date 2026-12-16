@@ -26,7 +26,12 @@ Diurutkan berdasarkan prioritas.
   - Instrumen umum (berlaku semua OPD) hanya bisa dilihat Admin OPD, tidak bisa diubah.
   - Admin tidak bisa memberi peran Super Admin, memindahkan pegawai ke OPD lain, atau menonaktifkan/mengubah perannya sendiri.
   - Test: `test_local_admin_manages_only_own_unit` (114 test lulus).
-- [ ] **W2. Akses Pimpinan.** Pimpinan dapat membuka dashboard evaluasi dan laporan secara baca-saja, tanpa melihat identitas penilai. *(UC-02, UC-10)*
+- [x] **W2. Akses Pimpinan.** Pimpinan dapat membuka dashboard evaluasi dan laporan secara baca-saja, tanpa melihat identitas penilai. *(UC-02, UC-10)*
+  - Selesai 2026-12-16. Kadis membuka Visualisasi, Rekap & Laporan, dan ekspor (CSV/cetak) untuk unitnya sendiri. Akses diatur middleware `EnsureReportViewer`.
+  - Dashboard Kadis: tugas penilaian tetap ada, ditambah bagian "Ringkasan Evaluasi" yang hanya berisi angka agregat.
+  - Rincian per penilai di Rekap hanya tampil untuk Admin. Pimpinan melihat catatan kerahasiaan sebagai gantinya.
+  - Monitoring dan menu pengelolaan tetap khusus Admin.
+  - Test: `test_leader_reads_reports_of_own_unit_without_evaluator_identity` (115 test lulus).
 - [ ] **W3. Riwayat penilaian.** Halaman berisi kiriman milik pegawai sendiri (periode, target, status, waktu kirim), tanpa tombol ubah. Saat ini `AssessmentController::history()` masih mengalihkan dengan pesan "belum tersedia". *(UC-09)*
 - [ ] **W4. Log aktivitas.** Buat tabel `activity_logs`, catat aksi penting (login, CRUD pegawai/periode/instrumen, kirim penilaian, ekspor), lalu sediakan halaman baca untuk Admin. Log tidak boleh memuat skor individual atau identitas penilai. *(UC-11)*
 - [ ] **W5 (opsional). Ekspor Excel (.xlsx)** sebagai tambahan di samping CSV dan cetak. *(UC-10)*

@@ -12,6 +12,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\WorkUnitController;
 use App\Http\Middleware\EnsureActiveUser;
 use App\Http\Middleware\EnsureAdmin;
+use App\Http\Middleware\EnsureReportViewer;
 use App\Http\Middleware\EnsureSuperAdmin;
 use Illuminate\Support\Facades\Route;
 
@@ -22,12 +23,14 @@ Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->n
 Route::middleware(['auth', EnsureActiveUser::class])->group(function () {
     Route::get('/dashboard', [AssessmentController::class, 'dashboard'])->name('dashboard');
     Route::get('/admin/history', [AssessmentController::class, 'history'])->name('admin.history');
-    Route::middleware(EnsureAdmin::class)->prefix('admin')->name('admin.')->group(function () {
-        Route::get('/monitoring', [MonitoringController::class, 'index'])->name('monitoring');
+    Route::middleware(EnsureReportViewer::class)->prefix('admin')->name('admin.')->group(function () {
         Route::get('/visualizations', [AssessmentController::class, 'adminPage'])->name('visualizations');
         Route::get('/summary', [AssessmentController::class, 'adminPage'])->name('summary');
         Route::get('/reports', [AssessmentController::class, 'adminPage'])->name('reports');
         Route::get('/summary/export', [AssessmentController::class, 'export'])->name('summary.export');
+    });
+    Route::middleware(EnsureAdmin::class)->prefix('admin')->name('admin.')->group(function () {
+        Route::get('/monitoring', [MonitoringController::class, 'index'])->name('monitoring');
 
         // Admin OPD mengelola data unitnya sendiri; Super Admin mengelola semua unit.
         // Pembatasan unit dilakukan di controller melalui OpdScope.
