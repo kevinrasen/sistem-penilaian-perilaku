@@ -92,6 +92,7 @@ Keputusan 2026-12-16: halaman dipecah menurut mode. Radar hanya untuk **satu peg
   - Selesai: partial `admin/partials/aspect-bands.blade.php` (HTML, tanpa Chart.js). Di mode keseluruhan, kolom "Rata-rata Periode" disembunyikan karena nilainya sama dengan skor profil.
 - [x] **W10. Ganti bubble "Sebaran Penilaian Pegawai" dengan daftar batang terurut**: satu baris per pegawai, diurutkan dari rata-rata terendah, dengan garis rata-rata periode dan jumlah laporan rendah dalam angka. Tampilkan 10 terbawah dengan opsi "tampilkan semua". Disembunyikan di mode satu pegawai. *(V6)*
   - Selesai: `#employee-ranking`. Batas laporan rendah dan angka KPI tetap ikut berubah. `question-chart.js` yang sudah tidak dipakai dihapus.
+- [ ] **W11. Teks lama "dikelola BKPSDM" di halaman Manajemen Pegawai.** Subjudulnya masih berbunyi "Akun administratif dan peserta penilaian dikelola BKPSDM.", padahal sejak W1 Admin OPD mengelola pegawainya sendiri. Teks ini juga akan terlihat di screenshot BAB 4. Sesuaikan teksnya menurut peran yang login, lalu cek halaman lain yang masih menyebut BKPSDM. Ditemukan saat menyiapkan D3.
 
 ---
 
@@ -124,6 +125,53 @@ Keputusan 2026-12-16: halaman dipecah menurut mode. Radar hanya untuk **satu peg
     - Impor dari Excel adalah use case terpisah (`<<extend>>`), lihat D3.
   - Kalimat "...tersedia untuk pemetaan jenjang" pada pasca kondisi Tabel 4.6 perlu diganti mengikuti D1: jabatan dan bidang menjadi dasar perhitungan target otomatis.
 - [ ] **D3. Use case baru:** *Import Data Pegawai* (`<<extend>>` Kelola Data Pegawai) dan *Monitoring Progres & Kirim Pengingat* (`<<extend>>` Kelola Periode). Tambahkan narasi, activity diagram, dan sequence diagram untuk masing-masing.
+  - Catatan: draf belum menyebut impor maupun monitoring sama sekali, jadi keduanya ditulis dari nol. Gunakan nama UC induk yang dipakai setelah D2 (UC gabungan pegawai dan akun) dan nama di Tabel 4.8 (kelola periode penilaian).
+  - **Fakta kode: Import Data Pegawai** (`EmployeeImportController`, dicek 2026-12-16)
+    - Route:
+      - `admin.employees.import` (halaman);
+      - `admin.employees.template` (unduh template .xlsx);
+      - `admin.employees.preview` (unggah dan pratinjau);
+      - `admin.employees.confirm` (simpan).
+      - Menu: tombol impor di Manajemen Pegawai.
+    - Alurnya dua tahap: **unggah → pratinjau → konfirmasi**. Tidak ada data yang tersimpan sebelum Admin mengonfirmasi.
+    - Input:
+      - OPD tujuan (terkunci ke unit Admin);
+      - mode **tambah** (akun baru) atau **perbarui** (akun yang sudah ada);
+      - file .xlsx maks. 2 MB, 1–500 baris data.
+      - Header wajib persis: `nama, nip, email, kode_opd, kode_subunit, level_dinas, status_akun`.
+    - Keamanan file: file dibaca di proses PHP terpisah (batas memori 64 MB, waktu 15 detik), dan file unggahan langsung dihapus setelah dibaca. File yang tidak bisa dibaca atau mengandung formula ditolak.
+    - Validasi per baris: semua kesalahan ditampilkan di pratinjau, per nomor baris Excel.
+      - nama/email/NIP sama seperti formulir pegawai (email unik, NIP angka unik);
+      - `kode_opd` harus sama dengan OPD tujuan;
+      - `level_dinas` hanya kadis/kabid/staff;
+      - kabid/staff wajib memiliki `kode_subunit` yang terdaftar dan aktif;
+      - `status_akun` aktif/nonaktif;
+      - email atau NIP ganda di dalam file;
+      - sel NIP harus berformat teks agar angka nol di depan tidak hilang;
+      - baris harus sesuai mode (mode tambah menolak akun yang sudah ada, mode perbarui menolak akun yang belum ada);
+      - akun milik OPD lain ditolak;
+      - jabatan/bidang pegawai yang menjadi peserta periode dibuka tidak dapat diubah.
+    - Pratinjau berlaku 30 menit dan terikat ke Admin pengunggah (token). Setelah kedaluwarsa, file harus diunggah ulang.
+    - Saat konfirmasi, semua baris **divalidasi ulang di dalam satu transaksi**. Bila ada satu baris yang tidak valid, seluruh impor dibatalkan (tidak ada penyimpanan sebagian).
+    - Akun baru hasil impor selalu **nonaktif** dan ditandai `requires_password_setup`. Akun baru aktif setelah Admin menetapkan password awal lewat formulir pegawai (lihat D2).
+    - Penyimpanan per baris memakai `EmployeeWriter::save` yang sama dengan formulir. Impor dicatat di log aktivitas (jumlah baris dan mode).
+    - Test: `test_excel_import_previews_then_confirms_atomic_inactive_accounts_and_preserves_nip`, `test_excel_rejects_duplicate_rows_and_revalidates_before_commit_without_partial_writes`, `test_excel_disallows_elevated_roles_other_opds_numeric_nip_and_formulas`, `test_import_preview_keeps_batch_context_and_recovers_from_expiry`.
+  - **Fakta kode: Monitoring Progres & Kirim Pengingat** (`MonitoringController`, `PeriodWorkflow::progress`)
+    - Route: `admin.monitoring` (halaman Monitoring Penilaian) dan `admin.monitoring.remind` (POST per periode).
+    - Progres dihitung dari **tugas penilaian** periode (dibentuk saat periode dibuka, lihat D1). Satu tugas dinyatakan selesai bila sudah ada laporan penilaian dari penilai tersebut untuk target tersebut.
+    - Tampilan:
+      - ringkasan progres periode;
+      - daftar **dikelompokkan per penilai**, berisi target, status Selesai/Belum Selesai, dan waktu pengingat terakhir;
+      - penanda bila akun penilai atau target nonaktif.
+      - Filter: periode, bidang, jenjang, status, pencarian nama. Paginasi: 10/25/50/100 per halaman.
+    - Pengingat:
+      - Hanya bisa dikirim saat periode **menerima penilaian** (status dibuka dan tanggal hari ini berada di rentang periode).
+      - Sistem menandai `reminded_at` pada semua tugas yang belum selesai dengan penilai dan target aktif.
+      - **Pengingat berupa notifikasi di dalam aplikasi, bukan email.** Penilai melihat pesan "Admin mengingatkan Anda untuk menyelesaikan N tugas penilaian yang masih tertunda" di dashboard (`assessment/period-status.blade.php`).
+      - Pengiriman pengingat dicatat di log aktivitas.
+    - Akses: Admin, dibatasi ke unitnya (`OpdScope`). Pimpinan tidak membuka halaman monitoring.
+    - Test: `test_monitoring_groups_evaluators_paginates_groups_and_filters_snapshot_level`, `test_monitoring_reminders_and_frozen_history_match_saved_reports`, `test_monitoring_redesign_retains_scope_progress_and_filtered_group_details`, `test_monitoring_does_not_invent_legacy_task_progress`.
+  - Draf tidak menyebut pengingat lewat email, jadi tidak ada kalimat lama yang bertentangan. Saat menulis, sebutkan dengan jelas bahwa pengingat berupa notifikasi di dalam aplikasi.
 - [ ] **D4. Tabel 4.2 Aktor.** Sesuaikan hak Admin dan Pimpinan dengan hasil keputusan di bagian 0.
 - [ ] **D5. PDM, CDM, dan class diagram** (Gbr 4.28–4.30). Lihat tabel perbedaan di bagian 3.
 
