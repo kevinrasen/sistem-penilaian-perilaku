@@ -253,6 +253,8 @@ Keputusan 2026-12-16: halaman dipecah menurut mode. Radar hanya untuk **satu peg
   - **Fakta implementasi per UC:** [draf-skripsi/D8-implementasi-per-uc.md](draf-skripsi/D8-implementasi-per-uc.md). Isinya: tabel ringkas UC → aktor → controller → nomor gambar D6; untuk setiap UC, route, aturan bisnis beserta lokasinya di kode, dan nama test sebagai bukti; ditambah lima aturan lintas UC (pembatasan unit, snapshot, WIB, kerahasiaan penilai, transaksi).
   - Kalimat di 4.5.2 yang perlu dihapus: "fungsi baru masih berstatus usulan" dan penanda [BUKTI DIPERLUKAN].
 - [ ] **D9. 4.5.3 Iterasi.** Gunakan riwayat commit dan dokumen di `docs/` (audit, evaluasi) sebagai bukti iterasi Agile.
+  - **Fakta iterasi:** [draf-skripsi/D9-iterasi-agile.md](draf-skripsi/D9-iterasi-agile.md). Isinya: 7 iterasi (2026-10-06 s.d. 2026-12-16) yang dipetakan ke tahap Agile BAB 3, lengkap dengan commit dan dokumen bukti; angka pertumbuhan test; saran struktur 4.5.3.
+  - **Wajib ditulis jujur:** umpan balik berasal dari pemilik proyek dan audit, bukan dari pengguna instansi. Tahap review (UAT) dan launch belum dilakukan, dan sistem masih berjalan lokal. Sebagian pekerjaan November di-commit sekaligus pada 27 November, jadi tanggal iterasi diambil dari dokumen.
 - [ ] **D10. 4.6.1 Black Box.** Jalankan BB-01 s.d. BB-22 dan isi hasil aktual. Test otomatis di `tests/Feature` bisa menjadi bukti pendukung.
 - [ ] **D11. Fitur tambahan yang belum ditulis:** snapshot nama/bidang saat penilaian, interpretasi hasil, profil dan foto pegawai, pembatasan percobaan login, dan perlindungan CSV injection. Pilih mana yang layak masuk 4.5.
 - [ ] **D12. BAB 1.3 Batasan Masalah.** Tegaskan bahwa sistem diterapkan di satu instansi, yaitu Diskominfostandi.
