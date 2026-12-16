@@ -15,6 +15,21 @@ Diputuskan 2026-12-16.
 - [x] **Hak Admin OPD di sistem utama:** Admin OPD mengelola pegawai, periode, dan instrumen untuk unitnya sendiri secara permanen (bukan mode khusus). Super Admin tetap bisa mengelola semuanya.
 - [x] **Aktor Pimpinan = Kadis:** tetap menilai seperti biasa, ditambah akses baca-saja ke dashboard evaluasi dan laporan.
 
+### Alur kerja dua room (disepakati 2026-12-16)
+
+| | Room SIKAP | Room LaTeX |
+|---|---|---|
+| Folder | repo ini | folder skripsi LaTeX |
+| Tugas | Item **W** (kode, test, commit); menambah item W/D baru di file ini | Item **D** (edit `.tex`, compile, commit di repo skripsi) |
+| Repo lain | Tidak perlu | Membaca kode SIKAP; tidak mengedit kode |
+| File ini | Mengedit dan commit | Hanya mencentang item D (beserta catatan file `.tex`) atau menambah item "usulan W"; tidak commit |
+
+1. **Website berubah, draf perlu menyesuaikan:** room SIKAP mengerjakan W dan commit, lalu menambah item D baru yang menyebut apa yang berubah dan di file/method mana.
+2. **Revisi draf:** room LaTeX membaca file ini dan kode, mengedit `.tex`, compile, mencentang D, lalu commit di repo skripsi.
+3. **Draf membutuhkan perubahan website:** room LaTeX menulis item "usulan W". Item itu kemudian dikerjakan di room SIKAP.
+
+Aturan: jangan mengedit file ini dari dua room sekaligus. Teks pengganti untuk draf ditulis langsung di `.tex` oleh room LaTeX. Room SIKAP cukup menambahkan **fakta kode** di bawah item D (file, method, perilaku), bukan teks bab.
+
 ---
 
 ## 1. Revisi website
@@ -84,7 +99,8 @@ Keputusan 2026-12-16: halaman dipecah menurut mode. Radar hanya untuk **satu peg
 
 ### BAB 4.3: Rancangan
 
-- [ ] **D1. UC-05 Kelola Relasi Jenjang.** Ubah agar sesuai kode: target **dihitung otomatis** dari level jabatan (Kadis/Kabid/Staff) dan bidang. Selisih maksimal satu level, satu bidang, kecuali Kadis yang lintas bidang. Admin cukup mengelola data jabatan dan bidang. Hapus kalimat "hubungan setingkat tidak ditentukan melalui asumsi sistem". Perbarui juga narasi (Tabel 4.7), activity diagram (Gbr 4.8), dan sequence diagram (Gbr 4.20).
+- [x] **D1. UC-05 Kelola Relasi Jenjang.** Ubah agar sesuai kode: target **dihitung otomatis** dari level jabatan (Kadis/Kabid/Staff) dan bidang. Selisih maksimal satu level, satu bidang, kecuali Kadis yang lintas bidang. Admin cukup mengelola data jabatan dan bidang. Hapus kalimat "hubungan setingkat tidak ditentukan melalui asumsi sistem". Perbarui juga narasi (Tabel 4.7), activity diagram (Gbr 4.8), dan sequence diagram (Gbr 4.20).
+  - Teks pengganti siap: [draf-skripsi/D1-UC05-bidang-dan-jenjang.md](draf-skripsi/D1-UC05-bidang-dan-jenjang.md). Tinggal disalin ke Word dan diagramnya digambar ulang.
 - [ ] **D2. UC-03 + UC-04.** Gabungkan, atau jelaskan bahwa akun pengguna dibuat bersamaan dengan data pegawai.
 - [ ] **D3. Use case baru:** *Import Data Pegawai* (`<<extend>>` Kelola Data Pegawai) dan *Monitoring Progres & Kirim Pengingat* (`<<extend>>` Kelola Periode). Tambahkan narasi, activity diagram, dan sequence diagram untuk masing-masing.
 - [ ] **D4. Tabel 4.2 Aktor.** Sesuaikan hak Admin dan Pimpinan dengan hasil keputusan di bagian 0.
