@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Http\Controllers\EmployeeImportController;
+use App\Models\ActivityLog;
 use App\Models\Aspect;
 use App\Models\Assessment;
 use App\Models\AssessmentPeriod;
@@ -357,6 +358,72 @@ class PrdImplementationTest extends TestCase
         // Pegawai biasa tetap tanpa akses laporan.
         $this->actingAs($this->staff)->get(route('admin.summary'))->assertForbidden();
         $this->get(route('dashboard'))->assertOk()->assertDontSee('Ringkasan Evaluasi');
+    }
+
+    public function test_activity_log_records_key_actions_without_assessment_content_and_is_scoped(): void
+    {
+        $period = $this->period();
+        $this->post(route('login'), ['email' => $this->staff->email, 'password' => 'salah'])->assertSessionHasErrors('email');
+        $this->post(route('login'), ['email' => $this->staff->email, 'password' => 'password'])->assertRedirect();
+        $this->post(route('assessment.store', $this->peer), $this->scores($period, 7))->assertSessionHas('success');
+        $this->post(route('logout'));
+
+        $failed = ActivityLog::where('action', 'login_failed')->firstOrFail();
+        $this->assertNull($failed->user_id);
+        $this->assertStringNotContainsString($this->staff->email, $failed->description);
+        $this->assertSame($this->unit->id, $failed->work_unit_id);
+        $submitted = ActivityLog::where('category', 'assessment')->firstOrFail();
+        $this->assertSame($this->staff->id, $submitted->user_id);
+        $this->assertStringNotContainsString($this->peer->name, $submitted->description);
+        $this->assertSame('AssessmentPeriod', $submitted->subject_type);
+        $this->assertTrue(ActivityLog::where('action', 'logout')->exists());
+
+        // Admin OPD melihat log unitnya sendiri saja.
+        $otherAdmin = $this->account('opd_admin', $this->otherUnit, null);
+        $this->actingAs($otherAdmin)->post(route('admin.units.department', $this->otherUnit), ['code' => 'RAHASIA', 'name' => 'Bidang Unit Lain', 'is_active' => true]);
+        $this->actingAs($this->admin)->get(route('admin.activity'))->assertOk()->assertSee('Mengirim penilaian pada periode')
+            ->assertSee('data-log-action="auth.login_failed"', false)->assertDontSee('Bidang Unit Lain');
+        $this->get(route('admin.activity', ['category' => 'auth']))->assertOk()->assertDontSee('Mengirim penilaian pada periode');
+        $this->get(route('admin.activity', ['unit' => $this->otherUnit->id]))->assertForbidden();
+        $this->actingAs($this->super)->get(route('admin.activity'))->assertOk()->assertSee('Bidang Unit Lain')->assertSee('Mengirim penilaian pada periode');
+
+        foreach ([$this->staff, $this->account('kadis', $this->unit, null)] as $user) {
+            $this->actingAs($user)->get(route('admin.activity'))->assertForbidden();
+        }
+
+        // Log bersifat append-only.
+        $this->expectException(\LogicException::class);
+        $failed->update(['description' => 'diubah']);
+    }
+
+    public function test_excel_export_matches_csv_content_and_never_stores_formulas(): void
+    {
+        $this->peer->update(['name' => '=HYPERLINK("http://contoh")']);
+        $period = $this->period();
+        $this->actingAs($this->staff)->post(route('assessment.store', $this->peer), $this->scores($period, 7))->assertSessionHas('success');
+        $this->actingAs($this->admin)->get(route('admin.summary', ['period' => $period->id]))->assertOk()->assertSee('Unduh Excel');
+
+        $csv = $this->get(route('admin.summary.export', ['period' => $period->id, 'format' => 'csv']))->assertOk()->streamedContent();
+        $csvRows = array_map('str_getcsv', array_filter(explode("\n", str_replace("\xEF\xBB\xBF", '', $csv))));
+        $response = $this->get(route('admin.summary.export', ['period' => $period->id, 'format' => 'xlsx']))->assertOk()
+            ->assertHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        $book = \Shuchkin\SimpleXLSX::parseData($response->getContent());
+        $this->assertNotFalse($book);
+        $xlsxRows = $book->rows();
+
+        $normalize = fn ($v) => is_numeric($v) ? round((float) $v, 4) : ltrim((string) $v, "'");
+        $this->assertCount(count($csvRows), $xlsxRows);
+        foreach ($csvRows as $i => $row) {
+            $this->assertSame(array_map($normalize, $row), array_map($normalize, array_pad($xlsxRows[$i], count($row), '')), 'Baris '.$i.' berbeda antara CSV dan Excel.');
+        }
+        // CSV diberi apostrof; Excel menyimpan teks mentah tanpa formula.
+        $this->assertSame("'=HYPERLINK(\"http://contoh\")", $csvRows[1][4]);
+        foreach ($book->rowsEx() as $row) {
+            foreach ($row as $cell) {
+                $this->assertEmpty($cell['f'] ?? null);
+            }
+        }
+        $this->assertTrue(ActivityLog::where('description', 'like', 'Mengekspor rekap (XLSX)%')->exists());
     }
 
     public function test_local_admin_forbidden_page_has_safe_navigation(): void

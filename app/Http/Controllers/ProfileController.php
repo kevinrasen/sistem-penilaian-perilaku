@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ActivityLog;
 use App\Models\Assessment;
 use App\Models\AssessmentPeriod;
 use App\Models\User;
@@ -94,6 +95,8 @@ class ProfileController extends Controller
         }
         $user->save();
         $request->session()->regenerate();
+
+        ActivityLog::record('auth', 'account_updated', 'Memperbarui email/kata sandi akun sendiri', $user);
 
         return to_route('profile.edit')->with('success', 'Akun berhasil diperbarui. Gunakan email dan password terbaru saat masuk kembali.');
     }

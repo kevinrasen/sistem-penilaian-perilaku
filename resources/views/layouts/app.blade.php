@@ -33,6 +33,8 @@
                 <span class="sidebar-section">Hasil</span>
                 <a class="sidebar-link {{ request()->routeIs('admin.visualizations') ? 'active' : '' }}" href="{{ route('admin.visualizations') }}"><i class="bi bi-bar-chart"></i><span>Visualisasi Penilaian</span></a>
                 <a class="sidebar-link {{ request()->routeIs('admin.summary', 'admin.reports') ? 'active' : '' }}" href="{{ route('admin.summary') }}"><i class="bi bi-table"></i><span>Rekap &amp; Laporan</span></a>
+                <span class="sidebar-section">Pengendalian</span>
+                <a class="sidebar-link {{ request()->routeIs('admin.activity') ? 'active' : '' }}" href="{{ route('admin.activity') }}"><i class="bi bi-journal-check"></i><span>Log Aktivitas</span></a>
             @else
                 <a class="sidebar-link {{ request()->routeIs('assessment.index') ? 'active' : '' }}" href="{{ route('assessment.index') }}"><i class="bi bi-people"></i><span>Penilaian Pegawai</span></a>
                 @if(request()->routeIs('assessment.create', 'assessment.store'))

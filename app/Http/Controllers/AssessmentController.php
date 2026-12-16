@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ActivityLog;
 use App\Models\Assessment;
 use App\Models\AssessmentPeriod;
 use App\Models\AssessmentTask;
@@ -17,6 +18,7 @@ use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
+use Shuchkin\SimpleXLSXGen;
 
 class AssessmentController extends Controller
 {
@@ -194,6 +196,8 @@ class AssessmentController extends Controller
                 foreach ($data['aspects'] as $id => $score) {
                     $assessment->details()->create(['aspect_id' => $id, 'score' => $score]);
                 }
+                // Tanpa target dan skor agar log tidak membuka isi penilaian.
+                ActivityLog::record('assessment', 'submitted', 'Mengirim penilaian pada periode '.$period->name, $period, $period->work_unit_id);
             }, 3);
         } catch (UniqueConstraintViolationException $e) {
             if (! $this->exists($period, $target)) {
@@ -258,21 +262,39 @@ class AssessmentController extends Controller
 
     public function export(Request $request, AssessmentCalculator $calculator)
     {
-        $request->validate(['format' => 'required|in:csv,print']);
+        $request->validate(['format' => 'required|in:csv,xlsx,print']);
         $data = $this->adminData($calculator);
+        ActivityLog::record('report', 'exported', 'Mengekspor rekap ('.strtoupper($request->format).') periode '.($data['selectedPeriod']?->name ?? '-'), $data['selectedPeriod'], $data['selectedPeriod']?->work_unit_id);
         if ($request->format === 'print') {
             return view('admin.print-summary', $data);
         }
+        // CSV dan Excel memakai baris yang sama agar isi antarformat konsisten.
+        $rows = [['OPD', 'Periode', 'Instrumen', 'Skala', 'Pegawai', 'Bidang', 'Penilai Valid', 'Dikecualikan', 'Rata-rata', $data['version']->conversion_multiplier ? 'Nilai Sementara /100' : 'Konversi Belum Ditetapkan', 'Ya', 'Tidak', ...$data['aspects']->pluck('name')->all()]];
+        foreach ($data['summaries'] as $s) {
+            $rows[] = [$data['selectedPeriod']?->workUnit->name, $data['selectedPeriod']?->name, $data['version']->title, $data['version']->scale_min.'-'.$data['version']->scale_max, $s['employee']->name, $s['department_name'], $s['evaluator_count'], $s['excluded_count'], $s['average_score'], $s['final_score'], $s['recommendation_yes'], $s['recommendation_no'], ...$s['aspects']->pluck('average_score')->all()];
+        }
+        $filename = 'rekap-penilaian-'.($data['selectedPeriod']?->id ?? 'kosong');
+        if ($request->format === 'xlsx') {
+            // Awalan "\0" membuat SimpleXLSXGen menyimpan teks mentah, sehingga tidak pernah dibaca sebagai formula.
+            $cells = array_map(fn ($row) => array_map(fn ($v) => is_string($v) ? "\0".$v : $v, $row), $rows);
 
-        return response()->streamDownload(function () use ($data) {
+            return response((string) SimpleXLSXGen::fromArray($cells, 'Rekap'), 200, [
+                'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+                'Content-Disposition' => 'attachment; filename="'.$filename.'.xlsx"',
+            ]);
+        }
+
+        // CSV: cegah formula injection ketika berkas dibuka di aplikasi spreadsheet.
+        $safe = fn ($v) => is_string($v) && preg_match('/^[\\s]*[=+@-]/u', $v) ? "'".$v : $v;
+        $rows = array_map(fn ($row) => array_map($safe, $row), $rows);
+
+        return response()->streamDownload(function () use ($rows) {
             $out = fopen('php://output', 'w');
             fwrite($out, "\xEF\xBB\xBF");
-            $safe = fn ($v) => is_string($v) && preg_match('/^[\\s]*[=+@-]/u', $v) ? "'".$v : $v;
-            fputcsv($out, array_map($safe, ['OPD', 'Periode', 'Instrumen', 'Skala', 'Pegawai', 'Bidang', 'Penilai Valid', 'Dikecualikan', 'Rata-rata', $data['version']->conversion_multiplier ? 'Nilai Sementara /100' : 'Konversi Belum Ditetapkan', 'Ya', 'Tidak', ...$data['aspects']->pluck('name')->all()]));
-            foreach ($data['summaries'] as $s) {
-                fputcsv($out, array_map($safe, [$data['selectedPeriod']?->workUnit->name, $data['selectedPeriod']?->name, $data['version']->title, $data['version']->scale_min.'-'.$data['version']->scale_max, $s['employee']->name, $s['department_name'], $s['evaluator_count'], $s['excluded_count'], $s['average_score'], $s['final_score'], $s['recommendation_yes'], $s['recommendation_no'], ...$s['aspects']->pluck('average_score')->all()]));
+            foreach ($rows as $row) {
+                fputcsv($out, $row);
             }
             fclose($out);
-        }, 'rekap-penilaian-'.($data['selectedPeriod']?->id ?? 'kosong').'.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
+        }, $filename.'.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
     }
 }

@@ -38,9 +38,26 @@ Diurutkan berdasarkan prioritas.
   - Tugas yang belum dikirim pada periode berjalan punya tautan "Nilai sekarang". Kiriman terkirim tidak bisa diubah.
   - Halaman ini tidak menampilkan siapa yang menilai pengguna. Admin tidak punya halaman ini karena Admin tidak menilai.
   - Test: `test_history_lists_only_own_submissions_and_public_landing_has_no_data` (115 test lulus).
-- [ ] **W4. Log aktivitas.** Buat tabel `activity_logs`, catat aksi penting (login, CRUD pegawai/periode/instrumen, kirim penilaian, ekspor), lalu sediakan halaman baca untuk Admin. Log tidak boleh memuat skor individual atau identitas penilai. *(UC-11)*
-- [ ] **W5 (opsional). Ekspor Excel (.xlsx)** sebagai tambahan di samping CSV dan cetak. *(UC-10)*
-- [ ] **W6. Data demo khusus skripsi.** Seeder yang hanya berisi Diskominfostandi, untuk screenshot BAB 4.
+- [x] **W4. Log aktivitas.** Buat tabel `activity_logs`, catat aksi penting (login, CRUD pegawai/periode/instrumen, kirim penilaian, ekspor), lalu sediakan halaman baca untuk Admin. Log tidak boleh memuat skor individual atau identitas penilai. *(UC-11)*
+  - Selesai 2026-12-16. Tabel `activity_logs` (migration `2026_12_16_000001`), model `ActivityLog` yang append-only (update/hapus ditolak), dan halaman Admin "Log Aktivitas" di bagian "Pengendalian" dengan filter kategori, tanggal, dan nama.
+  - Yang dicatat: login, login gagal (email yang dicoba tidak disimpan), logout, ubah akun sendiri, tambah/ubah/import pegawai, OPD dan subunit, instrumen (simpan, terbitkan, nonaktifkan, status), periode (simpan, jadwal, status, pengingat), kirim penilaian (hanya nama periode, tanpa target dan skor), dan ekspor rekap.
+  - Admin OPD melihat log unitnya sendiri. Super Admin melihat semua log dengan filter OPD.
+  - Test: `test_activity_log_records_key_actions_without_assessment_content_and_is_scoped` (116 test lulus).
+  - **Untuk PDM (D5):** tabel aktualnya `activity_logs(id, user_id, user_name, work_unit_id, category, action, description, subject_type, subject_id, ip_address, created_at)`.
+- [x] **W5 (opsional). Ekspor Excel (.xlsx)** sebagai tambahan di samping CSV dan cetak. *(UC-10)*
+  - Selesai 2026-12-16. Tombol "Unduh Excel" di halaman Rekap. CSV dan Excel dibuat dari baris data yang sama, sehingga isinya identik.
+  - Pengaman formula: CSV diberi awalan apostrof, Excel menyimpan teks mentah (tidak pernah jadi formula).
+  - Format keluaran sekarang tiga: Cetak/PDF, CSV, Excel.
+  - Test: `test_excel_export_matches_csv_content_and_never_stores_formulas`. Bisa menjadi bukti BB-21 (konsistensi isi antarformat).
+- [x] **W6. Data demo khusus skripsi.** Seeder yang hanya berisi Diskominfostandi, untuk screenshot BAB 4.
+  - Selesai 2026-12-16: `database/seeders/ThesisDemoSeeder.php`.
+  - Isi: satu OPD (DISKOMINFOSTANDI), **tanpa akun Super Admin/BKPSDM**. Ada 1 Admin, 1 Kadis, 4 Kabid, dan 20 staff dengan nama, email `@sikap.test`, serta NIP yang semuanya sintetis.
+  - Dua periode: "Semester Lalu" (ditutup, semua tugas terisi) dan "Semester Berjalan" (dibuka, sekitar 65% terisi). Skor dibuat deterministik dan bervariasi, sehingga grafik dan rekap tidak kosong.
+  - **Cara pakai (menghapus seluruh isi database yang aktif):**
+    `php artisan migrate:fresh --seeder=ThesisDemoSeeder`
+    Gunakan database terpisah, misalnya salin `.env` dan ganti `DB_DATABASE`. Jangan dijalankan di database yang berisi data asli.
+  - Akun login (password semua: `password`): `admin@sikap.test`, `kadis@sikap.test`, `kabid1@sikap.test`, `staff1.1@sikap.test`.
+  - Test: `ThesisDemoSeederTest` (118 test lulus).
 
 ---
 

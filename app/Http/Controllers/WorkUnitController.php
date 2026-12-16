@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ActivityLog;
 use App\Models\AssessmentPeriod;
 use App\Models\Department;
 use App\Models\WorkUnit;
@@ -62,6 +63,8 @@ class WorkUnitController extends Controller
             $unit->fill(collect($data)->except(['photo', 'remove_photo'])->all())->save();
         });
 
+        ActivityLog::record('structure', 'unit_saved', 'Menyimpan perangkat daerah '.$unit->name, $unit, $unit->id);
+
         return to_route('admin.units.index', ['unit' => $unit->id])->with('success', 'Perangkat daerah berhasil disimpan.');
     }
 
@@ -80,6 +83,8 @@ class WorkUnitController extends Controller
             $department->work_unit_id = $unit->id;
             $department->save();
         }, 3);
+
+        ActivityLog::record('structure', 'department_saved', 'Menyimpan subunit '.$data['name'], null, $unit->id);
 
         return to_route('admin.units.index', ['unit' => $unit->id])->with('success', 'Subunit berhasil disimpan.');
     }

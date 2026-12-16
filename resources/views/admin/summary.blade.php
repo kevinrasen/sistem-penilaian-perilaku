@@ -11,7 +11,8 @@
     <div><h1 class="h3 fw-bold mb-2">Rekap Hasil Penilaian</h1><p class="text-muted mb-0">Ringkasan nilai dan laporan penilai per pegawai dalam periode terpilih.</p></div>
     <div class="reports-toolbar">
         <a class="btn btn-outline-secondary" target="_blank" rel="noopener" href="{{ route('admin.summary.export', ['format' => 'print', 'period' => $selectedPeriod?->id, 'department' => request('department'), 'unit' => request('unit'), 'employee' => request('employee')]) }}"><i class="bi bi-printer me-2" aria-hidden="true"></i>Cetak / Simpan PDF</a>
-        <a class="btn btn-primary" href="{{ route('admin.summary.export', ['format' => 'csv', 'period' => $selectedPeriod?->id, 'department' => request('department'), 'unit' => request('unit'), 'employee' => request('employee')]) }}"><i class="bi bi-download me-2" aria-hidden="true"></i>Unduh CSV</a>
+        <a class="btn btn-outline-primary" href="{{ route('admin.summary.export', ['format' => 'csv', 'period' => $selectedPeriod?->id, 'department' => request('department'), 'unit' => request('unit'), 'employee' => request('employee')]) }}"><i class="bi bi-download me-2" aria-hidden="true"></i>Unduh CSV</a>
+        <a class="btn btn-primary" href="{{ route('admin.summary.export', ['format' => 'xlsx', 'period' => $selectedPeriod?->id, 'department' => request('department'), 'unit' => request('unit'), 'employee' => request('employee')]) }}"><i class="bi bi-file-earmark-spreadsheet me-2" aria-hidden="true"></i>Unduh Excel</a>
     </div>
 </header>
 <div class="reports-workspace">
