@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ActivityLog;
 use App\Models\AssessmentPeriod;
 use App\Models\Role;
 use App\Models\User;
@@ -178,6 +179,7 @@ class EmployeeImportController extends Controller
             }
         }, 3);
         $request->session()->forget('employee_import');
+        ActivityLog::record('employee', 'imported', 'Mengimpor '.count($preview['rows']).' baris pegawai ('.($preview['mode'] === 'create' ? 'tambah' : 'perbarui').')', null, $preview['unit']);
 
         return to_route('admin.employees.index')->with('success', 'Impor selesai. Akun baru nonaktif sampai password awal ditetapkan admin.');
     }

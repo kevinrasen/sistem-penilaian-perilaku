@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ActivityLog;
 use App\Models\Department;
 use App\Models\Role;
 use App\Models\User;
@@ -75,10 +76,13 @@ class EmployeeController extends Controller
             abort_if(($data['work_unit_id'] ?? null) && (int) $data['work_unit_id'] !== $locked, 403);
             $data['work_unit_id'] = $locked;
         }
+        $isNew = ! $user->exists;
         app(IdentityPhoto::class)->save($user, $request->file('photo'), $request->boolean('remove_photo'), 'photo_path', 'profile-photos', function () use ($user, $data, $writer) {
             WorkUnit::orderBy('id')->lockForUpdate()->get();
             $writer->save($user,$data);
         });
+
+        ActivityLog::record('employee', $isNew ? 'created' : 'updated', ($isNew ? 'Menambah pegawai ' : 'Memperbarui data pegawai ').$user->name, $user, $user->work_unit_id);
 
         return to_route('admin.employees.index')->with('success','Data pegawai berhasil disimpan.');
     }

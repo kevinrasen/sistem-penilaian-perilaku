@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ActivityLog;
 use App\Models\Instrument;
 use App\Models\InstrumentVersion;
 use App\Models\WorkUnit;
@@ -99,6 +100,8 @@ class InstrumentController extends Controller
             }
         }, 3);
 
+        ActivityLog::record('instrument', 'saved', 'Menyimpan draft instrumen '.$data['code'], Instrument::where('code', $data['code'])->first(), $data['work_unit_id'] ?? null);
+
         return to_route('admin.instruments.index')->with('success', 'Draft instrumen berhasil disimpan.');
     }
 
@@ -110,6 +113,8 @@ class InstrumentController extends Controller
             abort_unless($version->status === 'draft' && $version->questions()->exists(), 422);
             $version->update(['status' => 'published']);
         });
+
+        ActivityLog::record('instrument', 'published', 'Menerbitkan instrumen '.$version->instrument->code, $version->instrument, $version->instrument->work_unit_id);
 
         return to_route('admin.instruments.index')->with('success', 'Instrumen diterbitkan dan dikunci. Untuk perubahan, buat instrumen baru.');
     }
@@ -128,6 +133,8 @@ class InstrumentController extends Controller
             $version->update(['status' => 'retired']);
         });
 
+        ActivityLog::record('instrument', 'retired', 'Menonaktifkan instrumen '.$version->instrument->code.' untuk periode baru', $version->instrument, $version->instrument->work_unit_id);
+
         return to_route('admin.instruments.index')->with('success', 'Versi dinonaktifkan untuk periode baru. Periode dan laporan lama tetap tersedia.');
     }
 
@@ -136,6 +143,7 @@ class InstrumentController extends Controller
         $this->scope->authorizeInstrument($instrument);
         $data = $request->validate(['is_active' => 'required|boolean']);
         $instrument->update($data);
+        ActivityLog::record('instrument', 'status', ($data['is_active'] ? 'Mengaktifkan' : 'Menonaktifkan').' template instrumen '.$instrument->code, $instrument, $instrument->work_unit_id);
 
         return to_route('admin.instruments.index')->with('success', 'Status instrumen diperbarui.');
     }

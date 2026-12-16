@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ActivityLog;
 use App\Models\AssessmentPeriod;
 use App\Services\OpdScope;
 use App\Services\PeriodWorkflow;
@@ -42,6 +43,8 @@ class MonitoringController extends Controller
             $ids = $workflow->progress($period)->filter(fn ($t) => ! $t->completed && $t->evaluator->is_active && $t->evaluatee->is_active)->pluck('id');
             $period->tasks()->whereIn('id', $ids)->update(['reminded_at' => now()]);
         });
+
+        ActivityLog::record('period', 'reminded', 'Mengirim pengingat periode '.$period->name, $period, $period->work_unit_id);
 
         return to_route('admin.monitoring', ['unit' => $period->work_unit_id, 'period' => $period->id])->with('success','Pengingat ditampilkan pada dashboard penilai yang belum selesai.');
     }

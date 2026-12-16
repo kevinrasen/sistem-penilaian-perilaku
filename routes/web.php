@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\ActivityLogController;
 use App\Http\Controllers\AssessmentController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\EmployeeController;
@@ -32,6 +33,7 @@ Route::middleware(['auth', EnsureActiveUser::class])->group(function () {
     });
     Route::middleware(EnsureAdmin::class)->prefix('admin')->name('admin.')->group(function () {
         Route::get('/monitoring', [MonitoringController::class, 'index'])->name('monitoring');
+        Route::get('/activity', [ActivityLogController::class, 'index'])->name('activity');
 
         // Admin OPD mengelola data unitnya sendiri; Super Admin mengelola semua unit.
         // Pembatasan unit dilakukan di controller melalui OpdScope.

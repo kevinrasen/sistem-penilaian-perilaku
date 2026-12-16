@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ActivityLog;
 use App\Models\AssessmentPeriod;
 use App\Models\InstrumentVersion;
 use App\Models\User;
@@ -98,6 +99,8 @@ class PeriodController extends Controller
             $locked->update($data);
         }, 3);
 
+        ActivityLog::record('period', 'rescheduled', 'Mengubah jadwal periode '.$data['name'], $period, $period->work_unit_id);
+
         return to_route('admin.periods.index')->with('success', 'Nama dan jadwal periode berhasil diperbarui. Status dan laporan tetap dipertahankan.');
     }
 
@@ -127,6 +130,8 @@ class PeriodController extends Controller
             $period->participants()->sync($data['participants']);
         }, 3);
 
+        ActivityLog::record('period', 'saved', 'Menyimpan draft periode '.$data['name'], $period, (int) $data['work_unit_id']);
+
         return to_route('admin.periods.index')->with('success', 'Draft periode berhasil disimpan.');
     }
 
@@ -135,6 +140,7 @@ class PeriodController extends Controller
         $this->scope->authorizeUnit($period->work_unit_id);
         $data = $request->validate(['status' => 'required|in:open,closed,archived']);
         $workflow->transition($period, $data['status']);
+        ActivityLog::record('period', 'status', 'Mengubah status periode '.$period->name.' menjadi '.$period->fresh()->status_label, $period, $period->work_unit_id);
 
         return to_route('admin.periods.index')->with('success','Status periode berhasil diperbarui.');
     }
