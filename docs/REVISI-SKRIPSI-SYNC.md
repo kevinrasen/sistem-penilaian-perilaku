@@ -92,7 +92,10 @@ Keputusan 2026-12-16: halaman dipecah menurut mode. Radar hanya untuk **satu peg
   - Selesai: partial `admin/partials/aspect-bands.blade.php` (HTML, tanpa Chart.js). Di mode keseluruhan, kolom "Rata-rata Periode" disembunyikan karena nilainya sama dengan skor profil.
 - [x] **W10. Ganti bubble "Sebaran Penilaian Pegawai" dengan daftar batang terurut**: satu baris per pegawai, diurutkan dari rata-rata terendah, dengan garis rata-rata periode dan jumlah laporan rendah dalam angka. Tampilkan 10 terbawah dengan opsi "tampilkan semua". Disembunyikan di mode satu pegawai. *(V6)*
   - Selesai: `#employee-ranking`. Batas laporan rendah dan angka KPI tetap ikut berubah. `question-chart.js` yang sudah tidak dipakai dihapus.
-- [ ] **W11. Teks lama "dikelola BKPSDM" di halaman Manajemen Pegawai.** Subjudulnya masih berbunyi "Akun administratif dan peserta penilaian dikelola BKPSDM.", padahal sejak W1 Admin OPD mengelola pegawainya sendiri. Teks ini juga akan terlihat di screenshot BAB 4. Sesuaikan teksnya menurut peran yang login, lalu cek halaman lain yang masih menyebut BKPSDM. Ditemukan saat menyiapkan D3.
+- [x] **W11. Teks lama "dikelola BKPSDM" di halaman Manajemen Pegawai.** Subjudulnya masih berbunyi "Akun administratif dan peserta penilaian dikelola BKPSDM.", padahal sejak W1 Admin OPD mengelola pegawainya sendiri. Teks ini juga akan terlihat di screenshot BAB 4. Sesuaikan teksnya menurut peran yang login, lalu cek halaman lain yang masih menyebut BKPSDM. Ditemukan saat menyiapkan D3.
+  - Selesai: subjudul Manajemen Pegawai mengikuti peran (Admin OPD: "Data pegawai dan akun {nama unit}."), petunjuk impor ("ditetapkan admin"), lencana instrumen umum ("hanya dapat dilihat"), dan catatan validasi ambang ("instansi yang berwenang"). Fallback "BKPSDM" untuk akun Super Admin dan branding SIKAP/BKPSDM (sidebar, login, landing) **sengaja tidak diubah**, karena keduanya identitas sistem utama. Lihat W12.
+- [x] **W12. Branding di screenshot skripsi.** Sidebar menampilkan "SIKAP · BKPSDM KOTA BEKASI", dan halaman login serta landing juga menyebut BKPSDM, sedangkan lingkup skripsi hanya Diskominfostandi. Pilihan: (a) dibiarkan dan dijelaskan di skripsi bahwa SIKAP adalah sistem milik BKPSDM yang diterapkan di Diskominfostandi; (b) branding dibuat bisa diatur lewat konfigurasi (misalnya `.env`), sehingga demo skripsi menampilkan Diskominfostandi.
+  - Diputuskan 2026-12-16: **(a) dibiarkan.** Di skripsi (room LaTeX), jelaskan bahwa SIKAP adalah sistem milik BKPSDM Kota Bekasi yang diterapkan dan diuji di Diskominfostandi, sehingga branding BKPSDM pada screenshot wajar. Kalimat ini cocok diletakkan di Batasan Masalah (D12) atau 4.5.
 
 ---
 
@@ -173,6 +176,42 @@ Keputusan 2026-12-16: halaman dipecah menurut mode. Radar hanya untuk **satu peg
     - Test: `test_monitoring_groups_evaluators_paginates_groups_and_filters_snapshot_level`, `test_monitoring_reminders_and_frozen_history_match_saved_reports`, `test_monitoring_redesign_retains_scope_progress_and_filtered_group_details`, `test_monitoring_does_not_invent_legacy_task_progress`.
   - Draf tidak menyebut pengingat lewat email, jadi tidak ada kalimat lama yang bertentangan. Saat menulis, sebutkan dengan jelas bahwa pengingat berupa notifikasi di dalam aplikasi.
 - [ ] **D4. Tabel 4.2 Aktor.** Sesuaikan hak Admin dan Pimpinan dengan hasil keputusan di bagian 0.
+  - **Rekomendasi:** tiga aktor (Admin, Pegawai, Pimpinan) dan uraian 4.3.2 tetap dipakai, karena sudah sesuai sistem. Yang diubah hanya isi Tabel 4.2 dan dua kalimat yang masih bersifat "usulan/memerlukan validasi" untuk fitur yang sekarang sudah dibangun.
+  - Pemetaan aktor ke peran di sistem (`roles.code`):
+
+    | Aktor skripsi | Peran di sistem | Catatan |
+    |---|---|---|
+    | Admin | `opd_admin` (level 0) | Tidak menilai dan tidak dinilai. |
+    | Pegawai | `kabid` (level 2), `staff` (level 3) | Kepala Bidang dan Staf. |
+    | Pimpinan | `kadis` (level 1) | Juga menjalankan peran Pegawai (menilai dan dinilai). |
+    | *(di luar skripsi)* | `super_admin` | BKPSDM; tidak ditulis di skripsi. |
+
+  - **Admin** (grup route `EnsureAdmin`, dibatasi ke unitnya oleh `OpdScope`):
+    - mengelola data pegawai dan akun, termasuk impor Excel (D2, D3);
+    - mengelola bidang/subunit (D1);
+    - mengelola instrumen milik unitnya (buat, ubah draf, terbitkan, salin versi, pensiunkan, aktif/nonaktif); instrumen umum hanya dapat dilihat;
+    - mengelola periode (buat, ubah, buka, tutup, arsipkan);
+    - memantau progres dan mengirim pengingat (D3);
+    - membuka visualisasi dan rekap, termasuk **rincian per penilai** (identitas penilai hanya terlihat oleh Admin), lalu mengekspor rekap ke CSV, Excel, atau cetak;
+    - membaca log aktivitas unitnya.
+    - Admin **tidak** dapat: menilai atau dinilai, mengisi penilaian (halaman penilaian ditolak dengan 403), mengubah peran atau menonaktifkan dirinya sendiri, mengubah struktur pegawai yang menjadi peserta periode dibuka, atau mengubah laporan penilaian yang sudah terkirim.
+  - **Pegawai** (Kabid, Staf):
+    - membuka dashboard yang berisi status periode, daftar tugas penilaian, dan notifikasi pengingat dari Admin;
+    - mengisi penilaian hanya untuk target yang ada di tugasnya, selama periode menerima penilaian;
+    - melihat riwayat penilaian yang pernah dikirimnya (`assessment.history`: status terkirim/belum/terlewat, rata-rata, rekomendasi);
+    - mengelola profil sendiri (foto, email, password).
+    - Pegawai **tidak** dapat: menilai diri sendiri, mengirim ulang atau mengubah penilaian yang sudah terkirim, melihat hasil penilaian dirinya atau pegawai lain, maupun mengetahui siapa yang menilainya.
+  - **Pimpinan** (Kepala Dinas):
+    - memiliki seluruh hak Pegawai (menilai Kabid lintas bidang, dan dinilai oleh Kabid);
+    - di dashboard, melihat bagian tambahan **Ringkasan Evaluasi** unitnya;
+    - membuka Visualisasi dan Rekap & Laporan secara **baca-saja**, lalu mengekspor CSV, Excel, atau cetak (middleware `EnsureReportViewer`);
+    - **tidak** melihat identitas penilai: rincian per penilai diganti dengan pesan "Rincian per penilai tidak ditampilkan untuk menjaga kerahasiaan penilai".
+    - Pimpinan **tidak** dapat membuka monitoring, log aktivitas, atau mengelola data apa pun.
+  - Keputusan kepegawaian (misalnya kenaikan jabatan) **tidak dicatat** di sistem. Sistem hanya menyajikan skor dan opini rekomendasi Ya/Tidak sebagai bahan pertimbangan. Kalimat draf tentang hal ini sudah sesuai.
+  - Kalimat yang perlu diubah di 4.3.2 dan 4.3.3:
+    - "Penetapan petugas, lingkup akses, dan penggabungan peran memerlukan validasi instansi." → Peran sudah ditetapkan seperti di atas, dan Kepala Dinas menjalankan peran Pimpinan sekaligus Pegawai. Validasi instansi tetap dapat disebut untuk penerapan resmi.
+    - "Dashboard, manajemen pengguna, periode, instrumen, riwayat dan log aktivitas merupakan pengembangan rancangan yang memerlukan validasi." → Semuanya sudah dibangun, jadi kalimat ini disesuaikan.
+  - Bukti test: `test_leader_reads_reports_of_own_unit_without_evaluator_identity`, `test_local_admin_manages_only_own_unit`, `test_history_lists_only_own_submissions_and_public_landing_has_no_data`, `test_activity_log_records_key_actions_without_assessment_content_and_is_scoped`.
 - [ ] **D5. PDM, CDM, dan class diagram** (Gbr 4.28–4.30). Lihat tabel perbedaan di bagian 3.
 
 ### BAB 4.4 – 4.6: Implementasi dan pengujian

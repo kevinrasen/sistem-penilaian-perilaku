@@ -32,7 +32,7 @@
         <div class="instrument-question-heading d-flex flex-wrap justify-content-between align-items-center gap-3">
             <div><h3 class="h6 fw-bold mb-1">Pertanyaan ({{ $version->questions->count() }})</h3><small class="text-muted">{{ $version->status === 'draft' ? 'Draft belum diterbitkan.' : 'Instrumen terkunci untuk menjaga laporan lama.' }}</small></div>
             @if(! $canManage)
-            <span class="badge text-bg-light">Instrumen umum &middot; dikelola BKPSDM</span>
+            <span class="badge text-bg-light">Instrumen umum &middot; hanya dapat dilihat</span>
             @elseif($version->status === 'draft')
             <a class="btn btn-primary" href="{{ route('admin.instruments.edit', $version) }}"><i class="bi bi-pencil-square me-2"></i>Edit Instrumen</a>
             @else

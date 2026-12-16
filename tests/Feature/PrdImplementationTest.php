@@ -107,7 +107,7 @@ class PrdImplementationTest extends TestCase
         $this->get(route('admin.instruments.edit', $version))->assertForbidden();
         $this->get(route('admin.instruments.index', ['instrument' => $instrument->id, 'version' => 999999]))->assertOk();
         // Instrumen umum terlihat oleh Admin OPD, tetapi tanpa aksi pengelolaan.
-        $this->actingAs($this->admin)->get(route('admin.instruments.index', $query))->assertOk()->assertSee('dikelola BKPSDM')
+        $this->actingAs($this->admin)->get(route('admin.instruments.index', $query))->assertOk()->assertSee('Instrumen umum &middot; hanya dapat dilihat', false)
             ->assertDontSee('Nonaktifkan untuk Periode Baru')->assertDontSee('Nonaktifkan Template');
         $this->post(route('admin.instruments.retire', $version))->assertForbidden();
     }
@@ -308,7 +308,9 @@ class PrdImplementationTest extends TestCase
         $this->actingAs($this->admin);
 
         // Pegawai: hanya unit sendiri yang tampil dan dapat diubah.
-        $this->get(route('admin.employees.index'))->assertOk()->assertSee($this->staff->name)->assertDontSee($outsider->name);
+        $this->get(route('admin.employees.index'))->assertOk()->assertSee($this->staff->name)->assertDontSee($outsider->name)
+            ->assertSee('Data pegawai dan akun '.$this->admin->workUnit->name)->assertDontSee('dikelola BKPSDM');
+        $this->get(route('admin.employees.import'))->assertOk()->assertDontSee('ditetapkan BKPSDM');
         $this->get(route('admin.employees.edit', $outsider))->assertForbidden();
         $this->get(route('admin.employees.edit', $this->super))->assertForbidden();
         $employee = ['name' => 'Pegawai Baru', 'email' => 'baru@example.test', 'password' => 'password123', 'password_confirmation' => 'password123',
