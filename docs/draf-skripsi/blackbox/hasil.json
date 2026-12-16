@@ -40,7 +40,7 @@
     "uc": "UC-03/04",
     "skenario": "Menyimpan data pegawai tidak lengkap (nama kosong, email tidak valid)",
     "harapan": "Data tidak valid ditolak dan tidak tersimpan",
-    "aktual": "Formulir kembali dengan 2 pesan kesalahan (The name field is required.; The email field must be a valid email address.); jumlah pengguna tetap 26.",
+    "aktual": "Formulir kembali dengan 2 pesan kesalahan (Nama wajib diisi.; Email harus berupa alamat email yang valid.); jumlah pengguna tetap 26.",
     "status": "Berhasil",
     "bukti": "BB-05.png"
   },
@@ -58,7 +58,7 @@
     "uc": "UC-06",
     "skenario": "Mengirim penilaian selama periode (BB-09), sesudah periode ditutup, dan sebelum tanggal mulai periode baru",
     "harapan": "Pengiriman mengikuti status dan tanggal periode",
-    "aktual": "Selama periode: tersimpan (BB-09). Sesudah ditutup: formulir HTTP 403, kirim HTTP 403, tidak tersimpan (ya). Periode baru dibuka dengan tanggal mulai 2026-12-17: kirim HTTP 403, tidak tersimpan (ya).",
+    "aktual": "Selama periode: tersimpan (BB-09). Sesudah ditutup: formulir HTTP 403, kirim HTTP 403, tidak tersimpan (ya). Periode baru dibuka dengan tanggal mulai 2026-12-18: kirim HTTP 403, tidak tersimpan (ya).",
     "status": "Berhasil",
     "bukti": "BB-07.png"
   },

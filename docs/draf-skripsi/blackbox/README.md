@@ -38,5 +38,5 @@ Prasyarat Python: `pip install playwright` lalu `playwright install chromium`.
 ## Catatan
 
 - Login dibatasi 10 percobaan per menit per IP (`throttle:10,1` di `routes/web.php`). Semua klien skrip memakai satu IP, jadi bila terkena HTTP 429, skrip menunggu sekitar satu menit lalu mengulang. Jeda ini wajar dan bukan kegagalan sistem. Satu putaran memakan waktu sekitar 2–4 menit.
-- Pesan kesalahan validasi bawaan Laravel masih berbahasa Inggris (lihat BB-05 dan W14 di `docs/REVISI-SKRIPSI-SYNC.md`). Pesan buatan sistem sendiri sudah berbahasa Indonesia.
+- Putaran pertama menemukan pesan validasi bawaan Laravel masih berbahasa Inggris (BB-05). Ini sudah diperbaiki sebagai W14 di `docs/REVISI-SKRIPSI-SYNC.md`, dan `HASIL.md` berisi hasil setelah perbaikan.
 - Seluruh nama dan email adalah data sintetis `ThesisDemoSeeder`. Tanggal di layar mengikuti tanggal saat pengujian dijalankan.

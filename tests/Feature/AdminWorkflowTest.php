@@ -160,6 +160,13 @@ class AdminWorkflowTest extends TestCase
         $this->patch(route('admin.periods.transition', $this->draft()), ['status' => 'open'])->assertForbidden();
     }
 
+    public function test_default_validation_messages_are_in_indonesian(): void
+    {
+        $this->assertSame('id', app()->getLocale());
+        $this->actingAs($this->admin)->post(route('admin.employees.store'), ['email' => 'bukan-email'])
+            ->assertSessionHasErrors(['name' => 'Nama wajib diisi.', 'email' => 'Email harus berupa alamat email yang valid.']);
+    }
+
     public function test_employee_creation_validation_and_inactive_session_enforcement(): void
     {
         $this->actingAs($this->admin)->post(route('admin.employees.store'), ['name' => 'Staff Baru', 'email' => 'new@example.com', 'work_unit_id' => 1, 'role_id' => 4, 'department_id' => 1, 'is_active' => 1, 'password' => 'new-password', 'password_confirmation' => 'new-password'])->assertSessionHasNoErrors();
