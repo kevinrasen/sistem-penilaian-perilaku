@@ -1,0 +1,200 @@
+[
+  {
+    "id": "BB-01",
+    "uc": "UC-01",
+    "skenario": "Login dengan kredensial salah, lalu kredensial sah Admin dan Staf",
+    "harapan": "Masukan salah ditolak; akses sah sesuai peran",
+    "aktual": "Sandi salah: tetap di /login dengan pesan \"Email atau Password salah.\" (ya). Admin masuk dashboard dengan menu pengelolaan (ya). Staf masuk tanpa menu pengelolaan (ya).",
+    "status": "Berhasil",
+    "bukti": "BB-01a.png"
+  },
+  {
+    "id": "BB-02",
+    "uc": "UC-12",
+    "skenario": "Logout lalu membuka halaman terlindungi (/assessments)",
+    "harapan": "Sesi berakhir dan diminta login kembali",
+    "aktual": "Setelah logout, /assessments dialihkan ke /login.",
+    "status": "Berhasil",
+    "bukti": ""
+  },
+  {
+    "id": "BB-03",
+    "uc": "UC-02",
+    "skenario": "Membuka dashboard sebagai Admin, Pimpinan, dan Staf",
+    "harapan": "Ringkasan mengikuti peran tanpa membuka penilai kepada target",
+    "aktual": "Admin: penanda peran ada, tanpa identitas penilai ya; Pimpinan: penanda peran ada, tanpa identitas penilai ya; Staf: penanda peran ada, tanpa identitas penilai ya; Ringkasan Evaluasi hanya pada Pimpinan (ya).",
+    "status": "Berhasil",
+    "bukti": "BB-03-admin.png, BB-03-pimpinan.png, BB-03-staf.png"
+  },
+  {
+    "id": "BB-04",
+    "uc": "UC-03/04",
+    "skenario": "Menambah akun, menambah akun dengan email yang sama, mengubah peran, lalu menonaktifkan pegawai yang sudah punya laporan",
+    "harapan": "Akses mengikuti peran; email ganda ditolak; histori tetap tersimpan",
+    "aktual": "Akun baru tersimpan (ya); email ganda ditolak (ya); peran berubah Staf→Kabid (ya). Dimas Pratama dinonaktifkan: tidak dapat login (ya) dan 3 laporan tentang dirinya tetap muncul di rekap (ya).",
+    "status": "Berhasil",
+    "bukti": "BB-04.png"
+  },
+  {
+    "id": "BB-05",
+    "uc": "UC-03/04",
+    "skenario": "Menyimpan data pegawai tidak lengkap (nama kosong, email tidak valid)",
+    "harapan": "Data tidak valid ditolak dan tidak tersimpan",
+    "aktual": "Formulir kembali dengan 2 pesan kesalahan (The name field is required.; The email field must be a valid email address.); jumlah pengguna tetap 26.",
+    "status": "Berhasil",
+    "bukti": "BB-05.png"
+  },
+  {
+    "id": "BB-06",
+    "uc": "UC-05, UC-08",
+    "skenario": "Memeriksa daftar target Staf, lalu membuka/mengirim penilaian untuk diri sendiri, staf bidang lain, dan Kepala Dinas",
+    "harapan": "Target mengikuti jenjang dan bidang; diri sendiri dan target tidak sah ditolak",
+    "aktual": "Daftar target (5 orang) sama dengan daftar yang dihitung dari aturan jenjang (5 orang). Diri sendiri: HTTP 403; staf bidang lain: HTTP 403; Kepala Dinas (selisih dua tingkat): HTTP 403; kirim paksa ke staf bidang lain: HTTP 403, tersimpan 0 laporan.",
+    "status": "Berhasil",
+    "bukti": "BB-06.png"
+  },
+  {
+    "id": "BB-07",
+    "uc": "UC-06",
+    "skenario": "Mengirim penilaian selama periode (BB-09), sesudah periode ditutup, dan sebelum tanggal mulai periode baru",
+    "harapan": "Pengiriman mengikuti status dan tanggal periode",
+    "aktual": "Selama periode: tersimpan (BB-09). Sesudah ditutup: formulir HTTP 403, kirim HTTP 403, tidak tersimpan (ya). Periode baru dibuka dengan tanggal mulai 2026-12-17: kirim HTTP 403, tidak tersimpan (ya).",
+    "status": "Berhasil",
+    "bukti": "BB-07.png"
+  },
+  {
+    "id": "BB-08",
+    "uc": "UC-07",
+    "skenario": "Menyimpan instrumen tanpa butir; menyimpan instrumen lengkap (draf); memakai draf untuk periode; menerbitkan; mencoba mengubah versi terbit",
+    "harapan": "Hanya instrumen yang memenuhi ketentuan dapat digunakan; versi lama tetap terlacak",
+    "aktual": "Tanpa butir ditolak (ya). Instrumen lengkap tersimpan sebagai draf. Versi draf tidak dapat dipakai untuk periode (ya). Setelah diterbitkan berstatus published; halaman ubah versi terbit dijawab HTTP 403. Versi lama \"Instrumen Perilaku Awal\" tetap terbit dan dipakai periode berjalan (ya).",
+    "status": "Berhasil",
+    "bukti": "BB-08.png"
+  },
+  {
+    "id": "BB-09",
+    "uc": "UC-08",
+    "skenario": "Mengisi skor di luar skala (11), butir tidak lengkap, tanpa rekomendasi; lalu skor batas 1 dan 10 lewat formulir",
+    "harapan": "Validasi mengikuti skala dan kelengkapan instrumen",
+    "aktual": "Tiga kiriman tidak valid ditolak tanpa data tersimpan (ya). Kiriman dengan skor batas 1/10 tersimpan dengan nilai yang sama persis (ya) dan muncul pesan berhasil.",
+    "status": "Berhasil",
+    "bukti": "BB-09.png"
+  },
+  {
+    "id": "BB-10",
+    "uc": "UC-08",
+    "skenario": "Setelah mengirim, membuka kembali formulir target yang sama dan mencoba mengubah (PUT)",
+    "harapan": "Kiriman terkunci; perubahan ditolak",
+    "aktual": "Formulir tidak dibuka, pengguna diarahkan ke /dashboard dengan pesan \"Anda sudah menilai pegawai ini.\" (ya); permintaan PUT dijawab HTTP 405.",
+    "status": "Berhasil",
+    "bukti": ""
+  },
+  {
+    "id": "BB-11",
+    "uc": "UC-08",
+    "skenario": "Mengirim ulang penilaian untuk pasangan dan periode yang sama dengan skor berbeda",
+    "harapan": "Duplikasi ditolak; data pertama tidak berubah",
+    "aktual": "Ditolak dengan pesan \"Anda sudah menilai pegawai ini.\"; jumlah laporan pasangan ini tetap 1; skor awal tidak berubah (ya).",
+    "status": "Berhasil",
+    "bukti": ""
+  },
+  {
+    "id": "BB-12",
+    "uc": "UC-09",
+    "skenario": "Membuka riwayat sendiri, lalu mencoba membuka riwayat pegawai lain lewat parameter URL",
+    "harapan": "Hanya kiriman milik pengguna; tidak membuka penilai terhadap dirinya",
+    "aktual": "Riwayat menampilkan 10 baris = jumlah tugas/kiriman milik penilai (10) (ya). Parameter pegawai lain diabaikan, isi tetap sama (ya). Tidak ada informasi siapa yang menilai pengguna (ya).",
+    "status": "Berhasil",
+    "bukti": "BB-12.png"
+  },
+  {
+    "id": "BB-13",
+    "uc": "UC-10",
+    "skenario": "Membandingkan rekap setiap pegawai dengan hitungan manual dari data mentah (rata-rata = total skor / (laporan valid x butir), konversi x pengali, pembulatan 2 desimal di akhir)",
+    "harapan": "Nilai sesuai rumus dan pembulatan; rekomendasi sesuai kiriman",
+    "aktual": "25 pegawai dicocokkan; 25 sama persis (jumlah laporan valid, rata-rata, nilai konversi, Ya/Tidak).",
+    "status": "Berhasil",
+    "bukti": "BB-13.png"
+  },
+  {
+    "id": "BB-14",
+    "uc": "UC-10",
+    "skenario": "Mengekspor sebagai Admin dan Pimpinan, membandingkan dengan laporan, lalu mencoba ekspor sebagai Staf",
+    "harapan": "Isi konsisten; identitas penilai tidak terbuka; di luar kewenangan ditolak",
+    "aktual": "Ekspor Pimpinan identik dengan ekspor Admin (ya) dan tidak memuat kolom identitas penilai (ya). Rincian per penilai disembunyikan bagi Pimpinan (ya). Staf mengekspor: HTTP 403.",
+    "status": "Berhasil",
+    "bukti": "BB-14.png"
+  },
+  {
+    "id": "BB-15",
+    "uc": "UC-11",
+    "skenario": "Mencari kejadian dan memfilter kategori, mencoba mengubah/menghapus log, dan membuka log sebagai Pimpinan dan Staf",
+    "harapan": "Log hanya dapat dibaca sesuai akses; perubahan dan detail sensitif ditolak",
+    "aktual": "Filter kategori Penilaian menampilkan kejadian \"Mengirim penilaian\" tanpa nama target atau skor (ya). POST/PUT/DELETE ke log: HTTP 405, 405, 405. Pimpinan: HTTP 403; Staf: HTTP 403.",
+    "status": "Berhasil",
+    "bukti": "BB-15.png"
+  },
+  {
+    "id": "BB-16",
+    "uc": "Semua",
+    "skenario": "Mengakses halaman pengelolaan lewat URL langsung sebagai Tamu, Staf, dan Pimpinan",
+    "harapan": "Akses ditolak tanpa membocorkan data",
+    "aktual": "Tamu ke /dashboard dialihkan ke login. 9 permintaan Staf/Pimpinan ke halaman Admin semuanya dijawab HTTP 403 (ya) tanpa menampilkan data pegawai (ya).",
+    "status": "Berhasil",
+    "bukti": "BB-16.png"
+  },
+  {
+    "id": "BB-17",
+    "uc": "UC-08, UC-11",
+    "skenario": "Mengirim data butir yang tidak dikenal (gagal di tengah), dan mensimulasikan kegagalan penyimpanan detail di lingkungan uji",
+    "harapan": "Tidak terbentuk kiriman semu; log mengikuti hasil",
+    "aktual": "Kiriman dengan butir tidak dikenal ditolak dan tidak ada laporan tersimpan (ya); log \"Mengirim penilaian\" tidak bertambah (1 → 1). Simulasi gagal simpan di tengah transaksi (test otomatis test_detail_failure_rolls_back_the_entire_assessment): lulus, seluruh laporan dibatalkan.",
+    "status": "Berhasil",
+    "bukti": ""
+  },
+  {
+    "id": "BB-18",
+    "uc": "UC-02, UC-10",
+    "skenario": "Membandingkan angka pada visualisasi dengan data acuan yang dihitung manual",
+    "harapan": "Nilai, label, dan cakupan sesuai acuan",
+    "aktual": "Skor keseluruhan profil Ratna Sari Dewi: tampil 6,90, acuan 6,90. Porsi jawaban rendah butir pertama (mode keseluruhan): tampil \"15% rendah\", acuan \"15% rendah\".",
+    "status": "Berhasil",
+    "bukti": "BB-18.png"
+  },
+  {
+    "id": "BB-19",
+    "uc": "UC-02",
+    "skenario": "Membuka dashboard dan visualisasi pada periode yang berisi data dan periode tanpa laporan",
+    "harapan": "Ringkasan sesuai data; kondisi kosong tanpa nilai semu",
+    "aktual": "Periode berisi data menampilkan ringkasan angka (ya). Periode tanpa laporan menampilkan \"Belum ada laporan valid\" (ya) dan tidak menampilkan nilai 0,00 semu (ya).",
+    "status": "Berhasil",
+    "bukti": "BB-19.png"
+  },
+  {
+    "id": "BB-20",
+    "uc": "UC-10",
+    "skenario": "Memilih filter pegawai yang memiliki data, pegawai tanpa laporan, dan ID di luar kewenangan",
+    "harapan": "Hasil sesuai pilihan; kondisi kosong jelas; di luar kewenangan ditolak",
+    "aktual": "Pegawai dengan data (Ratna Sari Dewi) ditampilkan (ya). Pegawai tanpa laporan menampilkan keadaan kosong yang jelas (ya). ID akun Admin sebagai filter: HTTP 403; ID yang tidak ada: HTTP 403.",
+    "status": "Berhasil",
+    "bukti": "BB-20.png"
+  },
+  {
+    "id": "BB-21",
+    "uc": "UC-10",
+    "skenario": "Mengekspor cakupan yang sama ke CSV, Excel, dan cetak, lalu membandingkan isinya",
+    "harapan": "Isi dan cakupan konsisten antarformat dan sesuai layar",
+    "aktual": "CSV, XLSX, dan cetak berhasil (HTTP 200/200/200). Header sama (ya), 25 pegawai di CSV = 25 di XLSX (ya), rata-rata per pegawai sama (ya), semua nama ada di halaman cetak (ya).",
+    "status": "Berhasil",
+    "bukti": ""
+  },
+  {
+    "id": "BB-22",
+    "uc": "UC-08, UC-10",
+    "skenario": "Dua penilai memberi skor identik (semua 7) kepada Hendra Wijayakusuma dengan opini berbeda (Ya dan Tidak)",
+    "harapan": "Opini tersimpan sesuai masukan, tidak mengikuti skor; laporan tidak menyajikannya sebagai keputusan akhir",
+    "aktual": "Opini tersimpan apa adanya (Ya dan Tidak) (ya). Rekap: Ya 1→2, Tidak 0→1. Kolom berjudul \"Pendapat penilai\", bukan keputusan (ya).",
+    "status": "Berhasil",
+    "bukti": "BB-22.png"
+  }
+]
