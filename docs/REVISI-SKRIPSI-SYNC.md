@@ -213,6 +213,8 @@ Keputusan 2026-12-16: halaman dipecah menurut mode. Radar hanya untuk **satu peg
     - "Dashboard, manajemen pengguna, periode, instrumen, riwayat dan log aktivitas merupakan pengembangan rancangan yang memerlukan validasi." → Semuanya sudah dibangun, jadi kalimat ini disesuaikan.
   - Bukti test: `test_leader_reads_reports_of_own_unit_without_evaluator_identity`, `test_local_admin_manages_only_own_unit`, `test_history_lists_only_own_submissions_and_public_landing_has_no_data`, `test_activity_log_records_key_actions_without_assessment_content_and_is_scoped`.
 - [ ] **D5. PDM, CDM, dan class diagram** (Gbr 4.28–4.30). Lihat tabel perbedaan di bagian 3.
+  - **Fakta skema lengkap:** [draf-skripsi/D5-model-data.md](draf-skripsi/D5-model-data.md). Isinya: tabel yang masuk dan tidak masuk skripsi, kolom dengan tipe MySQL dan kunci, kardinalitas CDM, method penting untuk class diagram, dan 7 perubahan dari diagram draf. Diambil dari skema hasil migrasi pada 2026-12-16.
+  - Uraian 4.3.6–4.3.8 di draf masih memakai kata "diusulkan". Ganti dengan "diterapkan", karena diagram sekarang menggambarkan sistem yang sudah dibangun.
 
 ### BAB 4.4 – 4.6: Implementasi dan pengujian
 
@@ -230,19 +232,21 @@ Keputusan 2026-12-16: halaman dipecah menurut mode. Radar hanya untuk **satu peg
 
 ### Status per use case
 
+Diperbarui 2026-12-16 setelah W1–W11.
+
 | UC | Use case | Status | Catatan | Butir revisi |
 |---|---|---|---|---|
 | 01 | Login | ✅ | Ada pembatasan percobaan login dan penolakan akun nonaktif | — |
-| 02 | Dashboard | 🟡 | Pimpinan belum mendapat ringkasan evaluasi | W2 |
-| 03 | Kelola pengguna | 🟡 | Menyatu dengan data pegawai; khusus Super Admin | W1, D2 |
-| 04 | Kelola data pegawai | 🔴 | Hanya Super Admin; import Excel belum ditulis di draft | W1, D3 |
+| 02 | Dashboard | ✅ | Pimpinan mendapat Ringkasan Evaluasi; Pegawai mendapat notifikasi pengingat | W2 |
+| 03 | Kelola pengguna | 🟡 | Menyatu dengan data pegawai (digabung di draf); Admin OPD sudah berwenang | W1 ✅, D2 |
+| 04 | Kelola data pegawai | 🟡 | Admin OPD sudah berwenang; impor Excel belum ditulis di draf | W1 ✅, D2, D3 |
 | 05 | Kelola relasi jenjang | 🟡 | Otomatis, bukan input manual | D1 |
-| 06 | Kelola periode | ✅/🔴 | Fitur lengkap, akses khusus Super Admin | W1 |
-| 07 | Kelola instrumen | ✅/🔴 | Fitur lengkap dengan versi, akses khusus Super Admin | W1 |
+| 06 | Kelola periode | ✅ | Admin OPD sudah berwenang; monitoring & pengingat belum ditulis di draf | W1 ✅, D3 |
+| 07 | Kelola instrumen | ✅ | Admin OPD mengelola instrumen unitnya; instrumen umum hanya dilihat | W1 ✅ |
 | 08 | Isi penilaian | ✅ | Validasi jenjang/periode, tolak kiriman ganda, kiriman terkunci | — |
-| 09 | Riwayat penilaian | 🔴 | Belum dibangun | W3 |
-| 10 | Lihat & ekspor laporan | 🟡 | Hanya Admin; tersedia CSV dan cetak | W2, W5 |
-| 11 | Log aktivitas | 🔴 | Belum ada | W4 |
+| 09 | Riwayat penilaian | ✅ | Riwayat kiriman milik penilai sendiri | W3 ✅ |
+| 10 | Lihat & ekspor laporan | ✅ | Admin dan Pimpinan (tanpa identitas penilai); CSV, Excel, cetak | W2 ✅, W5 ✅ |
+| 11 | Log aktivitas | ✅ | Append-only, dibatasi per unit | W4 ✅ |
 | 12 | Logout | ✅ | — | — |
 
 Legenda: ✅ cocok · 🟡 berbeda · 🔴 belum ada / akses salah.
@@ -260,5 +264,5 @@ Legenda: ✅ cocok · 🟡 berbeda · 🔴 belum ada / akses salah.
 | `aspek.skor_min` / `skor_max` | Skala disimpan di tingkat versi instrumen |
 | `penilaian.status`, `dikirim_at` | Tidak ada kolom status; baris yang ada berarti terkirim, waktunya dari `created_at` |
 | — | `assessment_period_user` (peserta periode) |
-| `log_aktivitas` | Belum ada (lihat W4) |
+| `log_aktivitas` | `activity_logs` (W4); kolomnya lihat [D5-model-data.md](draf-skripsi/D5-model-data.md) |
 | — | `work_units`: tulis dengan catatan "berisi satu instansi", atau hilangkan dari diagram |
