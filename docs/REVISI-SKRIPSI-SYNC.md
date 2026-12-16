@@ -100,8 +100,29 @@ Keputusan 2026-12-16: halaman dipecah menurut mode. Radar hanya untuk **satu peg
 ### BAB 4.3: Rancangan
 
 - [x] **D1. UC-05 Kelola Relasi Jenjang.** Ubah agar sesuai kode: target **dihitung otomatis** dari level jabatan (Kadis/Kabid/Staff) dan bidang. Selisih maksimal satu level, satu bidang, kecuali Kadis yang lintas bidang. Admin cukup mengelola data jabatan dan bidang. Hapus kalimat "hubungan setingkat tidak ditentukan melalui asumsi sistem". Perbarui juga narasi (Tabel 4.7), activity diagram (Gbr 4.8), dan sequence diagram (Gbr 4.20).
-  - Teks pengganti siap: [draf-skripsi/D1-UC05-bidang-dan-jenjang.md](draf-skripsi/D1-UC05-bidang-dan-jenjang.md). Tinggal disalin ke Word dan diagramnya digambar ulang.
+  - Teks pengganti siap: [draf-skripsi/D1-UC05-bidang-dan-jenjang.md](draf-skripsi/D1-UC05-bidang-dan-jenjang.md). Diterapkan ke `.tex` oleh room LaTeX; diagramnya digambar ulang.
 - [ ] **D2. UC-03 + UC-04.** Gabungkan, atau jelaskan bahwa akun pengguna dibuat bersamaan dengan data pegawai.
+  - **Rekomendasi (room SIKAP):** gabungkan menjadi satu use case, misalnya "Kelola Data Pegawai dan Akun". Tabel 4.5 dan 4.6, Gbr 4.6 dan 4.7, serta Gbr 4.18 dan 4.19 dilebur menjadi satu narasi, satu activity diagram, dan satu sequence diagram. Penomoran tabel dan gambar berikutnya ikut bergeser.
+  - **Fakta kode** (dicek 2026-12-16):
+    - Pegawai dan akun adalah **satu record** di tabel `users`. Tidak ada tabel pegawai terpisah. Satu formulir di menu "Manajemen Pegawai" (`EmployeeController` → `EmployeeWriter::save`) menyimpan identitas (nama, NIP, email), akun (password, status aktif), dan struktur (jabatan/peran, bidang) sekaligus.
+    - Route: `admin.employees.index/create/store/edit/update`. **Tidak ada route hapus**: pegawai hanya dinonaktifkan, dan riwayat penilaian tetap tersimpan. Tidak ada registrasi publik.
+    - Validasi (`EmployeeController::save`):
+      - nama wajib (maks. 150);
+      - email wajib dan unik;
+      - NIP opsional, hanya angka, unik;
+      - password wajib saat tambah (min. 8, dengan konfirmasi) dan opsional saat ubah;
+      - peran, bidang, dan status aktif wajib.
+    - Aturan bisnis (`EmployeeWriter::save`):
+      - Kabid dan Staf wajib memiliki bidang aktif di instansi yang sama. Kadis dan Admin tidak memiliki bidang.
+      - Jabatan atau bidang pegawai yang menjadi peserta periode **yang sedang dibuka** tidak dapat diubah. Pesannya: "Tutup periode terkait sebelum mengubah struktur pegawai."
+      - Admin tidak dapat menonaktifkan atau mengubah perannya sendiri.
+      - Akun hasil impor harus diberi password awal sebelum diaktifkan.
+      - Saat password diganti, sesi lain milik pegawai tersebut diakhiri.
+      - Saat email diganti, status verifikasi email di-reset.
+    - Setiap simpan tercatat di log aktivitas (kategori pegawai).
+    - Data tambahan di formulir: foto pegawai (opsional, `IdentityPhoto`).
+    - Impor dari Excel adalah use case terpisah (`<<extend>>`), lihat D3.
+  - Kalimat "...tersedia untuk pemetaan jenjang" pada pasca kondisi Tabel 4.6 perlu diganti mengikuti D1: jabatan dan bidang menjadi dasar perhitungan target otomatis.
 - [ ] **D3. Use case baru:** *Import Data Pegawai* (`<<extend>>` Kelola Data Pegawai) dan *Monitoring Progres & Kirim Pengingat* (`<<extend>>` Kelola Periode). Tambahkan narasi, activity diagram, dan sequence diagram untuk masing-masing.
 - [ ] **D4. Tabel 4.2 Aktor.** Sesuaikan hak Admin dan Pimpinan dengan hasil keputusan di bagian 0.
 - [ ] **D5. PDM, CDM, dan class diagram** (Gbr 4.28–4.30). Lihat tabel perbedaan di bagian 3.
