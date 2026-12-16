@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Instrument;
 use App\Models\InstrumentVersion;
 use App\Models\WorkUnit;
+use App\Services\OpdScope;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -12,14 +13,22 @@ use Illuminate\Validation\ValidationException;
 
 class InstrumentController extends Controller
 {
+    public function __construct(private OpdScope $scope) {}
+
     public function index(Request $request)
     {
         $request->validate(['instrument' => 'nullable|integer|exists:instruments,id']);
-        $instruments = Instrument::with(['versions' => fn ($q) => $q->with('questions')->orderByDesc('number'), 'workUnit'])->orderBy('name')->get();
+        $locked = $this->scope->lockedUnitId();
+        // Admin OPD melihat instrumen umum (semua OPD) dan instrumen unitnya; hanya yang terakhir dapat diubah.
+        $instruments = Instrument::with(['versions' => fn ($q) => $q->with('questions')->orderByDesc('number'), 'workUnit'])
+            ->when($locked, fn ($q, $id) => $q->where(fn ($q) => $q->whereNull('work_unit_id')->orWhere('work_unit_id', $id)))->orderBy('name')->get();
+        abort_if($request->filled('instrument') && ! $instruments->contains('id', (int) $request->instrument), 403);
         $selectedInstrument = $request->filled('instrument') ? $instruments->firstWhere('id', (int) $request->instrument) : $instruments->first();
         $selectedVersion = $selectedInstrument?->versions->first();
 
-        return view('admin.instruments.index', compact('instruments', 'selectedInstrument', 'selectedVersion'));
+        $canManage = $selectedInstrument && $request->user()->canManageInstrument($selectedInstrument);
+
+        return view('admin.instruments.index', compact('instruments', 'selectedInstrument', 'selectedVersion', 'canManage'));
     }
 
     public function create()
@@ -29,6 +38,7 @@ class InstrumentController extends Controller
 
     public function edit(InstrumentVersion $version)
     {
+        $this->scope->authorizeInstrument($version->instrument);
         abort_unless($version->status === 'draft', 403);
 
         return $this->form($version->instrument, $version);
@@ -36,7 +46,7 @@ class InstrumentController extends Controller
 
     private function form(Instrument $instrument, InstrumentVersion $version)
     {
-        return view('admin.instruments.form', ['instrument' => $instrument, 'version' => $version, 'units' => WorkUnit::where('is_active', true)->orderBy('name')->get()]);
+        return view('admin.instruments.form', ['instrument' => $instrument, 'version' => $version, 'units' => WorkUnit::where('is_active', true)->when($this->scope->lockedUnitId(), fn ($q, $id) => $q->whereKey($id))->orderBy('name')->get()]);
     }
 
     public function store(Request $request)
@@ -46,6 +56,7 @@ class InstrumentController extends Controller
 
     public function update(Request $request, InstrumentVersion $version)
     {
+        $this->scope->authorizeInstrument($version->instrument);
         return $this->save($request, $version);
     }
 
@@ -54,6 +65,10 @@ class InstrumentController extends Controller
         $data = $request->validate(['code' => ['required', 'regex:/^[A-Z0-9_-]+$/', 'max:40', Rule::unique('instruments')->ignore($version->instrument_id)], 'name' => 'required|string|max:150', 'description' => 'nullable|string|max:2000', 'work_unit_id' => 'nullable|exists:work_units,id',
             'instructions' => 'nullable|string|max:2000', 'scale_min' => 'required|integer|min:-1000|max:999', 'scale_max' => 'required|integer|gt:scale_min|max:1000',
             'questions' => 'required|array|min:1|max:100', 'questions.*.name' => 'required|string|max:255', 'questions.*.description' => 'nullable|string|max:1000', 'score_labels' => 'nullable|array', 'score_labels.*' => 'nullable|string|max:100']);
+        if ($locked = $this->scope->lockedUnitId()) {
+            abort_if(($data['work_unit_id'] ?? null) && (int) $data['work_unit_id'] !== $locked, 403);
+            $data['work_unit_id'] = $locked;
+        }
         DB::transaction(function () use ($data, $version) {
             if ($version->exists) {
                 $version = InstrumentVersion::whereKey($version->id)->lockForUpdate()->firstOrFail();
@@ -89,6 +104,7 @@ class InstrumentController extends Controller
 
     public function publish(InstrumentVersion $version)
     {
+        $this->scope->authorizeInstrument($version->instrument);
         DB::transaction(function () use ($version) {
             $version = InstrumentVersion::whereKey($version->id)->lockForUpdate()->firstOrFail();
             abort_unless($version->status === 'draft' && $version->questions()->exists(), 422);
@@ -105,6 +121,7 @@ class InstrumentController extends Controller
 
     public function retire(InstrumentVersion $version)
     {
+        $this->scope->authorizeInstrument($version->instrument);
         DB::transaction(function () use ($version) {
             $version = InstrumentVersion::whereKey($version->id)->lockForUpdate()->firstOrFail();
             abort_unless($version->status === 'published', 422);
@@ -116,6 +133,7 @@ class InstrumentController extends Controller
 
     public function status(Request $request, Instrument $instrument)
     {
+        $this->scope->authorizeInstrument($instrument);
         $data = $request->validate(['is_active' => 'required|boolean']);
         $instrument->update($data);
 

@@ -31,7 +31,9 @@
         </dl>
         <div class="instrument-question-heading d-flex flex-wrap justify-content-between align-items-center gap-3">
             <div><h3 class="h6 fw-bold mb-1">Pertanyaan ({{ $version->questions->count() }})</h3><small class="text-muted">{{ $version->status === 'draft' ? 'Draft belum diterbitkan.' : 'Instrumen terkunci untuk menjaga laporan lama.' }}</small></div>
-            @if($version->status === 'draft')
+            @if(! $canManage)
+            <span class="badge text-bg-light">Instrumen umum &middot; dikelola BKPSDM</span>
+            @elseif($version->status === 'draft')
             <a class="btn btn-primary" href="{{ route('admin.instruments.edit', $version) }}"><i class="bi bi-pencil-square me-2"></i>Edit Instrumen</a>
             @else
             <a class="btn btn-outline-primary" href="{{ route('admin.instruments.create') }}"><i class="bi bi-plus-lg me-2" aria-hidden="true"></i>Buat Instrumen Baru</a>
@@ -41,13 +43,15 @@
         <ol class="instrument-questions" aria-label="Pertanyaan instrumen" tabindex="0">
             @forelse($version->questions as $question)<li><span class="question-number">{{ $loop->iteration }}</span><div><h4 class="h6 mb-1">{{ $question->name }}</h4><p class="small text-muted mb-0">{{ $question->description }}</p></div></li>@empty<li class="text-muted">Belum ada pertanyaan.</li>@endforelse
         </ol>
+        @if($canManage)
         <div class="instrument-actions">
             @if($version->status === 'draft')<form method="POST" action="{{ route('admin.instruments.publish', $version) }}">@csrf<button class="btn btn-outline-success"><i class="bi bi-check-lg me-2"></i>Terbitkan</button></form>@endif
             @if($version->status === 'published')<form method="POST" action="{{ route('admin.instruments.retire', $version) }}">@csrf<button class="btn btn-outline-secondary">Nonaktifkan untuk Periode Baru</button></form>@endif
             <small class="text-muted">Periode lama tetap menggunakan instrumen yang sudah dipilih.</small>
         </div>
+        @endif
         @else<p class="text-muted p-4">Belum ada pertanyaan instrumen.</p>@endif
-        <div class="instrument-actions border-top"><form method="POST" action="{{ route('admin.instruments.status', $selectedInstrument) }}">@csrf @method('PATCH')<input type="hidden" name="is_active" value="{{ $selectedInstrument->is_active ? 0 : 1 }}"><button class="btn btn-outline-secondary">{{ $selectedInstrument->is_active ? 'Nonaktifkan Template' : 'Aktifkan Template' }}</button></form><small class="text-muted">{{ $selectedInstrument->workUnit?->name ?? 'Berlaku untuk semua OPD' }}</small></div>
+        <div class="instrument-actions border-top">@if($canManage)<form method="POST" action="{{ route('admin.instruments.status', $selectedInstrument) }}">@csrf @method('PATCH')<input type="hidden" name="is_active" value="{{ $selectedInstrument->is_active ? 0 : 1 }}"><button class="btn btn-outline-secondary">{{ $selectedInstrument->is_active ? 'Nonaktifkan Template' : 'Aktifkan Template' }}</button></form>@endif<small class="text-muted">{{ $selectedInstrument->workUnit?->name ?? 'Berlaku untuk semua OPD' }}</small></div>
         @else<p class="text-muted p-4">Tambahkan instrumen untuk mulai mengelola pertanyaan.</p>@endif
     </section>
 </div>

@@ -6,6 +6,7 @@ use App\Models\AssessmentPeriod;
 use App\Models\Department;
 use App\Models\WorkUnit;
 use App\Services\IdentityPhoto;
+use App\Services\OpdScope;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -13,10 +14,12 @@ use Illuminate\Validation\ValidationException;
 
 class WorkUnitController extends Controller
 {
-    public function index(Request $request)
+    public function index(Request $request, OpdScope $scope)
     {
         $request->validate(['unit' => 'nullable|integer|exists:work_units,id']);
-        $units = WorkUnit::with('departments')->orderBy('name')->get();
+        // Admin OPD hanya melihat unitnya sendiri untuk mengelola subunit/bidang.
+        $units = WorkUnit::with('departments')->when($scope->lockedUnitId(), fn ($q, $id) => $q->whereKey($id))->orderBy('name')->get();
+        abort_if($request->filled('unit') && ! $units->contains('id', (int) $request->unit), 403);
         $selectedUnit = $request->filled('unit') ? $units->firstWhere('id', (int) $request->unit) : $units->first();
 
         return view('admin.units.index', compact('units', 'selectedUnit'));
@@ -62,8 +65,9 @@ class WorkUnitController extends Controller
         return to_route('admin.units.index', ['unit' => $unit->id])->with('success', 'Perangkat daerah berhasil disimpan.');
     }
 
-    public function department(Request $request, WorkUnit $unit)
+    public function department(Request $request, WorkUnit $unit, OpdScope $scope)
     {
+        $scope->authorizeUnit($unit->id);
         $data = $request->validate(['id' => 'nullable|integer', 'code' => ['required', 'regex:/^[A-Z0-9_-]+$/', 'max:40', Rule::unique('departments')->where('work_unit_id', $unit->id)->ignore($request->id)], 'name' => 'required|string|max:150', 'is_active' => 'required|boolean']);
         DB::transaction(function () use ($data, $unit) {
             WorkUnit::orderBy('id')->lockForUpdate()->get();

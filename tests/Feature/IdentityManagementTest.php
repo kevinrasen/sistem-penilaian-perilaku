@@ -95,7 +95,7 @@ class IdentityManagementTest extends TestCase
         $this->assertCount(0, Storage::disk('local')->allFiles());
     }
 
-    public function test_creation_with_photo_and_local_admin_cannot_manage_identity(): void
+    public function test_creation_with_photo_and_local_admin_is_limited_to_own_unit(): void
     {
         $this->actingAs($this->super)->post(route('admin.employees.store'), [...$this->employeeData(), 'email' => 'new@example.test', 'password' => 'password123', 'password_confirmation' => 'password123', 'photo' => UploadedFile::fake()->image('employee.png')])->assertSessionHasNoErrors();
         Storage::disk('local')->assertExists(User::where('email', 'new@example.test')->firstOrFail()->photo_path);
@@ -103,7 +103,9 @@ class IdentityManagementTest extends TestCase
         Storage::disk('local')->assertExists(WorkUnit::where('code', 'NEW')->firstOrFail()->logo_path);
         $role = Role::create(['code' => 'opd_admin', 'name' => 'Admin OPD', 'level' => 0]);
         $admin = User::factory()->create(['role_id' => $role->id, 'work_unit_id' => $this->unit->id]);
-        $this->actingAs($admin)->put(route('admin.employees.update', $this->staff), [...$this->employeeData(), 'photo' => UploadedFile::fake()->image('blocked.jpg')])->assertForbidden();
+        $this->actingAs($admin)->put(route('admin.employees.update', $this->staff), [...$this->employeeData(), 'photo' => UploadedFile::fake()->image('own.jpg')])->assertSessionHasNoErrors();
+        $outsider = User::factory()->create(['role_id' => $role->id, 'work_unit_id' => WorkUnit::where('code', 'NEW')->value('id')]);
+        $this->actingAs($outsider)->put(route('admin.employees.update', $this->staff), [...$this->employeeData(), 'photo' => UploadedFile::fake()->image('blocked.jpg')])->assertForbidden();
         $this->put(route('admin.units.update', $this->unit), [...$this->unitData(), 'photo' => UploadedFile::fake()->image('blocked.jpg')])->assertForbidden();
     }
 

@@ -33,8 +33,9 @@ class MonitoringController extends Controller
         return view('admin.monitoring', compact('periods', 'period', 'allTasks', 'scopedTasks', 'groups', 'departments', 'units'));
     }
 
-    public function remind(Request $request, AssessmentPeriod $period, PeriodWorkflow $workflow)
+    public function remind(Request $request, AssessmentPeriod $period, PeriodWorkflow $workflow, OpdScope $scope)
     {
+        $scope->authorizeUnit($period->work_unit_id);
         DB::transaction(function () use ($period, $workflow) {
             $period = AssessmentPeriod::whereKey($period->id)->lockForUpdate()->firstOrFail();
             abort_unless($period->acceptsSubmissions(), 422);

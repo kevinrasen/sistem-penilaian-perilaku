@@ -1,0 +1,94 @@
+# Revisi Sinkronisasi Website ↔ Draft Skripsi
+
+Sumber audit: draft laporan skripsi (128 hlm.), dicocokkan dengan kode pada 2026-12-11.
+
+**Lingkup skripsi:** hanya Diskominfostandi. Super Admin dan BKPSDM **tidak** masuk skripsi, tetapi tetap ada di sistem utama.
+
+Centang `[x]` setiap butir yang sudah selesai.
+
+---
+
+## 0. Keputusan yang belum diambil
+
+Diputuskan 2026-12-16.
+
+- [x] **Hak Admin OPD di sistem utama:** Admin OPD mengelola pegawai, periode, dan instrumen untuk unitnya sendiri secara permanen (bukan mode khusus). Super Admin tetap bisa mengelola semuanya.
+- [x] **Aktor Pimpinan = Kadis:** tetap menilai seperti biasa, ditambah akses baca-saja ke dashboard evaluasi dan laporan.
+
+---
+
+## 1. Revisi website
+
+Diurutkan berdasarkan prioritas.
+
+- [x] **W1. Admin OPD mengelola data sendiri.** Pindahkan route pegawai, import, periode, instrumen, dan pengingat dari grup `EnsureSuperAdmin` ke grup Admin, dibatasi ke unitnya lewat `OpdScope`. Kelola unit kerja/OPD tetap khusus Super Admin. *(UC-03, 04, 06, 07)*
+  - Selesai 2026-12-16. Admin OPD juga bisa mengelola bidang/subunit di unitnya (menu "Bidang / Subunit"), sesuai D1.
+  - Instrumen umum (berlaku semua OPD) hanya bisa dilihat Admin OPD, tidak bisa diubah.
+  - Admin tidak bisa memberi peran Super Admin, memindahkan pegawai ke OPD lain, atau menonaktifkan/mengubah perannya sendiri.
+  - Test: `test_local_admin_manages_only_own_unit` (114 test lulus).
+- [ ] **W2. Akses Pimpinan.** Pimpinan dapat membuka dashboard evaluasi dan laporan secara baca-saja, tanpa melihat identitas penilai. *(UC-02, UC-10)*
+- [ ] **W3. Riwayat penilaian.** Halaman berisi kiriman milik pegawai sendiri (periode, target, status, waktu kirim), tanpa tombol ubah. Saat ini `AssessmentController::history()` masih mengalihkan dengan pesan "belum tersedia". *(UC-09)*
+- [ ] **W4. Log aktivitas.** Buat tabel `activity_logs`, catat aksi penting (login, CRUD pegawai/periode/instrumen, kirim penilaian, ekspor), lalu sediakan halaman baca untuk Admin. Log tidak boleh memuat skor individual atau identitas penilai. *(UC-11)*
+- [ ] **W5 (opsional). Ekspor Excel (.xlsx)** sebagai tambahan di samping CSV dan cetak. *(UC-10)*
+- [ ] **W6. Data demo khusus skripsi.** Seeder yang hanya berisi Diskominfostandi, untuk screenshot BAB 4.
+
+---
+
+## 2. Revisi draft skripsi
+
+### BAB 4.3: Rancangan
+
+- [ ] **D1. UC-05 Kelola Relasi Jenjang.** Ubah agar sesuai kode: target **dihitung otomatis** dari level jabatan (Kadis/Kabid/Staff) dan bidang. Selisih maksimal satu level, satu bidang, kecuali Kadis yang lintas bidang. Admin cukup mengelola data jabatan dan bidang. Hapus kalimat "hubungan setingkat tidak ditentukan melalui asumsi sistem". Perbarui juga narasi (Tabel 4.7), activity diagram (Gbr 4.8), dan sequence diagram (Gbr 4.20).
+- [ ] **D2. UC-03 + UC-04.** Gabungkan, atau jelaskan bahwa akun pengguna dibuat bersamaan dengan data pegawai.
+- [ ] **D3. Use case baru:** *Import Data Pegawai* (`<<extend>>` Kelola Data Pegawai) dan *Monitoring Progres & Kirim Pengingat* (`<<extend>>` Kelola Periode). Tambahkan narasi, activity diagram, dan sequence diagram untuk masing-masing.
+- [ ] **D4. Tabel 4.2 Aktor.** Sesuaikan hak Admin dan Pimpinan dengan hasil keputusan di bagian 0.
+- [ ] **D5. PDM, CDM, dan class diagram** (Gbr 4.28–4.30). Lihat tabel perbedaan di bagian 3.
+
+### BAB 4.4 – 4.6: Implementasi dan pengujian
+
+- [ ] **D6. 4.4 Perancangan antarmuka.** Ganti spesifikasi usulan dengan screenshot aktual.
+- [ ] **D7. 4.5.1 Lingkungan.** Isi bagian yang masih *[BUKTI DIPERLUKAN]*: Laravel 11, PHP 8.2, MySQL, dan daftar dependensi dari `composer.json`.
+- [ ] **D8. 4.5.2 Implementasi.** Cocokkan setiap UC dengan controller/halaman beserta screenshot-nya.
+- [ ] **D9. 4.5.3 Iterasi.** Gunakan riwayat commit dan dokumen di `docs/` (audit, evaluasi) sebagai bukti iterasi Agile.
+- [ ] **D10. 4.6.1 Black Box.** Jalankan BB-01 s.d. BB-22 dan isi hasil aktual. Test otomatis di `tests/Feature` bisa menjadi bukti pendukung.
+- [ ] **D11. Fitur tambahan yang belum ditulis:** snapshot nama/bidang saat penilaian, interpretasi hasil, profil dan foto pegawai, pembatasan percobaan login, dan perlindungan CSV injection. Pilih mana yang layak masuk 4.5.
+- [ ] **D12. BAB 1.3 Batasan Masalah.** Tegaskan bahwa sistem diterapkan di satu instansi, yaitu Diskominfostandi.
+
+---
+
+## 3. Referensi
+
+### Status per use case
+
+| UC | Use case | Status | Catatan | Butir revisi |
+|---|---|---|---|---|
+| 01 | Login | ✅ | Ada pembatasan percobaan login dan penolakan akun nonaktif | — |
+| 02 | Dashboard | 🟡 | Pimpinan belum mendapat ringkasan evaluasi | W2 |
+| 03 | Kelola pengguna | 🟡 | Menyatu dengan data pegawai; khusus Super Admin | W1, D2 |
+| 04 | Kelola data pegawai | 🔴 | Hanya Super Admin; import Excel belum ditulis di draft | W1, D3 |
+| 05 | Kelola relasi jenjang | 🟡 | Otomatis, bukan input manual | D1 |
+| 06 | Kelola periode | ✅/🔴 | Fitur lengkap, akses khusus Super Admin | W1 |
+| 07 | Kelola instrumen | ✅/🔴 | Fitur lengkap dengan versi, akses khusus Super Admin | W1 |
+| 08 | Isi penilaian | ✅ | Validasi jenjang/periode, tolak kiriman ganda, kiriman terkunci | — |
+| 09 | Riwayat penilaian | 🔴 | Belum dibangun | W3 |
+| 10 | Lihat & ekspor laporan | 🟡 | Hanya Admin; tersedia CSV dan cetak | W2, W5 |
+| 11 | Log aktivitas | 🔴 | Belum ada | W4 |
+| 12 | Logout | ✅ | — | — |
+
+Legenda: ✅ cocok · 🟡 berbeda · 🔴 belum ada / akses salah.
+
+**Di luar lingkup skripsi (tidak perlu ditulis):** role Super Admin BKPSDM, kelola unit kerja/OPD, filter lintas OPD, kode instansi, dan perintah `CreateBkpsdm`.
+
+### Perbedaan PDM draft vs skema aktual
+
+| Draft | Website |
+|---|---|
+| `users` dan `pegawai` terpisah | Satu tabel `users` (NIP, role, bidang, status aktif) |
+| `pegawai.unit_kerja` berupa teks | Tabel `departments` (bidang) |
+| `relasi_jenjang` | Tidak ada; diganti `assessment_tasks` yang dibuat otomatis per periode |
+| `instrumen.versi` berupa kolom | Tabel `instruments` + `instrument_versions` (skala, label skor, batas kategori, pengali konversi) |
+| `aspek.skor_min` / `skor_max` | Skala disimpan di tingkat versi instrumen |
+| `penilaian.status`, `dikirim_at` | Tidak ada kolom status; baris yang ada berarti terkirim, waktunya dari `created_at` |
+| — | `assessment_period_user` (peserta periode) |
+| `log_aktivitas` | Belum ada (lihat W4) |
+| — | `work_units`: tulis dengan catatan "berisi satu instansi", atau hilangkan dari diagram |

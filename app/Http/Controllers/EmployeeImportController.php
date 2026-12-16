@@ -7,6 +7,7 @@ use App\Models\Role;
 use App\Models\User;
 use App\Models\WorkUnit;
 use App\Services\EmployeeWriter;
+use App\Services\OpdScope;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -27,7 +28,7 @@ class EmployeeImportController extends Controller
         $preview = $request->session()->get('employee_import');
 
         return view('admin.employees.import', [
-            'units' => WorkUnit::where('is_active', true)->get(), 'preview' => $preview,
+            'units' => WorkUnit::where('is_active', true)->when(app(OpdScope::class)->lockedUnitId(), fn ($q, $id) => $q->whereKey($id))->get(), 'preview' => $preview,
             'previewUnit' => $preview ? WorkUnit::find($preview['unit']) : null,
             'previewExpired' => $preview && $preview['expires'] < now()->timestamp,
         ]);
@@ -42,6 +43,7 @@ class EmployeeImportController extends Controller
     {
         $request->session()->forget('employee_import');
         $request->validate(['unit' => 'required|exists:work_units,id', 'mode' => 'required|in:create,update', 'file' => 'required|file|max:2048']);
+        app(OpdScope::class)->authorizeUnit((int) $request->unit);
         if (strtolower($request->file('file')->getClientOriginalExtension()) !== 'xlsx') {
             throw ValidationException::withMessages(['file' => 'Gunakan file .xlsx.']);
         }
@@ -151,6 +153,7 @@ class EmployeeImportController extends Controller
     {
         $preview = $request->session()->get('employee_import');
         abort_unless($preview && $preview['actor'] === $request->user()->id && hash_equals($preview['token'], (string) $request->token), 419);
+        app(OpdScope::class)->authorizeUnit($preview['unit']);
         if ($preview['expires'] < now()->timestamp) {
             $request->session()->forget('employee_import');
 
@@ -176,6 +179,6 @@ class EmployeeImportController extends Controller
         }, 3);
         $request->session()->forget('employee_import');
 
-        return to_route('admin.employees.index')->with('success', 'Impor selesai. Akun baru nonaktif sampai password awal ditetapkan BKPSDM.');
+        return to_route('admin.employees.index')->with('success', 'Impor selesai. Akun baru nonaktif sampai password awal ditetapkan admin.');
     }
 }
