@@ -8,11 +8,42 @@ use Tests\TestCase;
 
 class VisualizationProfileTest extends TestCase
 {
-    private function build(array $selected, ?array $period = null): array
+    private function build(array $selected, ?array $period = null, bool $compare = false): array
     {
         return (new VisualizationProfile)->build(collect($selected), collect($period ?? $selected),
             collect([(object) ['id' => 1, 'name' => 'Integritas'], (object) ['id' => 2, 'name' => 'Disiplin']]),
-            new InstrumentVersion(['scale_min' => 1, 'scale_max' => 10, 'low_boundary' => 6, 'high_boundary' => 8]));
+            new InstrumentVersion(['scale_min' => 1, 'scale_max' => 10, 'low_boundary' => 6, 'high_boundary' => 8]), $compare);
+    }
+
+    public function test_compare_mode_ranks_aspects_by_difference_from_period(): void
+    {
+        // Pegawai: Integritas 9, Disiplin 7. Periode: Integritas 9.5, Disiplin 5.
+        $selected = ['report_scores' => [8], 'recommendation_yes' => 0, 'excluded_count' => 0,
+            'aspects' => [['id' => 1, 'scores' => [9]], ['id' => 2, 'scores' => [7]]]];
+        $other = ['report_scores' => [6], 'recommendation_yes' => 0, 'excluded_count' => 0,
+            'aspects' => [['id' => 1, 'scores' => [10]], ['id' => 2, 'scores' => [3]]]];
+
+        $plain = $this->build([$selected], [$selected, $other]);
+        $this->assertSame(['Integritas'], $plain['highest']);
+        $this->assertFalse($plain['small_difference']);
+
+        $compared = $this->build([$selected], [$selected, $other], true);
+        $this->assertSame(['Disiplin'], $compared['highest']);
+        $this->assertSame(['Integritas'], $compared['lowest']);
+        $this->assertEquals(2, $compared['highest_detail'][0]['delta']);
+        $this->assertEquals(-0.5, $compared['profile']['aspects'][0]['delta']);
+        $this->assertEquals(9.5, $compared['profile']['aspects'][0]['benchmark']);
+    }
+
+    public function test_small_spread_is_flagged_and_answers_are_banded_by_instrument_boundaries(): void
+    {
+        $summary = ['report_scores' => [7], 'recommendation_yes' => 0, 'excluded_count' => 0,
+            'aspects' => [['id' => 1, 'scores' => [5, 6, 8, 8]], ['id' => 2, 'scores' => [7, 7, 7, 6.6]]]];
+        $result = $this->build([$summary]);
+        $this->assertFalse($result['balanced']);
+        $this->assertTrue($result['small_difference']);
+        $this->assertSame(['low' => 1, 'middle' => 1, 'high' => 2], $result['profile']['aspects'][0]['bands']);
+        $this->assertSame(['low' => 0, 'middle' => 4, 'high' => 0], $result['profile']['aspects'][1]['bands']);
     }
 
     private function summary(array $scores, int $yes = 0, int $excluded = 0): array

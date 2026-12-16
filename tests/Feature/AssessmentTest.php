@@ -97,6 +97,30 @@ class AssessmentTest extends TestCase
             });
     }
 
+    public function test_visualization_uses_radar_only_for_one_employee_and_ranks_employees_otherwise(): void
+    {
+        $target = $this->employee();
+        $other = $this->employee(3, 2);
+        $ids = Aspect::pluck('id')->all();
+        $this->report($target, [$ids[0] => 9] + array_fill_keys($ids, 7));
+        $this->report($other, array_fill_keys($ids, 4));
+        $admin = $this->employee(0, null);
+
+        $overall = $this->actingAs($admin)->get(route('admin.visualizations'))->assertOk()
+            ->assertDontSee('id="employee-radar-chart"', false)->assertDontSee('Spider Chart Kompetensi Perilaku')
+            ->assertSee('id="aspect-bands"', false)->assertSee('data-aspect-band="'.$ids[0].'"', false)
+            ->assertSee('id="employee-ranking"', false)->assertDontSee('data-aspect-delta', false)
+            ->assertSee('50% rendah');
+
+        $this->get(route('admin.visualizations', ['employee' => $target->id]))->assertOk()
+            ->assertSee('id="employee-radar-chart"', false)->assertSee('id="aspect-bands"', false)
+            ->assertDontSee('id="employee-ranking"', false)
+            ->assertSee('data-aspect-delta', false)->assertSee('Selisih')
+            ->assertSee('PALING DI ATAS RATA-RATA PERIODE')
+            ->assertSee(Aspect::find($ids[0])->name.' 9,00 (+2,50 dari rata-rata periode)')
+            ->assertViewHas('visualization', fn ($data) => $data['compare'] && $data['highest'] === [Aspect::find($ids[0])->name]);
+    }
+
     public function test_zero_scale_starts_unselected_and_preserves_an_explicit_zero_after_validation(): void
     {
         $user = $this->employee();
@@ -270,16 +294,16 @@ class AssessmentTest extends TestCase
     {
         $this->actingAs($this->employee(0, null));
         $this->get(route('dashboard'))->assertOk()->assertViewIs('dashboard.admin')
-            ->assertDontSee('id="employee-bubble-chart"', false)
+            ->assertDontSee('id="employee-ranking"', false)
             ->assertDontSee('id="assessment-summary"', false)
             ->assertDontSee('id="assessment-reports"', false);
         $this->get(route('admin.visualizations'))->assertOk()->assertViewIs('admin.visualizations')
-            ->assertSee('id="employee-bubble-chart"', false)
+            ->assertSee('id="employee-ranking"', false)
             ->assertDontSee('id="assessment-summary"', false)
             ->assertDontSee('id="assessment-reports"', false);
         $this->get(route('admin.summary'))->assertOk()->assertViewIs('admin.summary')
             ->assertSee('id="assessment-summary"', false)
-            ->assertDontSee('id="employee-bubble-chart"', false);
+            ->assertDontSee('id="employee-ranking"', false);
         $this->get(route('admin.summary', ['tab' => 'reports']))->assertOk()->assertViewIs('admin.summary')
             ->assertSee('id="assessment-summary"', false)
             ->assertDontSee('name="tab"', false)->assertDontSee('reports-tabs');

@@ -1,5 +1,7 @@
-export function radarConfiguration(profile, benchmark, scale) {
-    const isRadar = profile.aspects.length >= 3;
+// compact: layar sempit memakai batang horizontal karena label radar tidak terbaca.
+export function radarConfiguration(profile, benchmark, scale, { compact = false } = {}) {
+    const isRadar = profile.aspects.length >= 3 && !compact;
+    const horizontal = !isRadar && compact;
     return {
         type: isRadar ? 'radar' : 'bar',
         data: {
@@ -11,7 +13,8 @@ export function radarConfiguration(profile, benchmark, scale) {
         },
         options: {
             responsive: true, maintainAspectRatio: false, animation: false,
-            scales: isRadar ? { r: { min: scale.min, max: scale.max, ticks: { maxTicksLimit: 6, color: '#596579', backdropColor: 'transparent' }, grid: { color: '#dce2ec' }, angleLines: { color: '#dce2ec' }, pointLabels: { color: '#344059', display: profile.aspects.length <= 12, callback: label => label.length > 32 ? label.slice(0, 29) + '...' : label } } } : { y: { min: scale.min, max: scale.max } },
+            scales: isRadar ? { r: { min: scale.min, max: scale.max, ticks: { maxTicksLimit: 6, color: '#596579', backdropColor: 'transparent' }, grid: { color: '#dce2ec' }, angleLines: { color: '#dce2ec' }, pointLabels: { color: '#344059', display: profile.aspects.length <= 12, callback: label => label.length > 32 ? label.slice(0, 29) + '...' : label } } } : horizontal ? { x: { min: scale.min, max: scale.max }, y: { ticks: { autoSkip: false, callback(value) { const label = this.getLabelForValue(value); return label.length > 22 ? label.slice(0, 19) + '...' : label; } } } } : { y: { min: scale.min, max: scale.max } },
+            ...(horizontal ? { indexAxis: 'y' } : {}),
             plugins: { legend: { position: 'bottom', labels: { color: '#596579', padding: 20, boxWidth: 20, boxHeight: 2 } } },
         },
     };

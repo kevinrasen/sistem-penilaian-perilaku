@@ -53,7 +53,7 @@ class AssessmentController extends Controller
         if ($page === 'admin.visualizations') {
             $periodReports = Assessment::with(['evaluatee', 'details'])->where('assessment_period_id', $data['selectedPeriod']?->id ?? 0)->get();
             $periodSummaries = $calculator->summarize($periodReports, $data['aspects'], $data['version']);
-            $data['visualization'] = app(VisualizationProfile::class)->build($data['summaries'], $periodSummaries, $data['aspects'], $data['version']);
+            $data['visualization'] = app(VisualizationProfile::class)->build($data['summaries'], $periodSummaries, $data['aspects'], $data['version'], (bool) ($data['selectedEmployee'] || request()->filled('department')));
         }
 
         return view($page, $data);

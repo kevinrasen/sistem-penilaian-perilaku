@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { employeeMetrics, bubbleRadius, scoreBand, questionDistributions } from '../../resources/js/dashboard-metrics.js';
+import { employeeMetrics, rankEmployees, scalePosition, scoreBand, questionDistributions } from '../../resources/js/dashboard-metrics.js';
 
 test('score colors preserve the exact 6 and 8 boundaries', () => {
     assert.deepEqual([1, 5, 5.9, 6, 7, 7.9, 8, 10].map(score => scoreBand(score)), [0, 0, 0, 1, 1, 1, 2, 2]);
@@ -48,8 +48,19 @@ test('changing exploration threshold recalculates counts and excludes empty data
     assert.equal(employeeMetrics(employees, 7)[0].lowCount, 2);
 });
 
-test('four times as many low reports yields four times the bubble area', () => {
-    assert.equal(bubbleRadius(4, 4) ** 2 / bubbleRadius(1, 4) ** 2, 4);
-    assert.equal(bubbleRadius(0, 4), 5);
-    assert.equal(bubbleRadius(0, 0), 5);
+test('ranking puts the lowest average first and breaks ties by low reports then name', () => {
+    const ranked = rankEmployees([
+        { name: 'Citra', average: 7, lowCount: 0 },
+        { name: 'Budi', average: 6, lowCount: 1 },
+        { name: 'Andi', average: 6, lowCount: 1 },
+        { name: 'Dewi', average: 6, lowCount: 3 },
+    ]);
+    assert.deepEqual(ranked.map(e => e.name), ['Dewi', 'Andi', 'Budi', 'Citra']);
+});
+
+test('bar position follows the instrument scale and is clamped', () => {
+    const scale = { min: 1, max: 10 };
+    assert.equal(scalePosition(1, scale), 0);
+    assert.equal(scalePosition(5.5, scale), 50);
+    assert.equal(scalePosition(12, scale), 100);
 });

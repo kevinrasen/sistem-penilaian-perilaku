@@ -37,7 +37,12 @@ export function employeeMetrics(employees, threshold = DEFAULT_THRESHOLD) {
     });
 }
 
-// Chart.js takes a radius in pixels; square root keeps bubble area proportional.
-export function bubbleRadius(count, maxCount, maxRadius = 36) {
-    return count > 0 && maxCount > 0 ? maxRadius * Math.sqrt(count / maxCount) : 5;
+// Urutan daftar pegawai: rata-rata terendah dulu agar yang perlu dibahas berada di atas.
+export function rankEmployees(metrics) {
+    return [...metrics].sort((a, b) => a.average - b.average || b.lowCount - a.lowCount || a.name.localeCompare(b.name));
+}
+
+// Lebar batang sebagai persen dari rentang skala instrumen (bukan dari nol).
+export function scalePosition(value, scale) {
+    return Math.min(100, Math.max(0, (value - scale.min) / (scale.max - scale.min) * 100));
 }
