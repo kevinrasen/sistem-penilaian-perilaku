@@ -21,16 +21,14 @@
         <nav class="sidebar-nav" aria-label="Navigasi utama">
             <span class="sidebar-section">Utama</span>
             <a class="sidebar-link {{ request()->routeIs('dashboard') ? 'active' : '' }}" href="{{ route('dashboard') }}"><i class="bi bi-grid"></i><span>Dashboard</span></a>
-            @if(auth()->user()->isSuperAdmin())
-                <a class="sidebar-link {{ request()->routeIs('admin.units.*') ? 'active' : '' }}" href="{{ route('admin.units.index') }}"><i class="bi bi-buildings"></i><span>Perangkat Daerah</span></a>
+            @if(auth()->user()->isMonitor())
+                <a class="sidebar-link {{ request()->routeIs('admin.units.*') ? 'active' : '' }}" href="{{ route('admin.units.index') }}"><i class="bi bi-buildings"></i><span>{{ auth()->user()->isSuperAdmin() ? 'Perangkat Daerah' : 'Bidang / Subunit' }}</span></a>
                 <a class="sidebar-link {{ request()->routeIs('admin.employees.*') ? 'active' : '' }}" href="{{ route('admin.employees.index') }}"><i class="bi bi-people"></i><span>Manajemen Pegawai</span></a>
             @endif
             <span class="sidebar-section">Penilaian</span>
             @if(auth()->user()->isMonitor())
-                @if(auth()->user()->isSuperAdmin())
-                    <a class="sidebar-link {{ request()->routeIs('admin.instruments.*') ? 'active' : '' }}" href="{{ route('admin.instruments.index') }}"><i class="bi bi-journal-text"></i><span>Manajemen Instrumen</span></a>
-                    <a class="sidebar-link {{ request()->routeIs('admin.periods.*') ? 'active' : '' }}" href="{{ route('admin.periods.index') }}"><i class="bi bi-calendar-range"></i><span>Periode Penilaian</span></a>
-                @endif
+                <a class="sidebar-link {{ request()->routeIs('admin.instruments.*') ? 'active' : '' }}" href="{{ route('admin.instruments.index') }}"><i class="bi bi-journal-text"></i><span>Manajemen Instrumen</span></a>
+                <a class="sidebar-link {{ request()->routeIs('admin.periods.*') ? 'active' : '' }}" href="{{ route('admin.periods.index') }}"><i class="bi bi-calendar-range"></i><span>Periode Penilaian</span></a>
                 <a class="sidebar-link {{ request()->routeIs('admin.monitoring') ? 'active' : '' }}" href="{{ route('admin.monitoring') }}"><i class="bi bi-list-check"></i><span>Monitoring Penilaian</span></a>
                 <span class="sidebar-section">Hasil</span>
                 <a class="sidebar-link {{ request()->routeIs('admin.visualizations') ? 'active' : '' }}" href="{{ route('admin.visualizations') }}"><i class="bi bi-bar-chart"></i><span>Visualisasi Penilaian</span></a>

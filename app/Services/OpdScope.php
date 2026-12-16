@@ -4,6 +4,8 @@ namespace App\Services;
 
 use App\Models\AssessmentPeriod;
 use App\Models\Department;
+use App\Models\Instrument;
+use App\Models\User;
 use App\Models\WorkUnit;
 use Illuminate\Http\Request;
 
@@ -24,6 +26,25 @@ class OpdScope
     public function authorizeUnit(?int $id): void
     {
         abort_unless(auth()->user()->isSuperAdmin() || ($id && auth()->user()->work_unit_id === $id), 403);
+    }
+
+    /** Unit kerja yang dikunci untuk aktor; null berarti Super Admin (semua unit). */
+    public function lockedUnitId(): ?int
+    {
+        $actor = auth()->user();
+
+        return $actor->isSuperAdmin() ? null : $actor->work_unit_id;
+    }
+
+    public function authorizeEmployee(User $employee): void
+    {
+        $actor = auth()->user();
+        abort_unless($actor->isSuperAdmin() || (! $employee->isSuperAdmin() && $actor->work_unit_id && $employee->work_unit_id === $actor->work_unit_id), 403);
+    }
+
+    public function authorizeInstrument(Instrument $instrument): void
+    {
+        abort_unless(auth()->user()->canManageInstrument($instrument), 403);
     }
 
     public function units()

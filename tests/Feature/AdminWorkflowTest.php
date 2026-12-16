@@ -7,6 +7,7 @@ use App\Models\AssessmentPeriod;
 use App\Models\Department;
 use App\Models\Role;
 use App\Models\User;
+use App\Models\WorkUnit;
 use App\Services\PeriodWorkflow;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -82,9 +83,12 @@ class AdminWorkflowTest extends TestCase
         $this->putJson(route('admin.periods.update', $period), [...$data, 'starts_on' => now('Asia/Jakarta')->addDay()->toDateString()])->assertUnprocessable();
         $this->putJson(route('admin.periods.update', $period), [...$data, 'ends_on' => now('Asia/Jakarta')->subDays(2)->toDateString()])->assertUnprocessable();
         $this->actingAs($this->staff)->put(route('admin.periods.update', $period), $data)->assertForbidden();
-        $local = User::factory()->create(['role_id' => Role::where('code', 'opd_admin')->value('id')]);
-        $this->actingAs($local)->get(route('admin.periods.edit', $period))->assertForbidden();
+        $otherUnit = WorkUnit::create(['code' => 'LAIN', 'name' => 'OPD Lain', 'is_active' => true]);
+        $outsider = User::factory()->create(['role_id' => Role::where('code', 'opd_admin')->value('id'), 'work_unit_id' => $otherUnit->id]);
+        $this->actingAs($outsider)->get(route('admin.periods.edit', $period))->assertForbidden();
         $this->put(route('admin.periods.update', $period), $data)->assertForbidden();
+        $local = User::factory()->create(['role_id' => Role::where('code', 'opd_admin')->value('id'), 'work_unit_id' => $period->work_unit_id]);
+        $this->actingAs($local)->get(route('admin.periods.edit', $period))->assertOk();
     }
 
     public function test_closed_period_can_be_rescheduled_but_archive_remains_immutable(): void

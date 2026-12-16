@@ -80,6 +80,12 @@ class User extends Authenticatable
         return $this->isSuperAdmin() || $this->role?->code === 'opd_admin';
     }
 
+    /** Instrumen lintas OPD hanya dikelola Super Admin; Admin OPD mengelola instrumen unitnya sendiri. */
+    public function canManageInstrument(Instrument $instrument): bool
+    {
+        return $this->isSuperAdmin() || ($this->isMonitor() && $this->work_unit_id && $instrument->work_unit_id === $this->work_unit_id);
+    }
+
     public function canViewProfile(User $target): bool
     {
         return $this->is($target) || $this->isSuperAdmin() || ($this->isMonitor() && $this->work_unit_id && $this->work_unit_id === $target->work_unit_id) || $this->canEvaluate($target);

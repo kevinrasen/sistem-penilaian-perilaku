@@ -7,7 +7,7 @@
 </div>
 <x-form-errors />
 <form method="GET" class="period-toolbar">
-    <div><label for="period-unit" class="form-label">Perangkat Daerah</label><select id="period-unit" name="unit" class="form-select"><option value="">Semua OPD</option>@foreach($units as $unit)<option value="{{ $unit->id }}" @selected(request('unit') == $unit->id)>{{ $unit->name }}</option>@endforeach</select></div>
+    @if(auth()->user()->isSuperAdmin())<div><label for="period-unit" class="form-label">Perangkat Daerah</label><select id="period-unit" name="unit" class="form-select"><option value="">Semua OPD</option>@foreach($units as $unit)<option value="{{ $unit->id }}" @selected(request('unit') == $unit->id)>{{ $unit->name }}</option>@endforeach</select></div>@endif
     <button class="btn btn-outline-secondary"><i class="bi bi-funnel me-2"></i>Terapkan</button>
 </form>
 <div class="period-grid">

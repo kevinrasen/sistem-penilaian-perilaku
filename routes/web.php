@@ -28,8 +28,9 @@ Route::middleware(['auth', EnsureActiveUser::class])->group(function () {
         Route::get('/summary', [AssessmentController::class, 'adminPage'])->name('summary');
         Route::get('/reports', [AssessmentController::class, 'adminPage'])->name('reports');
         Route::get('/summary/export', [AssessmentController::class, 'export'])->name('summary.export');
-    });
-    Route::middleware(EnsureSuperAdmin::class)->prefix('admin')->name('admin.')->group(function () {
+
+        // Admin OPD mengelola data unitnya sendiri; Super Admin mengelola semua unit.
+        // Pembatasan unit dilakukan di controller melalui OpdScope.
         Route::get('/employees/import', [EmployeeImportController::class, 'index'])->name('employees.import');
         Route::get('/employees/template', [EmployeeImportController::class, 'template'])->name('employees.template');
         Route::post('/employees/import/preview', [EmployeeImportController::class, 'preview'])->name('employees.preview');
@@ -40,10 +41,6 @@ Route::middleware(['auth', EnsureActiveUser::class])->group(function () {
         Route::get('/employees/{user}/edit', [EmployeeController::class, 'edit'])->name('employees.edit');
         Route::put('/employees/{user}', [EmployeeController::class, 'update'])->name('employees.update');
         Route::get('/units', [WorkUnitController::class, 'index'])->name('units.index');
-        Route::get('/units/create', [WorkUnitController::class, 'create'])->name('units.create');
-        Route::post('/units', [WorkUnitController::class, 'store'])->name('units.store');
-        Route::get('/units/{unit}/edit', [WorkUnitController::class, 'edit'])->name('units.edit');
-        Route::put('/units/{unit}', [WorkUnitController::class, 'update'])->name('units.update');
         Route::post('/units/{unit}/departments', [WorkUnitController::class, 'department'])->name('units.department');
         Route::get('/instruments', [InstrumentController::class, 'index'])->name('instruments.index');
         Route::get('/instruments/create', [InstrumentController::class, 'create'])->name('instruments.create');
@@ -61,6 +58,12 @@ Route::middleware(['auth', EnsureActiveUser::class])->group(function () {
         Route::put('/periods/{period}', [PeriodController::class, 'update'])->name('periods.update');
         Route::patch('/periods/{period}/status', [PeriodController::class, 'transition'])->name('periods.transition');
         Route::post('/monitoring/{period}/remind', [MonitoringController::class, 'remind'])->name('monitoring.remind');
+    });
+    Route::middleware(EnsureSuperAdmin::class)->prefix('admin')->name('admin.')->group(function () {
+        Route::get('/units/create', [WorkUnitController::class, 'create'])->name('units.create');
+        Route::post('/units', [WorkUnitController::class, 'store'])->name('units.store');
+        Route::get('/units/{unit}/edit', [WorkUnitController::class, 'edit'])->name('units.edit');
+        Route::put('/units/{unit}', [WorkUnitController::class, 'update'])->name('units.update');
     });
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');

@@ -105,21 +105,25 @@ class PrdImplementationTest extends TestCase
         $this->get(route('admin.instruments.create'))->assertOk()->assertDontSee('name="low_boundary"', false)->assertDontSee('name="high_boundary"', false);
         $this->get(route('admin.instruments.edit', $version))->assertForbidden();
         $this->get(route('admin.instruments.index', ['instrument' => $instrument->id, 'version' => 999999]))->assertOk();
-        $this->actingAs($this->admin)->get(route('admin.instruments.index', $query))->assertForbidden();
+        // Instrumen umum terlihat oleh Admin OPD, tetapi tanpa aksi pengelolaan.
+        $this->actingAs($this->admin)->get(route('admin.instruments.index', $query))->assertOk()->assertSee('dikelola BKPSDM')
+            ->assertDontSee('Nonaktifkan untuk Periode Baru')->assertDontSee('Nonaktifkan Template');
+        $this->post(route('admin.instruments.retire', $version))->assertForbidden();
     }
 
-    public function test_super_admin_management_pages_render_and_local_admin_is_read_only(): void
+    public function test_management_pages_render_and_local_admin_cannot_manage_opd_itself(): void
     {
-        $routes = ['admin.units.index', 'admin.units.create', 'admin.instruments.index', 'admin.instruments.create',
+        $routes = ['admin.units.index', 'admin.instruments.index', 'admin.instruments.create',
             'admin.employees.index', 'admin.employees.create', 'admin.employees.import', 'admin.periods.index', 'admin.periods.create'];
         foreach ($routes as $route) {
             $this->actingAs($this->super)->get(route($route))->assertOk();
-            $this->actingAs($this->admin)->get(route($route))->assertForbidden();
+            $this->actingAs($this->admin)->get(route($route))->assertOk();
         }
-        foreach (['admin.units.store', 'admin.instruments.store', 'admin.employees.store', 'admin.periods.store', 'admin.employees.preview', 'admin.employees.confirm'] as $route) {
-            $this->post(route($route), [])->assertForbidden();
-        }
-        $this->get(route('dashboard'))->assertOk()->assertDontSee('Manajemen Pegawai')->assertDontSee('Riwayat Penilaian')->assertDontSee('Kelola Periode');
+        $this->actingAs($this->super)->get(route('admin.units.create'))->assertOk();
+        $this->actingAs($this->admin)->get(route('admin.units.create'))->assertForbidden();
+        $this->post(route('admin.units.store'), [])->assertForbidden();
+        $this->get(route('admin.units.edit', $this->unit))->assertForbidden();
+        $this->get(route('dashboard'))->assertOk()->assertSee('Manajemen Pegawai')->assertSee('Bidang / Subunit')->assertDontSee('Tambah OPD');
         $this->actingAs($this->super)->get(route('dashboard'))->assertOk()->assertSee('Manajemen Instrumen')->assertSee('Perangkat Daerah');
     }
 
@@ -297,9 +301,41 @@ class PrdImplementationTest extends TestCase
             ->assertSessionMissing('employee_import');
     }
 
+    public function test_local_admin_manages_only_own_unit(): void
+    {
+        $outsider = $this->account('staff', $this->otherUnit, $this->otherDepartment);
+        $this->actingAs($this->admin);
+
+        // Pegawai: hanya unit sendiri yang tampil dan dapat diubah.
+        $this->get(route('admin.employees.index'))->assertOk()->assertSee($this->staff->name)->assertDontSee($outsider->name);
+        $this->get(route('admin.employees.edit', $outsider))->assertForbidden();
+        $this->get(route('admin.employees.edit', $this->super))->assertForbidden();
+        $employee = ['name' => 'Pegawai Baru', 'email' => 'baru@example.test', 'password' => 'password123', 'password_confirmation' => 'password123',
+            'role_id' => $this->staff->role_id, 'work_unit_id' => $this->unit->id, 'department_id' => $this->department->id, 'is_active' => true];
+        $this->post(route('admin.employees.store'), $employee)->assertSessionHasNoErrors();
+        $this->assertSame($this->unit->id, User::where('email', 'baru@example.test')->value('work_unit_id'));
+        $this->post(route('admin.employees.store'), [...$employee, 'email' => 'lain@example.test', 'work_unit_id' => $this->otherUnit->id])->assertForbidden();
+        $this->post(route('admin.employees.store'), [...$employee, 'email' => 'super@example.test', 'role_id' => $this->super->role_id])->assertForbidden();
+        $this->put(route('admin.employees.update', $this->admin), [...$this->admin->only(['name', 'email', 'role_id', 'work_unit_id']), 'is_active' => false])
+            ->assertSessionHasErrors('is_active');
+
+        // Instrumen baru otomatis milik unit sendiri.
+        $this->post(route('admin.instruments.store'), $this->instrumentData('LOKAL'))->assertSessionHasNoErrors();
+        $this->assertSame($this->unit->id, Instrument::where('code', 'LOKAL')->value('work_unit_id'));
+        $this->post(route('admin.instruments.store'), [...$this->instrumentData('LINTAS'), 'work_unit_id' => $this->otherUnit->id])->assertForbidden();
+
+        // Periode dan subunit unit lain ditolak.
+        $this->get(route('admin.periods.index', ['unit' => $this->otherUnit->id]))->assertForbidden();
+        $this->post(route('admin.periods.store'), ['name' => 'Lintas', 'work_unit_id' => $this->otherUnit->id, 'instrument_version_id' => InstrumentVersion::first()->id,
+            'starts_on' => now()->toDateString(), 'ends_on' => now()->addDay()->toDateString(), 'participants' => [$outsider->id, $this->staff->id]])->assertForbidden();
+        $this->post(route('admin.units.department', $this->unit), ['code' => 'BARU', 'name' => 'Bidang Baru', 'is_active' => true])->assertSessionHasNoErrors();
+        $this->post(route('admin.units.department', $this->otherUnit), ['code' => 'BARU', 'name' => 'Bidang Lain', 'is_active' => true])->assertForbidden();
+        $this->get(route('admin.units.index', ['unit' => $this->otherUnit->id]))->assertForbidden();
+    }
+
     public function test_local_admin_forbidden_page_has_safe_navigation(): void
     {
-        $this->actingAs($this->admin)->get(route('admin.employees.index'))->assertForbidden()
+        $this->actingAs($this->admin)->get(route('admin.units.create'))->assertForbidden()
             ->assertSee('Akses tidak tersedia')->assertSee(route('dashboard'));
     }
 
@@ -426,8 +462,9 @@ class PrdImplementationTest extends TestCase
         $period = $this->period();
         $this->putJson(route('admin.units.update', $this->unit), ['code' => $this->unit->code, 'name' => $this->unit->name, 'is_active' => false])->assertUnprocessable();
         $this->postJson(route('admin.units.department', $this->unit), ['id' => $this->department->id, 'code' => $this->department->code, 'name' => $this->department->name, 'is_active' => false])->assertUnprocessable();
-        $this->actingAs($this->admin)->post(route('admin.monitoring.remind', $period))->assertForbidden();
-        $this->patch(route('admin.instruments.status', Instrument::first()), ['is_active' => false])->assertForbidden();
+        $otherAdmin = $this->account('opd_admin', $this->otherUnit, null);
+        $this->actingAs($otherAdmin)->post(route('admin.monitoring.remind', $period))->assertForbidden();
+        $this->actingAs($this->admin)->patch(route('admin.instruments.status', Instrument::first()), ['is_active' => false])->assertForbidden();
     }
 
     public function test_import_update_preserves_password_and_batch_limits_never_truncate_silently(): void

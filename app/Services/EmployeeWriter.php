@@ -37,8 +37,8 @@ class EmployeeWriter
         if ($user->requires_password_setup && $data['is_active'] && empty($data['password'])) {
             throw ValidationException::withMessages(['password' => 'Tetapkan password awal sebelum mengaktifkan akun hasil impor.']);
         }
-        if ($user->id === auth()->id() && (! $data['is_active'] || $role->code !== 'super_admin')) {
-            throw ValidationException::withMessages(['is_active' => 'Super Admin tidak dapat menonaktifkan atau menurunkan perannya sendiri.']);
+        if ($user->id === auth()->id() && (! $data['is_active'] || $role->id != auth()->user()->role_id)) {
+            throw ValidationException::withMessages(['is_active' => 'Admin tidak dapat menonaktifkan atau mengubah perannya sendiri.']);
         }
         if ($user->exists && ($user->role_id != $role->id || $user->department_id != $departmentId || $user->work_unit_id != $unitId) && AssessmentPeriod::where('status', 'open')->whereHas('participants', fn ($q) => $q->where('users.id', $user->id))->exists()) {
             throw ValidationException::withMessages(['role_id' => 'Tutup periode terkait sebelum mengubah struktur pegawai.']);

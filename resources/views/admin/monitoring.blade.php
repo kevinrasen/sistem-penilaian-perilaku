@@ -76,7 +76,7 @@
                 <div class="mb-3"><div class="d-flex justify-content-between gap-3 small mb-1"><span>{{ $department }}</span><span>{{ $count }}/{{ $tasks->count() }} ({{ $departmentPercent }}%)</span></div><div class="progress" role="progressbar" aria-label="{{ $department }}" aria-valuenow="{{ $departmentPercent }}" aria-valuemin="0" aria-valuemax="100"><div class="progress-bar" style="width:{{ $departmentPercent }}%"></div></div></div>
             @endforeach
         </div></details>
-        @if(auth()->user()->isSuperAdmin() && $period?->acceptsSubmissions())<form method="POST" action="{{ route('admin.monitoring.remind',$period) }}">@csrf<button class="btn btn-outline-primary" @disabled($done===$total)><i class="bi bi-bell me-2" aria-hidden="true"></i>Kirim Pengingat</button></form>@endif
+        @if($period?->acceptsSubmissions())<form method="POST" action="{{ route('admin.monitoring.remind',$period) }}">@csrf<button class="btn btn-outline-primary" @disabled($done===$total)><i class="bi bi-bell me-2" aria-hidden="true"></i>Kirim Pengingat</button></form>@endif
     </div>
     @endif
 </div>
