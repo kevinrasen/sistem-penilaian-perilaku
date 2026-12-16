@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Assessment;
 use App\Models\AssessmentPeriod;
+use App\Models\AssessmentTask;
 use App\Models\InstrumentVersion;
 use App\Models\User;
 use App\Models\WorkUnit;
@@ -205,9 +206,54 @@ class AssessmentController extends Controller
         return to_route('dashboard')->with('success', 'Penilaian berhasil disimpan!');
     }
 
-    public function history()
+    /** Alamat lama: pegawai diarahkan ke riwayat miliknya, admin ke dashboard. */
+    public function legacyHistory()
     {
-        return to_route('dashboard')->with('error', 'Riwayat penilaian sementara belum tersedia.');
+        return auth()->user()->isMonitor() ? to_route('dashboard') : to_route('assessment.history');
+    }
+
+    /** Riwayat kiriman milik pengguna sendiri; tidak menampilkan siapa yang menilai pengguna. */
+    public function history(Request $request)
+    {
+        $user = $request->user();
+        abort_if($user->isMonitor(), 403);
+        $tasks = AssessmentTask::with('period')->where('evaluator_id', $user->id)
+            ->whereHas('period', fn ($q) => $q->where('status', '!=', 'draft'))->get();
+        $assessments = Assessment::with(['period', 'details', 'evaluatee'])->where('evaluator_id', $user->id)->get()
+            ->keyBy(fn ($a) => $a->assessment_period_id.'-'.$a->evaluatee_id);
+
+        $rows = $tasks->map(fn ($task) => [
+            'period' => $task->period,
+            'target' => $task->evaluatee_name,
+            'target_id' => $task->evaluatee_id,
+            'department' => $task->evaluatee_department,
+            'assessment' => $assessments->get($task->assessment_period_id.'-'.$task->evaluatee_id),
+        ]);
+        // Kiriman lama (periode warisan) yang tidak memiliki tugas tetap ditampilkan.
+        $taskKeys = $tasks->map(fn ($t) => $t->assessment_period_id.'-'.$t->evaluatee_id)->flip();
+        $rows = $rows->concat($assessments->reject(fn ($a, $key) => $taskKeys->has($key))->map(fn ($a) => [
+            'period' => $a->period,
+            'target' => $a->evaluatee_name ?? $a->evaluatee?->name,
+            'target_id' => $a->evaluatee_id,
+            'department' => $a->department_name,
+            'assessment' => $a,
+        ])->values());
+
+        $periods = $rows->pluck('period')->unique('id')->sortByDesc('id')->values();
+        $request->validate(['period' => 'nullable|integer']);
+        if ($request->filled('period')) {
+            abort_unless($periods->contains('id', (int) $request->period), 403);
+            $rows = $rows->where('period.id', (int) $request->period);
+        }
+        $rows = $rows->map(function ($row) {
+            $assessment = $row['assessment'];
+            $row['status'] = $assessment ? 'sent' : ($row['period']->acceptsSubmissions() ? 'pending' : 'missed');
+            $row['average'] = $assessment && $assessment->details->isNotEmpty() ? $assessment->details->avg('score') : null;
+
+            return $row;
+        })->sortBy([fn ($a, $b) => $b['period']->id <=> $a['period']->id, fn ($a, $b) => strcmp((string) $a['target'], (string) $b['target'])])->values();
+
+        return view('assessment.history', compact('rows', 'periods'));
     }
 
     public function export(Request $request, AssessmentCalculator $calculator)

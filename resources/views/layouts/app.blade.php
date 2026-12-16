@@ -38,6 +38,7 @@
                 @if(request()->routeIs('assessment.create', 'assessment.store'))
                     <a class="sidebar-link active" href="{{ url()->current() }}" aria-current="page"><i class="bi bi-pencil-square"></i><span>Form Penilaian</span></a>
                 @endif
+                <a class="sidebar-link {{ request()->routeIs('assessment.history') ? 'active' : '' }}" href="{{ route('assessment.history') }}"><i class="bi bi-clock-history"></i><span>Riwayat Penilaian</span></a>
                 @if(auth()->user()->canViewReports())
                     <span class="sidebar-section">Hasil</span>
                     <a class="sidebar-link {{ request()->routeIs('admin.visualizations') ? 'active' : '' }}" href="{{ route('admin.visualizations') }}"><i class="bi bi-bar-chart"></i><span>Visualisasi Penilaian</span></a>

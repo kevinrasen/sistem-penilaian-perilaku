@@ -438,12 +438,28 @@ class PrdImplementationTest extends TestCase
         $this->actingAs($this->super)->putJson(route('admin.employees.update', $this->peer), $data)->assertUnprocessable()->assertJsonValidationErrors('nip');
     }
 
-    public function test_history_disabled_for_all_roles_without_deleting_reports_and_public_landing_has_no_data(): void
+    public function test_history_lists_only_own_submissions_and_public_landing_has_no_data(): void
     {
         $period = $this->period();
         $this->actingAs($this->staff)->post(route('assessment.store', $this->peer), $this->scores($period))->assertSessionHas('success');
-        foreach ([$this->staff, $this->admin, $this->super] as $user) {
+
+        // Penilai melihat kirimannya sebagai terkirim, tanpa tombol ubah.
+        $this->actingAs($this->staff)->get(route('admin.history'))->assertRedirect(route('assessment.history'));
+        $this->get(route('assessment.history'))->assertOk()->assertSee($this->peer->name)->assertSee('Terkirim')
+            ->assertSee('data-history-status="sent"', false)->assertDontSee(route('assessment.create', $this->peer));
+        $this->get(route('dashboard'))->assertSee('Riwayat Penilaian');
+
+        // Pegawai yang dinilai hanya melihat tugasnya sendiri, bukan kiriman yang ditujukan kepadanya.
+        $this->actingAs($this->peer)->get(route('assessment.history'))->assertOk()
+            ->assertDontSee('data-history-status="sent"', false)->assertSee('data-history-status="pending"', false)->assertSee(route('assessment.create', $this->staff));
+        $this->get(route('assessment.history', ['period' => 999999]))->assertForbidden();
+        app(PeriodWorkflow::class)->transition($period, 'closed');
+        $this->get(route('assessment.history', ['period' => $period->id]))->assertOk()->assertSee('Tidak dikirim')
+            ->assertSee('data-history-status="missed"', false)->assertDontSee(route('assessment.create', $this->staff));
+
+        foreach ([$this->admin, $this->super] as $user) {
             $this->actingAs($user)->get(route('admin.history'))->assertRedirect(route('dashboard'));
+            $this->get(route('assessment.history'))->assertForbidden();
             $this->get(route('dashboard'))->assertDontSee('Riwayat Penilaian');
         }
         $this->assertDatabaseCount('assessments', 1);

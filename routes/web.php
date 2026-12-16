@@ -22,7 +22,8 @@ Route::post('/login', [AuthController::class, 'login'])->middleware(['guest', 't
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 Route::middleware(['auth', EnsureActiveUser::class])->group(function () {
     Route::get('/dashboard', [AssessmentController::class, 'dashboard'])->name('dashboard');
-    Route::get('/admin/history', [AssessmentController::class, 'history'])->name('admin.history');
+    Route::get('/admin/history', [AssessmentController::class, 'legacyHistory'])->name('admin.history');
+    Route::get('/assessments/history', [AssessmentController::class, 'history'])->name('assessment.history');
     Route::middleware(EnsureReportViewer::class)->prefix('admin')->name('admin.')->group(function () {
         Route::get('/visualizations', [AssessmentController::class, 'adminPage'])->name('visualizations');
         Route::get('/summary', [AssessmentController::class, 'adminPage'])->name('summary');
