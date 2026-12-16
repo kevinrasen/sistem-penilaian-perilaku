@@ -80,6 +80,17 @@ class User extends Authenticatable
         return $this->isSuperAdmin() || $this->role?->code === 'opd_admin';
     }
 
+    /** Pimpinan (Kadis): tetap menilai seperti pegawai, ditambah akses baca laporan unitnya. */
+    public function isLeader(): bool
+    {
+        return $this->role?->code === 'kadis';
+    }
+
+    public function canViewReports(): bool
+    {
+        return $this->isMonitor() || ($this->isLeader() && $this->work_unit_id !== null);
+    }
+
     /** Instrumen lintas OPD hanya dikelola Super Admin; Admin OPD mengelola instrumen unitnya sendiri. */
     public function canManageInstrument(Instrument $instrument): bool
     {
@@ -88,7 +99,7 @@ class User extends Authenticatable
 
     public function canViewProfile(User $target): bool
     {
-        return $this->is($target) || $this->isSuperAdmin() || ($this->isMonitor() && $this->work_unit_id && $this->work_unit_id === $target->work_unit_id) || $this->canEvaluate($target);
+        return $this->is($target) || $this->isSuperAdmin() || ($this->canViewReports() && $this->work_unit_id && $this->work_unit_id === $target->work_unit_id) || $this->canEvaluate($target);
     }
 
     public function canEvaluate(User $target): bool
