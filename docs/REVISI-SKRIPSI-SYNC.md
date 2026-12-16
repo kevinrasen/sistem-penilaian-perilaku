@@ -97,6 +97,7 @@ Keputusan 2026-12-16: halaman dipecah menurut mode. Radar hanya untuk **satu peg
 - [x] **W12. Branding di screenshot skripsi.** Sidebar menampilkan "SIKAP · BKPSDM KOTA BEKASI", dan halaman login serta landing juga menyebut BKPSDM, sedangkan lingkup skripsi hanya Diskominfostandi. Pilihan: (a) dibiarkan dan dijelaskan di skripsi bahwa SIKAP adalah sistem milik BKPSDM yang diterapkan di Diskominfostandi; (b) branding dibuat bisa diatur lewat konfigurasi (misalnya `.env`), sehingga demo skripsi menampilkan Diskominfostandi.
   - Diputuskan 2026-12-16: **(a) dibiarkan.** Di skripsi (room LaTeX), jelaskan bahwa SIKAP adalah sistem milik BKPSDM Kota Bekasi yang diterapkan dan diuji di Diskominfostandi, sehingga branding BKPSDM pada screenshot wajar. Kalimat ini cocok diletakkan di Batasan Masalah (D12) atau 4.5.
 
+- [x] **W13. Lencana kategori di Log Aktivitas terpotong** ("Autentikas / i"). Ditemukan saat mengambil screenshot D6. Selesai: lencana diberi `text-nowrap` di `admin/activity.blade.php`.
 ---
 
 ## 2. Revisi draft skripsi
@@ -219,6 +220,10 @@ Keputusan 2026-12-16: halaman dipecah menurut mode. Radar hanya untuk **satu peg
 ### BAB 4.4 – 4.6: Implementasi dan pengujian
 
 - [ ] **D6. 4.4 Perancangan antarmuka.** Ganti spesifikasi usulan dengan screenshot aktual.
+  - **Screenshot siap:** 25 gambar di `docs/draf-skripsi/screenshots/`. Daftar dan keterangannya, termasuk pemetaan ke UC, ada di [DAFTAR.md](draf-skripsi/screenshots/DAFTAR.md). Cara membuat ulang ada di [README.md](draf-skripsi/screenshots/README.md). Data demo sintetis (ThesisDemoSeeder).
+  - Cakupan: login (normal dan gagal); Admin (dashboard, pegawai, tambah pegawai, impor dan pratinjau kesalahan, bidang, instrumen, periode, monitoring setelah pengingat, visualisasi keseluruhan dan per pegawai, rekap, log); Pimpinan (dashboard dengan ringkasan, rekap tanpa identitas penilai); Pegawai (dashboard dengan notifikasi pengingat, daftar target, formulir, riwayat, profil); serta satu tampilan ponsel.
+  - Saran isi 4.4: kalimat "Spesifikasi berikut belum berupa tangkapan layar..." dan penanda [RANCANGAN DIPERLUKAN] dihapus. Tabel 4.15 diubah menjadi daftar halaman → gambar → UC (bisa memakai DAFTAR.md). Bila screenshot ditempatkan di 4.5.2 (D8), 4.4 cukup memuat beberapa gambar utama per aktor agar tidak berulang.
+  - Tidak ada wireframe terpisah di repo. Screenshot inilah antarmuka finalnya.
 - [ ] **D7. 4.5.1 Lingkungan.** Isi bagian yang masih *[BUKTI DIPERLUKAN]*: Laravel 11, PHP 8.2, MySQL, dan daftar dependensi dari `composer.json`.
 - [ ] **D8. 4.5.2 Implementasi.** Cocokkan setiap UC dengan controller/halaman beserta screenshot-nya.
 - [ ] **D9. 4.5.3 Iterasi.** Gunakan riwayat commit dan dokumen di `docs/` (audit, evaluasi) sebagai bukti iterasi Agile.

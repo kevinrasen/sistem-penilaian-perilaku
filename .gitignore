@@ -24,3 +24,6 @@ yarn-error.log
 /.nova
 /.vscode
 /.zed
+
+# Tangkapan layar skripsi dibuat ulang oleh capture.py
+/docs/draf-skripsi/screenshots/*.png

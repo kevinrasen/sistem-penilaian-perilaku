@@ -33,7 +33,7 @@
                         <tr data-log-action="{{ $log->category }}.{{ $log->action }}">
                             <td class="text-nowrap small">{{ $log->created_at->timezone('Asia/Jakarta')->format('d M Y, H:i:s') }}</td>
                             <td>{{ $log->user_name ?? 'Tamu' }}</td>
-                            <td><span class="badge text-bg-light">{{ $categories[$log->category] ?? $log->category }}</span></td>
+                            <td><span class="badge text-bg-light text-nowrap">{{ $categories[$log->category] ?? $log->category }}</span></td>
                             <td>{{ $log->description }}</td>
                             @if(auth()->user()->isSuperAdmin())<td class="small text-muted">{{ $log->workUnit?->name ?? 'Lintas OPD' }}</td>@endif
                             <td class="small text-muted">{{ $log->ip_address ?? '-' }}</td>
