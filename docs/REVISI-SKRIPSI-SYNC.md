@@ -32,7 +32,12 @@ Diurutkan berdasarkan prioritas.
   - Rincian per penilai di Rekap hanya tampil untuk Admin. Pimpinan melihat catatan kerahasiaan sebagai gantinya.
   - Monitoring dan menu pengelolaan tetap khusus Admin.
   - Test: `test_leader_reads_reports_of_own_unit_without_evaluator_identity` (115 test lulus).
-- [ ] **W3. Riwayat penilaian.** Halaman berisi kiriman milik pegawai sendiri (periode, target, status, waktu kirim), tanpa tombol ubah. Saat ini `AssessmentController::history()` masih mengalihkan dengan pesan "belum tersedia". *(UC-09)*
+- [x] **W3. Riwayat penilaian.** Halaman berisi kiriman milik pegawai sendiri (periode, target, status, waktu kirim), tanpa tombol ubah. *(UC-09)*
+  - Selesai 2026-12-16. Halaman `/assessments/history`, menu "Riwayat Penilaian" untuk pegawai dan Kadis. Alamat lama `/admin/history` dialihkan ke sini.
+  - Kolom: periode, pegawai yang dinilai, bidang, status (Terkirim / Belum dikirim / Tidak dikirim), tanggal kirim, rata-rata nilai yang diberikan, dan rekomendasi Ya/Tidak. Ada filter per periode.
+  - Tugas yang belum dikirim pada periode berjalan punya tautan "Nilai sekarang". Kiriman terkirim tidak bisa diubah.
+  - Halaman ini tidak menampilkan siapa yang menilai pengguna. Admin tidak punya halaman ini karena Admin tidak menilai.
+  - Test: `test_history_lists_only_own_submissions_and_public_landing_has_no_data` (115 test lulus).
 - [ ] **W4. Log aktivitas.** Buat tabel `activity_logs`, catat aksi penting (login, CRUD pegawai/periode/instrumen, kirim penilaian, ekspor), lalu sediakan halaman baca untuk Admin. Log tidak boleh memuat skor individual atau identitas penilai. *(UC-11)*
 - [ ] **W5 (opsional). Ekspor Excel (.xlsx)** sebagai tambahan di samping CSV dan cetak. *(UC-10)*
 - [ ] **W6. Data demo khusus skripsi.** Seeder yang hanya berisi Diskominfostandi, untuk screenshot BAB 4.
