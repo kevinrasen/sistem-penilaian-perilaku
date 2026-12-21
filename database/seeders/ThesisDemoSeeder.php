@@ -36,6 +36,12 @@ class ThesisDemoSeeder extends Seeder
 
     public function run(): void
     {
+        // Pengaman untuk server (misalnya Railway): jangan menimpa database yang sudah berisi akun.
+        if (User::exists()) {
+            $this->command?->warn('ThesisDemoSeeder dilewati: database sudah berisi akun. Gunakan migrate:fresh untuk mengulang data demo.');
+
+            return;
+        }
         $this->call([RoleSeeder::class, DepartmentSeeder::class, AspectSeeder::class]);
         mt_srand(2026);
 

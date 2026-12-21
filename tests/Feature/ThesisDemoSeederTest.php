@@ -14,6 +14,18 @@ class ThesisDemoSeederTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_seeder_skips_a_database_that_already_has_accounts(): void
+    {
+        $this->seed(ThesisDemoSeeder::class);
+        $users = User::count();
+        $reports = \App\Models\Assessment::count();
+
+        $this->seed(ThesisDemoSeeder::class);
+
+        $this->assertSame($users, User::count());
+        $this->assertSame($reports, \App\Models\Assessment::count());
+    }
+
     public function test_seeder_builds_single_opd_scope_with_usable_periods(): void
     {
         $this->seed(ThesisDemoSeeder::class);

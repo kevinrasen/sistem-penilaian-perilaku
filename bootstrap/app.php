@@ -20,7 +20,12 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
-        //
+        // Di hosting seperti Railway, HTTPS diterima proxy lalu diteruskan ke aplikasi. Isi
+        // TRUSTED_PROXIES=* agar Laravel membaca X-Forwarded-Proto dan membuat URL https.
+        // Di lokal variabel ini kosong, sehingga header tersebut tidak dipercaya.
+        if ($proxies = env('TRUSTED_PROXIES')) {
+            $middleware->trustProxies(at: $proxies === '*' ? '*' : array_map('trim', explode(',', $proxies)));
+        }
     })
     ->withExceptions(function (Exceptions $exceptions) {
         //
