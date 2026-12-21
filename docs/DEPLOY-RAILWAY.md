@@ -174,7 +174,24 @@ Untuk mengecek variabel tanpa membuka nilai rahasia, gunakan `railway variables 
 
 ## Deploy berikutnya
 
-Setiap push ke `main` otomatis memicu build dan deploy. Migrasi baru ikut dijalankan oleh skrip pre-deploy, jadi kejadian tabel `activity_logs` yang belum dibuat (2026-12-18) tidak akan terulang di server.
+Setiap push ke `main` otomatis memicu build dan deploy, **asalkan deploy otomatis aktif** (lihat di bawah). Migrasi baru ikut dijalankan oleh skrip pre-deploy, jadi kejadian tabel `activity_logs` yang belum dibuat (2026-12-18) tidak akan terulang di server.
+
+### Mengaktifkan deploy otomatis dari GitHub
+
+Repo publik tetap bisa dibangun walau Railway tidak punya izin ke repo itu, tetapi push **tidak** akan memicu deploy. Ini terjadi pada deploy 2026-12-21: service terhubung ke repo, namun tidak ada *deployment trigger*.
+
+1. Beri izin aplikasi GitHub Railway ke repo: GitHub → **Settings → Applications → Railway → Configure**, lalu tambahkan `sistem-penilaian-perilaku` di **Repository access**. Bisa juga lewat dashboard Railway → service → **Settings → Source → Connect Repo**.
+2. Pastikan trigger ada. Di dashboard: **Settings → Source**, branch `main`. Lewat CLI (ID dari `railway status`):
+
+   ```bash
+   MSYS_NO_PATHCONV=1 railway api 'mutation($pid: String!, $eid: String!, $sid: String!) {
+     deploymentTriggerCreate(input: { projectId: $pid, environmentId: $eid, serviceId: $sid,
+       branch: "main", provider: "github", repository: "kevinrasen/sistem-penilaian-perilaku" }) { id } }' \
+     --raw-var pid=<PROJECT_ID> --raw-var eid=<ENV_ID> --raw-var sid=<SERVICE_ID>
+   ```
+
+   Bila izin GitHub belum diberikan, API menolak dengan pesan "no one in the project has access to it".
+3. Uji dengan push kecil ke `main`, lalu cek `railway deployment list`: harus muncul deploy baru.
 
 ## Hasil deploy 2026-12-21
 
@@ -190,6 +207,7 @@ Setiap push ke `main` otomatis memicu build dan deploy. Migrasi baru ikut dijala
 | HTTPS | Formulir dan tautan memakai `https://` (berkat `TRUSTED_PROXIES=*`) |
 | Region | `iad` (Amerika Serikat bagian timur), bawaan Railway |
 | Peringatan build | "Package-lock.json detected, assuming npm", tidak berpengaruh |
+| Deploy otomatis | Awalnya tidak aktif (tidak ada trigger). Aktif setelah izin GitHub diberikan dan trigger `main` dibuat lewat API |
 
 ## Bila ada masalah
 
@@ -202,6 +220,7 @@ Setiap push ke `main` otomatis memicu build dan deploy. Migrasi baru ikut dijala
 | Halaman 419 (sesi kedaluwarsa) setiap kali login | `SESSION_SECURE_COOKIE=true` tetapi situs dibuka lewat `http://`. Buka dengan `https://`. |
 | Gagal unggah foto ("Foto gagal disimpan") | Volume belum terpasang atau tidak bisa ditulis. Cek `railway volume list`; bila "Attached to: N/A", deploy ulang. Bila masih gagal, tambah `RAILWAY_RUN_UID=0`. |
 | "Mount path must start with a /" saat membuat volume lewat CLI | Git Bash mengubah path. Awali perintah dengan `MSYS_NO_PATHCONV=1`. |
+| Push ke `main` tidak memicu deploy | Trigger deploy belum ada atau izin GitHub belum diberikan. Lihat "Mengaktifkan deploy otomatis dari GitHub". |
 | Pre-deploy gagal di migrasi | Database belum siap, atau ada migrasi yang error. Lihat log pre-deploy; versi lama tetap berjalan. |
 
 Versi PHP: Railpack memakai PHP 8.2, sesuai dukungan resmi Laravel 11 (8.2–8.4). Laptop pengembangan memakai PHP 8.3 (`npm run dev`) dan 8.5; keduanya berjalan berkat penyesuaian di `bootstrap/app.php` (W7).
