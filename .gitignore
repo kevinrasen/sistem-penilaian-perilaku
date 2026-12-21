@@ -29,3 +29,6 @@ yarn-error.log
 /docs/draf-skripsi/screenshots/*.png
 /docs/draf-skripsi/blackbox/*.png
 /docs/draf-skripsi/blackbox/_ekspor.xlsx
+
+# Berkas pribadi editor
+*.code-workspace
