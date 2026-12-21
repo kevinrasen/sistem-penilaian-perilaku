@@ -17,6 +17,13 @@ if ($LASTEXITCODE -ne 0 -or $phpVersion -ne '8.3') {
 
 Push-Location -LiteralPath $PSScriptRoot
 try {
+    # Jalankan migrasi yang tertunda sebelum server menyala, agar tabel baru (misalnya
+    # activity_logs) selalu ada. Hanya migrasi baru yang dijalankan; data lama tidak diubah.
+    & $PhpPath artisan migrate --no-interaction
+    if ($LASTEXITCODE -ne 0) {
+        throw 'Migrasi database gagal. Pastikan MySQL di Laragon sudah berjalan, lalu jalankan ulang npm run dev.'
+    }
+
     & $PhpPath artisan serve --host=127.0.0.1 "--port=$Port"
     $serverExitCode = $LASTEXITCODE
 } finally {
