@@ -5,6 +5,9 @@
         "build": "vite build",
         "dev": "concurrently --kill-others --names Laravel,Vite \"npm:dev:server\" \"npm:dev:assets\"",
         "dev:server": "powershell -NoProfile -ExecutionPolicy Bypass -File ./run.ps1",
+        "dev:demo": "concurrently --kill-others --names Laravel,Vite \"npm:dev:server:demo\" \"npm:dev:assets\"",
+        "dev:server:demo": "powershell -NoProfile -ExecutionPolicy Bypass -File ./run.ps1 -Demo -Port 8001",
+        "demo:reset": "powershell -NoProfile -ExecutionPolicy Bypass -File ./run.ps1 -Demo -ResetDemo -NoServe",
         "dev:assets": "vite"
     },
     "devDependencies": {
