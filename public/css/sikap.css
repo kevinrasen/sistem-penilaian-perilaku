@@ -274,3 +274,8 @@ input, select, textarea { scroll-margin-block: 90px; }
     .public-nav { padding: 18px 24px; }
 }
 @media (prefers-reduced-motion:reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; } }
+
+/* Pita mode demo (APP_DEMO=true) */
+.demo-banner { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px 6px; padding: 8px 16px; font-size: .875rem; line-height: 1.4; text-align: center; color: #5c3b00; background: #fff4d6; border-bottom: 1px solid #f0d58c; }
+.demo-banner-sep { margin: 0 2px; }
+@media (max-width: 575.98px) { .demo-banner-sep { display: none; } .demo-banner { gap: 0 6px; } }

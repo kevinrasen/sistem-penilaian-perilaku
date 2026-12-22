@@ -54,6 +54,7 @@ APP_DEBUG=false
 APP_KEY=base64:GANTI_DENGAN_HASIL_LANGKAH_2
 APP_URL=https://${{RAILWAY_PUBLIC_DOMAIN}}
 APP_LOCALE=id
+APP_DEMO=true
 TRUSTED_PROXIES=*
 
 LOG_CHANNEL=stderr
@@ -82,6 +83,7 @@ Penjelasan singkat:
 - `APP_DEBUG=false` wajib. Kalau `true`, pesan error menampilkan isi konfigurasi, termasuk password database.
 - `${{MySQL.MYSQLHOST}}` dan sejenisnya adalah referensi Railway ke variabel service MySQL. Hasilnya: host `mysql.railway.internal` (jaringan privat), port 3306, database `railway`, user `root`.
 - `APP_URL` baru berisi `https://` saja sampai domain publik dibuat (Langkah 6). Setelah itu terisi otomatis.
+- `APP_DEMO=true`: menampilkan pita kuning "Mode demo" di setiap halaman dan meminta mesin pencari tidak mengindeks situs (`<meta name="robots">` dan header `X-Robots-Tag`). Pakai untuk salinan pratinjau berisi akun demo; hapus atau isi `false` untuk penerapan resmi. Karena konfigurasi di-cache saat build, ubah variabel ini lalu jalankan `railway redeploy --from-source --yes`.
 - `LOG_CHANNEL=stderr`: log tampil di tab **Logs** Railway. Berkas log di server tidak permanen.
 - `RAILPACK_SKIP_MIGRATIONS=true`: Railpack bawaannya menjalankan migrasi saat container mulai. Migrasi sudah dijalankan oleh skrip pre-deploy, jadi yang bawaan dimatikan agar tidak dobel.
 - `QUEUE_CONNECTION=sync`: SIKAP tidak memakai antrean, jadi tidak perlu service worker.

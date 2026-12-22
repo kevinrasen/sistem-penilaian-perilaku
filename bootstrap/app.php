@@ -26,6 +26,8 @@ return Application::configure(basePath: dirname(__DIR__))
         if ($proxies = env('TRUSTED_PROXIES')) {
             $middleware->trustProxies(at: $proxies === '*' ? '*' : array_map('trim', explode(',', $proxies)));
         }
+
+        $middleware->append(\App\Http\Middleware\NoIndexInDemo::class);
     })
     ->withExceptions(function (Exceptions $exceptions) {
         //
