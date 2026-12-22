@@ -1,6 +1,6 @@
 # Deploy SIKAP ke Railway
 
-Panduan ini untuk **demo skripsi**: data sintetis `ThesisDemoSeeder`, satu instansi. Untuk penerapan resmi, data pegawai sebaiknya disimpan di server milik instansi (lihat catatan di akhir).
+Panduan ini untuk **situs demo**: data sintetis `MultiOpdDemoSeeder`, yaitu data skripsi (Diskominfostandi) ditambah Super Admin BKPSDM dan dua OPD lain. Untuk penerapan resmi, data pegawai sebaiknya disimpan di server milik instansi (lihat catatan di akhir).
 
 **Status:** sudah dipakai untuk deploy sungguhan pada 2026-12-21 (Railway CLI 5.91.2, commit `a96fc8a`) dan berhasil. Alur landing → login → dashboard → visualisasi → unggah foto → logout diuji di situs live tanpa error. Bagian "Hasil deploy 2026-12-21" mencatat apa yang terjadi saat itu.
 
@@ -14,7 +14,7 @@ Ada dua cara: lewat **dashboard** (klik-klik, Langkah 1–8), atau lewat **CLI**
 |---|---|
 | `scripts/railway-predeploy.sh` | Menjalankan `php artisan migrate --force` setiap deploy. Bila `SIKAP_SEED_DEMO=true`, juga mengisi data demo. Kalau gagal, deploy dibatalkan dan versi lama tetap jalan. |
 | `bootstrap/app.php` | Mempercayai proxy HTTPS Railway bila `TRUSTED_PROXIES=*`, sehingga tautan dan formulir memakai `https://`. |
-| `database/seeders/ThesisDemoSeeder.php` | Dilewati otomatis bila database sudah berisi akun, jadi data tidak tertimpa walau seeder terpanggil lagi. |
+| `database/seeders/MultiOpdDemoSeeder.php` | Mengisi database kosong, atau menambah Super Admin dan dua OPD ke data demo skripsi yang sudah ada. Dilewati bila Super Admin sudah ada atau database berisi akun selain demo, jadi data tidak tertimpa walau seeder terpanggil lagi. |
 
 Railway membangun aplikasi dengan **Railpack**, yang mengenali Laravel dari berkas `artisan`. Tanpa pengaturan tambahan, Railpack:
 - memilih **PHP 8.2** (versi terendah yang cocok dengan `"php": "^8.2"` di `composer.json`);
@@ -124,10 +124,20 @@ Service aplikasi → **Settings → Networking → Generate Domain**. Hasilnya b
 ## Langkah 8: Amankan akun demo
 
 Semua akun demo memakai password `password`, dan alamat Railway bisa dibuka siapa saja. Sebelum membagikan tautan:
-- Ganti password akun yang akan dipakai saat demo (minimal `admin@sikap.test` dan `kadis@sikap.test`) lewat menu **Profil Saya**.
+- Ganti password akun yang akan dipakai saat demo. Hanya Super Admin yang bisa mengganti password sendiri lewat **Profil Saya**; akun lain diganti lewat **Data Pegawai → Edit** oleh Super Admin (semua OPD) atau Admin OPD (unitnya sendiri).
 - Bagikan tautan hanya ke dosen atau penguji. Jangan tulis alamat situs demo di repo atau dokumen publik.
 
 Login tetap dibatasi 10 percobaan per menit (W15).
+
+### Menambah Super Admin dan OPD lain ke situs demo lama
+
+Situs demo yang sudah berisi data satu OPD cukup diisi sekali lagi; data Diskominfostandi tidak berubah:
+
+```bash
+railway variable set SIKAP_SEED_DEMO=true --skip-deploys
+railway redeploy --from-source --yes      # pre-deploy menjalankan MultiOpdDemoSeeder
+railway variable delete SIKAP_SEED_DEMO
+```
 
 ## Cara cepat lewat CLI
 
@@ -233,4 +243,4 @@ Railway menagih sesuai pemakaian (CPU, memori, penyimpanan) untuk aplikasi dan M
 
 ## Untuk penerapan resmi di instansi
 
-Railway menyimpan data di luar negeri (region `iad`, Amerika Serikat). Untuk data penilaian pegawai sungguhan, gunakan server instansi atau pusat data Pemkot Bekasi, yang biasanya dikelola Diskominfostandi. Langkahnya serupa: PHP 8.2–8.4, MySQL, `npm run build`, `php artisan migrate --force` setiap pembaruan, `storage/app` di disk permanen, dan HTTPS. Yang berbeda: `ThesisDemoSeeder` **tidak** dipakai, akun dibuat lewat Manajemen Pegawai atau impor Excel.
+Railway menyimpan data di luar negeri (region `iad`, Amerika Serikat). Untuk data penilaian pegawai sungguhan, gunakan server instansi atau pusat data Pemkot Bekasi, yang biasanya dikelola Diskominfostandi. Langkahnya serupa: PHP 8.2–8.4, MySQL, `npm run build`, `php artisan migrate --force` setiap pembaruan, `storage/app` di disk permanen, dan HTTPS. Yang berbeda: seeder demo **tidak** dipakai, akun dibuat lewat Data Pegawai atau impor Excel.

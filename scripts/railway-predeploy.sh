@@ -5,8 +5,9 @@ set -e
 
 php artisan migrate --force
 
-# Isi data demo skripsi sekali saja: set SIKAP_SEED_DEMO=true untuk satu kali deploy, lalu hapus.
-# ThesisDemoSeeder melewati database yang sudah berisi akun, jadi tidak menimpa data.
+# Isi data demo sekali saja: set SIKAP_SEED_DEMO=true untuk satu kali deploy, lalu hapus.
+# MultiOpdDemoSeeder mengisi database kosong, atau menambah Super Admin dan OPD lain ke data demo
+# skripsi yang sudah ada. Ia dilewati bila Super Admin sudah ada atau database berisi akun selain demo.
 if [ "${SIKAP_SEED_DEMO:-false}" = "true" ]; then
-    php artisan db:seed --class=ThesisDemoSeeder --force
+    php artisan db:seed --class=MultiOpdDemoSeeder --force
 fi

@@ -2,7 +2,7 @@
 
 Sumber audit: draft laporan skripsi (128 hlm.), dicocokkan dengan kode pada 2026-12-11.
 
-**Lingkup skripsi:** hanya Diskominfostandi. Super Admin dan BKPSDM **tidak** masuk skripsi, tetapi tetap ada di sistem utama.
+**Lingkup skripsi:** hanya Diskominfostandi. Super Admin dan BKPSDM **tidak** masuk skripsi, tetapi tetap ada di sistem utama. Rencana penggabungan untuk sidang akhir: lihat D15.
 
 Centang `[x]` setiap butir yang sudah selesai.
 
@@ -282,6 +282,41 @@ Keputusan 2026-12-16: halaman dipecah menurut mode. Radar hanya untuk **satu peg
     8. **Integrasi:** tidak terhubung dengan sistem lain (misalnya SIASN, e-Kinerja, atau SSO pemerintah). Tidak ada pemanggilan API eksternal di `app/`, dan tidak ada `routes/api.php`. Data pegawai diisi manual atau diimpor dari berkas `.xlsx` (D3).
     9. **Platform:** aplikasi web (Laravel 11, MySQL) yang diakses lewat peramban, tanpa aplikasi mobile. Saat penelitian, sistem dijalankan di lingkungan lokal dan belum dipasang di server instansi (D7, D9). Waktu mengikuti WIB.
     10. **Pengujian:** Black Box (D10) dijalankan oleh penulis dengan data sintetis. Pengujian penerimaan oleh pengguna instansi (UAT) belum dilakukan (D9). Butir ini bisa ditulis di Batasan Masalah atau cukup di 4.6, asalkan konsisten.
+
+### Penamaan halaman dan lingkup (2026-12-23)
+
+- [ ] **D13. Samakan nama halaman web dan UML.** Web sudah diganti (room SIKAP, 2026-12-23); room LaTeX menyesuaikan nama di BAB 4 (narasi use case, Tabel 4.16 Spesifikasi Antarmuka, keterangan screenshot).
+  - **Nama akhir** (menu, judul halaman, dan judul use case/antarmuka):
+
+    | Use case | Nama halaman di web |
+    |---|---|
+    | UC-01 Login | Login (tombol "Masuk") |
+    | UC-02 Dashboard | Dashboard |
+    | UC-03 Kelola Data Pegawai dan Akun | **Data Pegawai**; fitur pendukung **Impor Data Pegawai** |
+    | UC-04 Kelola Bidang dan Jenjang Jabatan | **Bidang** (lihat D14) |
+    | UC-05 Kelola Periode Penilaian | Periode Penilaian; fitur pendukung **Monitoring Penilaian** (dulu "Monitoring Progres dan Kirim Pengingat") |
+    | UC-06 Kelola Instrumen Penilaian | **Instrumen Penilaian** |
+    | UC-07 Isi Penilaian Perilaku | **Penilaian Perilaku**, formulirnya **Form Penilaian Perilaku** |
+    | UC-08 Riwayat Penilaian | Riwayat Penilaian |
+    | UC-09 Lihat dan Ekspor Laporan | **Laporan Penilaian** (dulu "Rekap & Laporan" / "Rekap Hasil Penilaian") |
+    | UC-10 Log Aktivitas | Log Aktivitas |
+    | UC-11 Logout | tombol "Keluar" |
+    | (bukan use case) | Visualisasi Penilaian: belum diubah, menunggu keputusan desain dashboard |
+    | (bukan use case) | Profil Saya: cukup disebut fitur pendukung |
+
+  - Breadcrumb di atas halaman sekarang memakai nama grup sidebar: Utama, Penilaian, Hasil, Pengendalian, Akun.
+  - **Inkonsistensi di draf:** Tabel 4.16 Spesifikasi Antarmuka masih memakai penomoran lama UC-03 s.d. UC-12 dan nama lama ("Manajemen pengguna", "Data pegawai dan jenjang"), sedangkan tabel "Pemetaan use case ke implementasi" sudah UC-01 s.d. UC-11. Samakan ke UC-01 s.d. UC-11.
+  - Kode: `resources/views/layouts/app.blade.php` (sidebar, breadcrumb), judul di `resources/views/admin/*`, `resources/views/assessment/*`.
+- [ ] **D14. UC-04 Kelola Bidang dan Jenjang Jabatan: usulan dijadikan fitur pendukung UC-03.** Belum diputuskan pengguna; rekomendasi room SIKAP:
+  - Di lingkup skripsi (satu OPD), Admin OPD hanya menambah, mengubah nama, dan menonaktifkan bidang di unitnya (`WorkUnitController::department`, route `admin.units.department`). Menambah OPD hanya untuk Super Admin (`EnsureSuperAdmin`).
+  - **Tidak ada halaman jenjang jabatan:** Kadis/Kabid/Staff adalah peran tetap (`RoleSeeder`) yang dipilih di formulir Data Pegawai. Kata "jenjang jabatan" di nama use case tidak punya halaman sendiri.
+  - Usulan: hapus UC-04 sebagai use case berdiri sendiri, jadikan fitur pendukung UC-03 bernama "Kelola Data Bidang" (seperti Impor Data Pegawai). Jumlah use case menjadi 10. Penomoran sesudahnya ikut bergeser.
+  - Saat Super Admin masuk skripsi (lihat D15), use case "Kelola Perangkat Daerah dan Bidang" bisa berdiri sendiri lagi.
+- [ ] **D15. Lingkup Super Admin BKPSDM: belum masuk skripsi.** Pengguna (BKPSDM) meminta lingkup lebih luas: Super Admin BKPSDM dan banyak OPD. Super Admin dan BKPSDM adalah **satu aktor** (peran `super_admin`, nama "Super Admin BKPSDM").
+  - Rencana bertahap: presentasi ke pengguna dengan lingkup luas dulu; setelah disetujui, Super Admin digabung ke skripsi untuk sidang akhir. **Sampai ada keputusan itu, jangan ubah aktor, use case, atau batasan masalah di `.tex`.**
+  - Data demo situs: `MultiOpdDemoSeeder` (Super Admin + DISKOMINFOSTANDI, BKPSDM, DISDUKCAPIL; 55 akun sintetis). Data DISKOMINFOSTANDI sama persis dengan `ThesisDemoSeeder`, yang tetap dipakai untuk screenshot dan pengujian skripsi.
+  - Aturan kata sandi baru: hanya Super Admin yang mengganti kata sandi sendiri (`User::canChangeOwnPassword()`). Admin OPD, Kadis, Kabid, dan Staf tidak; kata sandi mereka diatur lewat Data Pegawai. Bila BAB 4 menyebut pengguna mengganti kata sandi di Profil, sesuaikan.
+- [ ] **D16. Screenshot BAB 4 diambil ulang** setelah redesign tampilan (2026-12-22) dan penggantian nama halaman (D13). Pakai `ThesisDemoSeeder` seperti sebelumnya.
 
 ---
 
