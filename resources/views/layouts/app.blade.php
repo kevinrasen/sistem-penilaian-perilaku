@@ -8,6 +8,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
     <link href="{{ asset('css/sikap.css') }}?v={{ filemtime(public_path('css/sikap.css')) }}" rel="stylesheet">
+    @include('partials.head-meta')
     @stack('styles')
 </head>
 <body>
@@ -63,6 +64,7 @@
     </aside>
 @endauth
 <div class="app-shell {{ auth()->check() ? '' : 'guest-shell' }}">
+    @include('partials.demo-banner')
     @auth
         <header class="app-header"><div class="app-header-inner">
             <button class="btn btn-outline-secondary icon-button d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#appSidebar" aria-controls="appSidebar" aria-label="Buka navigasi" title="Buka navigasi"><i class="bi bi-list fs-4"></i></button>

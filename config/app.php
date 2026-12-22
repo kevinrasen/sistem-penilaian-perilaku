@@ -29,6 +29,14 @@ return [
     'env' => env('APP_ENV', 'production'),
 
     /*
+    | Mode demo: menampilkan pita "Mode demo" dan meminta mesin pencari tidak
+    | mengindeks situs. Aktifkan (APP_DEMO=true) pada salinan pratinjau yang
+    | memakai akun dan data demo.
+    */
+
+    'demo' => (bool) env('APP_DEMO', false),
+
+    /*
     |--------------------------------------------------------------------------
     | Application Debug Mode
     |--------------------------------------------------------------------------

@@ -8,9 +8,11 @@
 <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
 <link href="{{ asset('css/sikap.css') }}?v={{ filemtime(public_path('css/sikap.css')) }}" rel="stylesheet">
 <link href="{{ asset('css/landing.css') }}?v={{ filemtime(public_path('css/landing.css')) }}" rel="stylesheet">
+@include('partials.head-meta')
 </head>
 <body class="landing-page">
 <a class="skip-link" href="#landing-content">Langsung ke konten</a>
+@include('partials.demo-banner')
 <nav class="public-nav" aria-label="Navigasi utama"><a href="{{ route('landing') }}" aria-label="SIKAP - Beranda"><x-sikap-brand /></a><a class="btn btn-outline-secondary" href="{{ auth()->check() ? route('dashboard') : route('login') }}">{{ auth()->check() ? 'Dashboard' : 'Login' }}<i class="bi bi-arrow-right ms-3" aria-hidden="true"></i></a></nav>
 <main class="landing-hero" id="landing-content" tabindex="-1">
 <div class="landing-photo-scene"><img src="{{ asset('images/bkpsdm-bekasi-hd.jpeg') }}" alt="Panorama pusat Pemerintahan Kota Bekasi" width="1366" height="768" fetchpriority="high"></div>
