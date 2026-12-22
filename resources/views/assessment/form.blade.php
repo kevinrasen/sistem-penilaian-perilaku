@@ -108,7 +108,9 @@
 
 <style>
     .assessment-question { min-width: 0; padding: 24px; background: #fff; border: 1px solid var(--sikap-line); border-radius: var(--sikap-radius-lg); box-shadow: var(--sikap-shadow-card); overflow: clip; }
-    .assessment-question legend { float: none; width: auto; padding: 0; }
+    /* legend mengambang agar judul masuk ke dalam kartu, bukan duduk di garis tepi fieldset */
+    .assessment-question legend { float: left; width: 100%; padding: 0; margin: 0 0 8px; font-size: 17px; line-height: 1.4; }
+    .assessment-question legend + * { clear: both; }
     .recommendation-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
     .recommendation-options label { height: 100%; min-height: 112px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
     .rating-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(48px, 1fr)); gap: 8px; }
