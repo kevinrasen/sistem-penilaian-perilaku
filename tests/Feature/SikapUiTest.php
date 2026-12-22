@@ -53,17 +53,17 @@ class SikapUiTest extends TestCase
     {
         $this->get('/')->assertOk()->assertSee('class="landing-page"', false)
             ->assertSee('css/landing.css')->assertSee('Ringkasan sistem')
-            ->assertSee('Monitoring Penilaian')->assertSee('Data yang Bermakna')
+            ->assertSee('Progres terpantau')->assertSee('Hasil siap dibaca')
             ->assertDontSee('Created with Figma Make')->assertDontSee('Pilih akun simulasi');
     }
 
     public function test_landing_reference_typography_keeps_real_links_and_honest_labels(): void
     {
         $this->get('/')->assertOk()
-            ->assertSee('<h1>Penilaian perilaku pegawai</h1>', false)
-            ->assertSee('yang lebih <span>objektif.</span>', false)
-            ->assertSee('Lintas Perangkat Daerah')->assertSee('Satu platform, pemantauan terpusat')
-            ->assertSee('Masuk ke Sistem')->assertSee(route('login'))
+            ->assertSee('<h1>Nilai perilaku kerja rekan, atasan, dan bawahan</h1>', false)
+            ->assertSee('<span>dalam satu tempat.</span>', false)->assertDontSee('objektif')
+            ->assertSee('BKPSDM Kota Bekasi')->assertSee('Akun dibuat oleh admin perangkat daerah.')
+            ->assertSee('Masuk dengan akun pegawai')->assertSee(route('login'))
             ->assertSee('fetchpriority="high"', false)
             ->assertDontSee('Monitoring Real-time')->assertDontSee('Aman &middot;', false);
     }

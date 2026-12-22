@@ -14,6 +14,6 @@ class ExampleTest extends TestCase
     {
         $response = $this->get('/');
 
-        $response->assertOk()->assertSee('Masuk ke Sistem')->assertDontSee('appSidebar');
+        $response->assertOk()->assertSee('Masuk dengan akun pegawai')->assertDontSee('appSidebar');
     }
 }
