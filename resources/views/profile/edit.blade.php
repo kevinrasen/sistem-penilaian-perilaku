@@ -41,7 +41,7 @@
         </form>
     </section>
     <section aria-labelledby="account-heading">
-        <h2 class="h5 fw-bold mb-3" id="account-heading">Email dan Password</h2>
+        <h2 class="h5 fw-bold mb-3" id="account-heading">{{ $user->canChangeOwnPassword() ? 'Email dan Password' : 'Email Login' }}</h2>
         @if($errors->account->any())
             <div class="alert alert-danger" role="alert"><ul class="mb-0">@foreach($errors->account->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>
         @endif
@@ -51,10 +51,14 @@
             <div class="row g-3 mb-3">
                 <div class="col-md-6"><label for="email" class="form-label">Email Login</label><input id="email" name="email" type="email" class="form-control" autocomplete="email" maxlength="255" required value="{{ old('email', $user->email) }}"></div>
                 <div class="col-md-6"><label for="current_password" class="form-label">Password Saat Ini</label><input id="current_password" name="current_password" type="password" class="form-control" autocomplete="current-password" required></div>
+                @if($user->canChangeOwnPassword())
                 <div class="col-md-6"><label for="password" class="form-label">Password Baru <span class="text-muted small">(opsional)</span></label><input id="password" name="password" type="password" class="form-control" autocomplete="new-password" minlength="8" maxlength="128" aria-describedby="password-help"><div id="password-help" class="form-text">Minimal 8 karakter.</div></div>
                 <div class="col-md-6"><label for="password_confirmation" class="form-label">Konfirmasi Password Baru</label><input id="password_confirmation" name="password_confirmation" type="password" class="form-control" autocomplete="new-password" maxlength="128"></div>
+                @else
+                <div class="col-12"><p class="form-text mb-0" id="password-locked"><i class="bi bi-lock me-1" aria-hidden="true"></i>Kata sandi tidak dapat diganti dari halaman ini. Hubungi {{ $user->passwordContact() }} bila perlu mengganti kata sandi.</p></div>
+                @endif
             </div>
-            <button class="btn btn-primary" type="submit"><i class="bi bi-shield-check me-2"></i>Simpan Akun</button>
+            <button class="btn btn-primary" type="submit"><i class="bi bi-shield-check me-2"></i>{{ $user->canChangeOwnPassword() ? 'Simpan Akun' : 'Simpan Email' }}</button>
         </form>
     </section>
 </div>

@@ -153,7 +153,7 @@ class AssessmentTest extends TestCase
         $this->actingAs($user)->withSession(['errors' => (new \Illuminate\Support\ViewErrorBag)->put('default', new \Illuminate\Support\MessageBag([
             "aspects.$id" => 'Pilih nilai untuk aspek ini.',
         ]))])->get(route('assessment.create', $target))->assertOk()
-            ->assertSee('<h1 class="h3 fw-bold mb-4">Form Penilaian</h1>', false)
+            ->assertSee('<h1 class="h3 fw-bold mb-4">Form Penilaian Perilaku</h1>', false)
             ->assertSee('id="aspect-error-'.$id.'"', false)
             ->assertSee('aria-describedby="aspect-description-'.$id.' aspect-error-'.$id.'"', false)
             ->assertSee('<legend', false)->assertSee('Pilih nilai untuk aspek ini.');

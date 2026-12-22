@@ -124,8 +124,8 @@ class PrdImplementationTest extends TestCase
         $this->actingAs($this->admin)->get(route('admin.units.create'))->assertForbidden();
         $this->post(route('admin.units.store'), [])->assertForbidden();
         $this->get(route('admin.units.edit', $this->unit))->assertForbidden();
-        $this->get(route('dashboard'))->assertOk()->assertSee('Manajemen Pegawai')->assertSee('Bidang / Subunit')->assertDontSee('Tambah OPD');
-        $this->actingAs($this->super)->get(route('dashboard'))->assertOk()->assertSee('Manajemen Instrumen')->assertSee('Perangkat Daerah');
+        $this->get(route('dashboard'))->assertOk()->assertSee('Data Pegawai')->assertSee('<span>Bidang</span>', false)->assertDontSee('Tambah OPD');
+        $this->actingAs($this->super)->get(route('dashboard'))->assertOk()->assertSee('Instrumen Penilaian')->assertSee('Perangkat Daerah');
     }
 
     public function test_instrument_can_be_saved_without_category_fields_and_ignores_category_overrides(): void
@@ -348,7 +348,7 @@ class PrdImplementationTest extends TestCase
             ->assertSee($this->peer->name)->assertDontSee('report-identity-cell">Penilai</th>', false)->assertSee('data-evaluator-identity-hidden', false);
         $this->get(route('admin.visualizations', ['period' => $period->id]))->assertOk();
         $this->get(route('admin.summary.export', ['period' => $period->id, 'format' => 'csv']))->assertOk();
-        $this->get(route('dashboard'))->assertOk()->assertSee('Ringkasan Evaluasi')->assertSee('Tugas Penilaian')->assertSee('Rekap &amp; Laporan', false);
+        $this->get(route('dashboard'))->assertOk()->assertSee('Ringkasan Evaluasi')->assertSee('Tugas Penilaian')->assertSee('Laporan Penilaian');
         $this->get(route('assessment.index'))->assertOk();
 
         // Pimpinan tidak mengelola data dan tidak membaca unit lain.
@@ -439,7 +439,7 @@ class PrdImplementationTest extends TestCase
         $filters = ['q' => 'Audit', 'page' => '2', 'url' => 'https://example.test'];
         $this->actingAs($this->super)->get(route('profile.show', ['user' => $this->staff, 'from' => 'employees', 'filters' => $filters]))
             ->assertOk()->assertViewHas('backUrl', route('admin.employees.index', ['q' => 'Audit', 'page' => '2']))
-            ->assertViewHas('backLabel', 'Manajemen Pegawai');
+            ->assertViewHas('backLabel', 'Data Pegawai');
         $this->actingAs($this->admin)->get(route('profile.show', ['user' => $this->staff, 'from' => 'employees', 'filters' => $filters]))
             ->assertOk()->assertViewHas('backUrl', route('admin.summary'));
     }

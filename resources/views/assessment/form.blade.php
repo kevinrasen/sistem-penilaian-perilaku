@@ -1,10 +1,10 @@
 @extends('layouts.app')
-@section('page-title', 'Form Penilaian')
+@section('page-title', 'Form Penilaian Perilaku')
 
 @section('content')
 <div class="row justify-content-center">
     <div class="col-lg-8">
-        <h1 class="h3 fw-bold mb-4">Form Penilaian</h1>
+        <h1 class="h3 fw-bold mb-4">Form Penilaian Perilaku</h1>
         <a href="{{ route('assessment.index') }}" class="btn btn-outline-secondary btn-sm mb-4 rounded-pill">
             <i class="bi bi-arrow-left me-1"></i> Kembali ke Daftar Pegawai
         </a>

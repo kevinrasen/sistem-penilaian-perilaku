@@ -1,8 +1,8 @@
 @extends('layouts.app')
-@section('page-title', 'Penilaian Pegawai')
+@section('page-title', 'Penilaian Perilaku')
 
 @section('content')
-<h1 class="h3 fw-bold mb-2">Penilaian Pegawai</h1>
+<h1 class="h3 fw-bold mb-2">Penilaian Perilaku</h1>
 <p class="text-muted mb-4">Pegawai yang ditugaskan untuk Anda nilai pada periode ini. Setiap pegawai dinilai satu kali per periode.</p>
 @include('assessment.period-status')
 @php $doneCount = collect($myAssessments)->intersect($evaluableUsers->pluck('id'))->count(); @endphp
