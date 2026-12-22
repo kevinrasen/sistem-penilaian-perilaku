@@ -3,14 +3,14 @@
 @section('content')
 <div class="auth-layout">
     <section class="auth-story">
-        <span class="breadcrumb-label">Pemerintah Kota Bekasi</span>
+        <span class="eyebrow-line">Pemerintah Kota Bekasi</span>
         <h1>Kinerja tumbuh dari umpan balik yang bermakna.</h1>
         <p>Penilaian perilaku pegawai yang terstruktur untuk mendukung pengembangan aparatur di lingkungan perangkat daerah.</p>
-        <p class="small"><i class="bi bi-shield-check me-2 text-primary"></i>Sistem Penilaian Perilaku Pegawai</p>
+        <div class="info-card"><span class="icon-tile" aria-hidden="true"><i class="bi bi-shield-check"></i></span><div><strong>Sistem Penilaian Perilaku Pegawai</strong><span>BKPSDM &middot; Pemerintah Kota Bekasi</span></div></div>
     </section>
     <section class="auth-form" aria-labelledby="login-heading">
-        <span class="breadcrumb-label">Portal Pegawai</span>
-        <h2 class="fw-bold mt-2 mb-2" id="login-heading">Selamat datang kembali</h2>
+        <span class="auth-kicker">Portal Pegawai</span>
+        <h2 id="login-heading">Selamat datang kembali</h2>
         <p class="text-muted mb-4">Masukkan email dan password akun Anda.</p>
         <form method="POST" action="{{ route('login') }}">
             @csrf

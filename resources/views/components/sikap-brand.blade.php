@@ -1,4 +1,4 @@
 <span {{ $attributes->class(['sikap-brand']) }}>
-    <span class="sikap-mark" aria-hidden="true"><i class="bi bi-bar-chart-fill"></i></span>
+    <span class="sikap-mark" aria-hidden="true"><svg viewBox="0 0 32 32" focusable="false"><rect width="32" height="32" rx="7" fill="#2854d5"/><rect x="7" y="17" width="4.5" height="8" rx="1" fill="#fff"/><rect x="13.75" y="12" width="4.5" height="13" rx="1" fill="#fff"/><rect x="20.5" y="7" width="4.5" height="18" rx="1" fill="#fff"/></svg></span>
     <span class="sikap-wordmark"><strong>SIKAP</strong><small>BKPSDM KOTA BEKASI</small></span>
 </span>
