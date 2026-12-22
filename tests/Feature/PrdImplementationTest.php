@@ -534,7 +534,7 @@ class PrdImplementationTest extends TestCase
         $this->assertDatabaseCount('assessments', 1);
         $this->assertDatabaseCount('assessment_details', 10);
         auth()->logout();
-        $this->get('/')->assertOk()->assertSee('Masuk ke Sistem')->assertDontSee($this->staff->name)->assertDontSee('appSidebar')->assertDontSee('Register');
+        $this->get('/')->assertOk()->assertSee('Masuk dengan akun pegawai')->assertDontSee($this->staff->name)->assertDontSee('appSidebar')->assertDontSee('Register');
     }
 
     public function test_retiring_version_preserves_running_period_and_rejects_new_application(): void
