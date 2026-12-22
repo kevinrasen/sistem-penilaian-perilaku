@@ -35,7 +35,7 @@ $completed=$isSuper?$unitSummaries->sum('completed'):$progressTasks->where('comp
     <section class="dashboard-band"><h2 class="h5 fw-bold">Akses Cepat</h2>
         <a class="quick-link" href="{{ route('admin.monitoring') }}"><i class="bi bi-list-check"></i><span><strong>Monitoring Penilaian</strong><small>Progres dan tugas per penilai</small></span><i class="bi bi-chevron-right"></i></a>
         <a class="quick-link" href="{{ route('admin.visualizations') }}"><i class="bi bi-bar-chart"></i><span><strong>Visualisasi Penilaian</strong><small>Hasil dalam skala instrumen</small></span><i class="bi bi-chevron-right"></i></a>
-        <a class="quick-link" href="{{ route('admin.summary') }}"><i class="bi bi-table"></i><span><strong>Rekap &amp; Laporan</strong><small>Rincian hasil dan ekspor</small></span><i class="bi bi-chevron-right"></i></a>
+        <a class="quick-link" href="{{ route('admin.summary') }}"><i class="bi bi-table"></i><span><strong>Laporan Penilaian</strong><small>Rincian hasil dan ekspor</small></span><i class="bi bi-chevron-right"></i></a>
         @if($isSuper)<a class="quick-link" href="{{ route('admin.periods.index') }}"><i class="bi bi-calendar-range"></i><span><strong>Kelola Periode</strong><small>Jadwal, instrumen, dan peserta</small></span><i class="bi bi-chevron-right"></i></a>@endif
     </section>
 </div>

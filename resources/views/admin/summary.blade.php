@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('page-title', 'Rekap & Laporan')
+@section('page-title', 'Laporan Penilaian')
 @push('styles')
 <link rel="stylesheet" href="{{ asset('css/reports.css') }}?v={{ filemtime(public_path('css/reports.css')) }}">
 @endpush
@@ -8,7 +8,7 @@
 @php($reportsByEmployee = $assessments->groupBy('evaluatee_id'))
 <div class="reports-page">
 <header class="reports-heading">
-    <div><h1 class="h3 fw-bold mb-2">Rekap Hasil Penilaian</h1><p class="text-muted mb-0">Ringkasan nilai dan laporan penilai per pegawai dalam periode terpilih.</p></div>
+    <div><h1 class="h3 fw-bold mb-2">Laporan Penilaian</h1><p class="text-muted mb-0">Ringkasan nilai dan laporan penilai per pegawai dalam periode terpilih.</p></div>
     <div class="reports-toolbar">
         <a class="btn btn-outline-secondary" target="_blank" rel="noopener" href="{{ route('admin.summary.export', ['format' => 'print', 'period' => $selectedPeriod?->id, 'department' => request('department'), 'unit' => request('unit'), 'employee' => request('employee')]) }}"><i class="bi bi-printer me-2" aria-hidden="true"></i>Cetak / Simpan PDF</a>
         <a class="btn btn-outline-primary" href="{{ route('admin.summary.export', ['format' => 'csv', 'period' => $selectedPeriod?->id, 'department' => request('department'), 'unit' => request('unit'), 'employee' => request('employee')]) }}"><i class="bi bi-download me-2" aria-hidden="true"></i>Unduh CSV</a>

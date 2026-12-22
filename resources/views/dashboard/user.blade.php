@@ -25,13 +25,13 @@
     @else
     <p class="text-muted mb-0">{{ $evaluableUsers->isNotEmpty() ? 'Tidak ada tugas yang tertunda. Terima kasih sudah menyelesaikan penilaian.' : 'Belum ada pegawai yang ditugaskan untuk Anda nilai.' }}</p>
     @endif
-    <div class="panel-foot"><a href="{{ route('assessment.index') }}" class="btn btn-outline-secondary"><i class="bi bi-people me-2" aria-hidden="true"></i>Lihat semua di Penilaian Pegawai</a></div>
+    <div class="panel-foot"><a href="{{ route('assessment.index') }}" class="btn btn-outline-secondary"><i class="bi bi-people me-2" aria-hidden="true"></i>Lihat semua di Penilaian Perilaku</a></div>
 </section>
 @isset($leaderSummary)
 <section class="dashboard-band" aria-labelledby="leader-summary-title">
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
 <div><h2 class="h5 fw-bold mb-1" id="leader-summary-title">Ringkasan Evaluasi</h2><p class="small text-muted mb-0">{{ $leaderSummary['selectedPeriod']?->name ?? 'Belum ada periode' }} &middot; hanya data agregat, identitas penilai tidak ditampilkan.</p></div>
-<div class="d-flex flex-wrap gap-2"><a class="btn btn-outline-primary" href="{{ route('admin.visualizations') }}"><i class="bi bi-bar-chart me-2" aria-hidden="true"></i>Visualisasi</a><a class="btn btn-outline-primary" href="{{ route('admin.summary') }}"><i class="bi bi-table me-2" aria-hidden="true"></i>Rekap &amp; Laporan</a></div>
+<div class="d-flex flex-wrap gap-2"><a class="btn btn-outline-primary" href="{{ route('admin.visualizations') }}"><i class="bi bi-bar-chart me-2" aria-hidden="true"></i>Visualisasi</a><a class="btn btn-outline-primary" href="{{ route('admin.summary') }}"><i class="bi bi-table me-2" aria-hidden="true"></i>Laporan Penilaian</a></div>
 </div>
 @include('admin.partials.statistics', $leaderSummary)
 <p class="small text-muted mb-0">Skor dan opini rekomendasi Ya/Tidak dari penilai menjadi bahan pertimbangan; keputusan akhir tetap ditetapkan pimpinan.</p>

@@ -1,7 +1,7 @@
 @extends('layouts.app')
-@section('page-title', 'Perangkat Daerah')
+@section('page-title', auth()->user()->isSuperAdmin() ? 'Perangkat Daerah' : 'Bidang')
 @section('content')
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4"><div><h1 class="h3 fw-bold mb-2">Perangkat Daerah</h1><p class="text-muted mb-0">Kelola OPD dan subunit tanpa menghapus riwayat.</p></div>@if(auth()->user()->isSuperAdmin())<a href="{{ route('admin.units.create') }}" class="btn btn-primary"><i class="bi bi-plus-lg me-2"></i>Tambah OPD</a>@endif</div><x-form-errors />
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4"><div><h1 class="h3 fw-bold mb-2">{{ auth()->user()->isSuperAdmin() ? 'Perangkat Daerah' : 'Bidang' }}</h1><p class="text-muted mb-0">{{ auth()->user()->isSuperAdmin() ? 'Kelola OPD dan subunit tanpa menghapus riwayat.' : 'Kelola bidang di perangkat daerah Anda tanpa menghapus riwayat.' }}</p></div>@if(auth()->user()->isSuperAdmin())<a href="{{ route('admin.units.create') }}" class="btn btn-primary"><i class="bi bi-plus-lg me-2"></i>Tambah OPD</a>@endif</div><x-form-errors />
 <div class="unit-workspace">
 <nav class="unit-directory" aria-label="Daftar OPD"><div class="unit-panel-heading"><h2 class="h5 mb-1">Daftar OPD</h2><small class="text-muted">{{ $units->count() }} perangkat daerah</small></div>
 @forelse($units as $entry)

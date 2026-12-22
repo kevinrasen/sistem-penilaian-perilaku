@@ -23,6 +23,7 @@ class ProfileTest extends TestCase
         foreach (['Admin', 'Kadis', 'Kabid', 'Pegawai'] as $level => $name) {
             Role::create(['level' => $level, 'name' => $name, 'code' => ['opd_admin', 'kadis', 'kabid', 'staff'][$level]]);
         }
+        Role::create(['level' => -1, 'name' => 'Super Admin', 'code' => 'super_admin']);
         Department::create(['name' => 'Bidang A']);
         Department::create(['name' => 'Bidang B']);
         Storage::fake('local');
@@ -110,7 +111,7 @@ class ProfileTest extends TestCase
 
     public function test_email_and_password_change_requires_current_password_and_preserves_other_accounts(): void
     {
-        $user = $this->employee();
+        $user = $this->employee(-1);
         $other = $this->employee();
         $payload = ['email' => 'new@example.com', 'current_password' => 'wrong', 'password' => 'new-password-123', 'password_confirmation' => 'new-password-123'];
         $this->actingAs($user)->patchJson(route('profile.account'), $payload)->assertUnprocessable()->assertJsonValidationErrors('current_password');
@@ -131,12 +132,29 @@ class ProfileTest extends TestCase
 
     public function test_duplicate_email_and_unconfirmed_password_are_rejected_and_email_only_change_keeps_password(): void
     {
-        $user = $this->employee();
+        $user = $this->employee(-1);
         $other = $this->employee();
         $this->actingAs($user)->patchJson(route('profile.account'), ['email' => $other->email, 'current_password' => 'password', 'password' => 'new-password', 'password_confirmation' => 'different'])
             ->assertUnprocessable()->assertJsonValidationErrors(['email', 'password']);
         $this->patch(route('profile.account'), ['email' => 'new@example.com', 'current_password' => 'password'])->assertSessionHasNoErrors();
         $this->assertTrue(Hash::check('password', $user->fresh()->password));
+    }
+
+    public function test_only_super_admin_can_change_their_own_password_but_everyone_can_change_email(): void
+    {
+        foreach ([3, 2, 1, 0] as $level) {
+            $user = $this->employee($level);
+            $contact = $level === 0 ? 'Super Admin' : 'Admin';
+            $this->actingAs($user)->get(route('profile.edit'))->assertOk()
+                ->assertDontSee('name="password"', false)->assertSee("Hubungi {$contact} bila perlu mengganti kata sandi.");
+            $this->patchJson(route('profile.account'), ['email' => $user->email, 'current_password' => 'password', 'password' => 'new-password-123', 'password_confirmation' => 'new-password-123'])
+                ->assertUnprocessable()->assertJsonValidationErrors('password');
+            $this->assertTrue(Hash::check('password', $user->fresh()->password));
+            $this->patch(route('profile.account'), ['email' => "baru{$level}@example.com", 'current_password' => 'password'])->assertSessionHasNoErrors();
+            $this->assertSame("baru{$level}@example.com", $user->fresh()->email);
+        }
+        $superAdmin = $this->employee(-1);
+        $this->actingAs($superAdmin)->get(route('profile.edit'))->assertSee('name="password"', false);
     }
 
     public function test_saved_logo_remains_visible_and_cannot_be_changed_from_the_website(): void

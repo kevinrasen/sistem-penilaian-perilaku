@@ -86,6 +86,18 @@ class User extends Authenticatable
         return $this->role?->code === 'kadis';
     }
 
+    /** Hanya Super Admin yang mengganti kata sandi sendiri; kata sandi akun lain diatur lewat data pegawai. */
+    public function canChangeOwnPassword(): bool
+    {
+        return $this->isSuperAdmin();
+    }
+
+    /** Pihak yang dihubungi bila kata sandi perlu diganti. */
+    public function passwordContact(): string
+    {
+        return $this->isMonitor() ? 'Super Admin' : 'Admin';
+    }
+
     public function canViewReports(): bool
     {
         return $this->isMonitor() || ($this->isLeader() && $this->work_unit_id !== null);

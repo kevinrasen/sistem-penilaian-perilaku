@@ -23,36 +23,31 @@
             <span class="sidebar-section">Utama</span>
             <a class="sidebar-link {{ request()->routeIs('dashboard') ? 'active' : '' }}" href="{{ route('dashboard') }}"><i class="bi bi-grid"></i><span>Dashboard</span></a>
             @if(auth()->user()->isMonitor())
-                <a class="sidebar-link {{ request()->routeIs('admin.units.*') ? 'active' : '' }}" href="{{ route('admin.units.index') }}"><i class="bi bi-buildings"></i><span>{{ auth()->user()->isSuperAdmin() ? 'Perangkat Daerah' : 'Bidang / Subunit' }}</span></a>
-                <a class="sidebar-link {{ request()->routeIs('admin.employees.*') ? 'active' : '' }}" href="{{ route('admin.employees.index') }}"><i class="bi bi-people"></i><span>Manajemen Pegawai</span></a>
+                <a class="sidebar-link {{ request()->routeIs('admin.units.*') ? 'active' : '' }}" href="{{ route('admin.units.index') }}"><i class="bi bi-buildings"></i><span>{{ auth()->user()->isSuperAdmin() ? 'Perangkat Daerah' : 'Bidang' }}</span></a>
+                <a class="sidebar-link {{ request()->routeIs('admin.employees.*') || (request()->routeIs('profile.show') && request()->route('user')?->isNot(auth()->user())) ? 'active' : '' }}" href="{{ route('admin.employees.index') }}"><i class="bi bi-people"></i><span>Data Pegawai</span></a>
             @endif
             <span class="sidebar-section">Penilaian</span>
             @if(auth()->user()->isMonitor())
-                <a class="sidebar-link {{ request()->routeIs('admin.instruments.*') ? 'active' : '' }}" href="{{ route('admin.instruments.index') }}"><i class="bi bi-journal-text"></i><span>Manajemen Instrumen</span></a>
+                <a class="sidebar-link {{ request()->routeIs('admin.instruments.*') ? 'active' : '' }}" href="{{ route('admin.instruments.index') }}"><i class="bi bi-journal-text"></i><span>Instrumen Penilaian</span></a>
                 <a class="sidebar-link {{ request()->routeIs('admin.periods.*') ? 'active' : '' }}" href="{{ route('admin.periods.index') }}"><i class="bi bi-calendar-range"></i><span>Periode Penilaian</span></a>
                 <a class="sidebar-link {{ request()->routeIs('admin.monitoring') ? 'active' : '' }}" href="{{ route('admin.monitoring') }}"><i class="bi bi-list-check"></i><span>Monitoring Penilaian</span></a>
                 <span class="sidebar-section">Hasil</span>
                 <a class="sidebar-link {{ request()->routeIs('admin.visualizations') ? 'active' : '' }}" href="{{ route('admin.visualizations') }}"><i class="bi bi-bar-chart"></i><span>Visualisasi Penilaian</span></a>
-                <a class="sidebar-link {{ request()->routeIs('admin.summary', 'admin.reports') ? 'active' : '' }}" href="{{ route('admin.summary') }}"><i class="bi bi-table"></i><span>Rekap &amp; Laporan</span></a>
+                <a class="sidebar-link {{ request()->routeIs('admin.summary', 'admin.reports') ? 'active' : '' }}" href="{{ route('admin.summary') }}"><i class="bi bi-table"></i><span>Laporan Penilaian</span></a>
                 <span class="sidebar-section">Pengendalian</span>
                 <a class="sidebar-link {{ request()->routeIs('admin.activity') ? 'active' : '' }}" href="{{ route('admin.activity') }}"><i class="bi bi-journal-check"></i><span>Log Aktivitas</span></a>
             @else
-                <a class="sidebar-link {{ request()->routeIs('assessment.index') ? 'active' : '' }}" href="{{ route('assessment.index') }}"><i class="bi bi-people"></i><span>Penilaian Pegawai</span></a>
-                @if(request()->routeIs('assessment.create', 'assessment.store'))
-                    <a class="sidebar-link active" href="{{ url()->current() }}" aria-current="page"><i class="bi bi-pencil-square"></i><span>Form Penilaian</span></a>
-                @endif
+                {{-- Form penilaian dan profil rekan adalah halaman turunan dari Penilaian Perilaku, jadi menu induknya yang disorot. --}}
+                <a class="sidebar-link {{ request()->routeIs('assessment.index', 'assessment.create', 'assessment.store') || (request()->routeIs('profile.show') && request()->route('user')?->isNot(auth()->user())) ? 'active' : '' }}" href="{{ route('assessment.index') }}"><i class="bi bi-people"></i><span>Penilaian Perilaku</span></a>
                 <a class="sidebar-link {{ request()->routeIs('assessment.history') ? 'active' : '' }}" href="{{ route('assessment.history') }}"><i class="bi bi-clock-history"></i><span>Riwayat Penilaian</span></a>
                 @if(auth()->user()->canViewReports())
                     <span class="sidebar-section">Hasil</span>
                     <a class="sidebar-link {{ request()->routeIs('admin.visualizations') ? 'active' : '' }}" href="{{ route('admin.visualizations') }}"><i class="bi bi-bar-chart"></i><span>Visualisasi Penilaian</span></a>
-                    <a class="sidebar-link {{ request()->routeIs('admin.summary', 'admin.reports') ? 'active' : '' }}" href="{{ route('admin.summary') }}"><i class="bi bi-table"></i><span>Rekap &amp; Laporan</span></a>
+                    <a class="sidebar-link {{ request()->routeIs('admin.summary', 'admin.reports') ? 'active' : '' }}" href="{{ route('admin.summary') }}"><i class="bi bi-table"></i><span>Laporan Penilaian</span></a>
                 @endif
             @endif
             <span class="sidebar-section">Akun</span>
-            <a class="sidebar-link {{ request()->routeIs('profile.edit') ? 'active' : '' }}" href="{{ route('profile.edit') }}"><i class="bi bi-person-circle"></i><span>Profil Saya</span></a>
-            @if(request()->routeIs('profile.show'))
-                <a class="sidebar-link active" href="{{ url()->current() }}"><i class="bi bi-person-vcard"></i><span>Profil Pegawai</span></a>
-            @endif
+            <a class="sidebar-link {{ request()->routeIs('profile.edit') || (request()->routeIs('profile.show') && request()->route('user')?->is(auth()->user())) ? 'active' : '' }}" href="{{ route('profile.edit') }}"><i class="bi bi-person-circle"></i><span>Profil Saya</span></a>
         </nav>
         <div class="sidebar-footer">
             <div class="sidebar-account">
@@ -68,7 +63,13 @@
     @auth
         <header class="app-header"><div class="app-header-inner">
             <button class="btn btn-outline-secondary icon-button d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#appSidebar" aria-controls="appSidebar" aria-label="Buka navigasi" title="Buka navigasi"><i class="bi bi-list fs-4"></i></button>
-            <span class="breadcrumb-label">{{ request()->routeIs('dashboard') ? 'Overview' : (request()->routeIs('admin.employees.*', 'admin.units.*') ? 'Master Data' : 'SIKAP') }} / @yield('page-title', 'Dashboard')</span>
+            <span class="breadcrumb-label">{{ match (true) {
+                request()->routeIs('dashboard', 'admin.employees.*', 'admin.units.*') => 'Utama',
+                request()->routeIs('admin.visualizations', 'admin.summary', 'admin.summary.export', 'admin.reports') => 'Hasil',
+                request()->routeIs('admin.activity') => 'Pengendalian',
+                request()->routeIs('profile.edit') || (request()->routeIs('profile.show') && request()->route('user')?->is(auth()->user())) => 'Akun',
+                default => 'Penilaian',
+            } }} / @yield('page-title', 'Dashboard')</span>
             <span class="date-chip d-none d-sm-block"><i class="bi bi-calendar3 me-2"></i>{{ now('Asia/Jakarta')->locale('id')->translatedFormat('d F Y') }}</span>
         </div></header>
     @else
