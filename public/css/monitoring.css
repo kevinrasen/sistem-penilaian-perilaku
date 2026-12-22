@@ -1,5 +1,5 @@
 .monitor-page-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px; margin-bottom: 26px; }
-.monitor-overview { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; padding: 24px; background: #fff; border-block: 1px solid var(--sikap-line); }
+.monitor-overview { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; padding: 24px; background: #fff; border: 1px solid var(--sikap-line); border-radius: var(--sikap-radius-lg); box-shadow: var(--sikap-shadow-card); overflow: clip; }
 .monitor-caption { display: block; font-size: 12px; color: var(--sikap-muted); margin-bottom: 3px; }
 .monitor-value { display: block; font-size: 28px; line-height: 1.4; color: var(--sikap-ink); }
 .monitor-overview-progress { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
@@ -8,7 +8,7 @@
 .monitor-ring::before { content: ''; position: absolute; inset: 7px; border-radius: 50%; background: #fff; }
 .monitor-ring span { position: relative; font-size: 12px; font-weight: 600; color: var(--sikap-blue); }
 .monitor-scope { margin: 12px 0 20px; }
-.monitor-workspace { background: #fff; border-block: 1px solid var(--sikap-line); }
+.monitor-workspace { background: #fff; border: 1px solid var(--sikap-line); border-radius: var(--sikap-radius-lg); box-shadow: var(--sikap-shadow-card); overflow: clip; }
 .monitor-filter-grid { display: grid; grid-template-columns: minmax(0, 1fr); align-items: end; gap: 12px; margin: 0; padding: 18px; }
 .monitor-filter-grid > div { min-width: 0; }
 .monitor-filter-grid .form-label { font-size: 11px; }

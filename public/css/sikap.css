@@ -49,6 +49,12 @@ input, select, textarea { scroll-margin-block: 90px; }
 .form-check-input:checked { background-color: var(--sikap-blue); border-color: var(--sikap-blue); }
 .card { border: 1px solid var(--sikap-line); border-radius: var(--sikap-radius-lg); box-shadow: var(--sikap-shadow-card) !important; }
 .card:hover { transform: none; }
+.card { overflow: clip; }
+.card.border-0 { border: 1px solid var(--sikap-line) !important; }
+.card .table-responsive { border: 0; border-radius: 0; }
+.card-body:has(> .table-responsive:only-child) { padding: 8px 0 0; }
+.card .table > :not(caption) > * > :first-child { padding-left: 24px; }
+.card .table > :not(caption) > * > :last-child { padding-right: 24px; }
 .card-body { padding: 24px; }
 .table-responsive { width: 100%; border: 1px solid var(--sikap-line); border-radius: var(--sikap-radius-lg); background: #fff; }
 .table { --bs-table-color: #344059; --bs-table-border-color: #edf0f5; margin-bottom: 0; font-size: 13px; }
@@ -97,9 +103,10 @@ input, select, textarea { scroll-margin-block: 90px; }
 .app-content { max-width: 1360px; margin: auto; min-width: 0; }
 .app-content > h1, .app-content > h2, .app-content > h3 { margin-bottom: 24px; }
 .app-content > section { margin-top: 24px; }
-.app-content > form.row { padding: 18px 0; border-top: 1px solid var(--sikap-line); border-bottom: 1px solid var(--sikap-line); }
-.profile-content { max-width: 920px; overflow-wrap: anywhere; }
-.period-toolbar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; padding: 20px 0; margin-bottom: 20px; border-block: 1px solid var(--sikap-line); }
+.app-content > form.row { margin: 0 0 20px; padding: 10px 14px 18px; background: #fff; border: 1px solid var(--sikap-line); border-radius: var(--sikap-radius-lg); box-shadow: var(--sikap-shadow-card); }
+.profile-content { max-width: 920px; overflow-wrap: anywhere; background: #fff; border: 1px solid var(--sikap-line); border-radius: var(--sikap-radius-lg); box-shadow: var(--sikap-shadow-card); padding: 28px 32px 32px; }
+.form-panel { background: #fff; border: 1px solid var(--sikap-line); border-radius: var(--sikap-radius-lg); box-shadow: var(--sikap-shadow-card); padding: 24px 28px 28px; }
+.period-toolbar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; padding: 18px 20px; margin-bottom: 20px; background: #fff; border: 1px solid var(--sikap-line); border-radius: var(--sikap-radius-lg); box-shadow: var(--sikap-shadow-card); }
 .period-toolbar > div { width: 310px; max-width: 100%; }
 .period-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
 .period-card { min-width: 0; padding: 22px; background: #fff; border: 1px solid var(--sikap-line); border-radius: var(--sikap-radius-lg); display: flex; flex-direction: column; }
@@ -116,7 +123,7 @@ input, select, textarea { scroll-margin-block: 90px; }
 .period-empty { grid-column: 1 / -1; padding: 30px 0; }
 @media (min-width: 1200px) { .period-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .instrument-workspace { display: grid; grid-template-columns: minmax(240px, .46fr) minmax(0, 1fr); gap: 16px; align-items: stretch; }
-.instrument-directory, .instrument-detail { min-width: 0; background: #fff; border-block: 1px solid var(--sikap-line); }
+.instrument-directory, .instrument-detail { min-width: 0; background: #fff; border: 1px solid var(--sikap-line); border-radius: var(--sikap-radius-lg); box-shadow: var(--sikap-shadow-card); overflow: clip; }
 .instrument-heading { padding: 24px; border-bottom: 1px solid var(--sikap-line); }
 .instrument-heading > h2 { font-size: 14px; }
 .instrument-title { flex: 1; min-width: 180px; overflow-wrap: anywhere; }
@@ -137,18 +144,18 @@ input, select, textarea { scroll-margin-block: 90px; }
 .instrument-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 18px 24px; }
 @media (max-width: 1199px) { .instrument-workspace { grid-template-columns: minmax(220px, .6fr) minmax(0, 1fr); } .instrument-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 767px) { .instrument-workspace { grid-template-columns: 1fr; } .instrument-heading, .instrument-question-heading, .instrument-actions { padding: 18px; } }
-.employee-directory { background: #fff; border-block: 1px solid var(--sikap-line); }
+.employee-directory { background: #fff; border: 1px solid var(--sikap-line); border-radius: var(--sikap-radius-lg); box-shadow: var(--sikap-shadow-card); overflow: clip; }
 .employee-filters { margin: 0; padding: 4px 6px 20px; border-bottom: 1px solid var(--sikap-line); }
 .employee-search { position: relative; }
 .employee-search > i { position: absolute; top: 10px; left: 13px; color: #8996ac; pointer-events: none; }
 .employee-search .form-control { padding-left: 37px; }
 .employee-directory .table-responsive { border: 0; border-radius: 0; }
 .employee-table { min-width: 850px; table-layout: fixed; }
-.employee-table th:first-child { width: 36%; }
-.employee-table th:nth-child(2) { width: 17%; }
-.employee-table th:nth-child(3) { width: 29%; }
-.employee-table th:nth-child(4) { width: 10%; }
-.employee-table th:nth-child(5) { width: 8%; }
+.employee-table th:first-child { width: 33%; }
+.employee-table th:nth-child(2) { width: 15%; }
+.employee-table th:nth-child(3) { width: 30%; }
+.employee-table th:nth-child(4) { width: 11%; }
+.employee-table th:nth-child(5) { width: 11%; }
 .employee-table > tbody > tr > td { padding-block: 17px; font-size: 14px; }
 .employee-identity { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .employee-identity .avatar-initial { font-size: 12px; }
@@ -160,7 +167,7 @@ input, select, textarea { scroll-margin-block: 90px; }
 .employee-edit { text-decoration: none; padding-inline: 8px; min-height: 44px; }
 .employee-pagination nav { margin-top: 0; }
 .unit-workspace { display: grid; grid-template-columns: minmax(240px, .44fr) minmax(0, 1fr); gap: 16px; align-items: stretch; }
-.unit-directory, .unit-detail { min-width: 0; background: #fff; border-block: 1px solid var(--sikap-line); min-height: 450px; }
+.unit-directory, .unit-detail { min-width: 0; background: #fff; border: 1px solid var(--sikap-line); border-radius: var(--sikap-radius-lg); box-shadow: var(--sikap-shadow-card); overflow: clip; min-height: 450px; }
 .unit-panel-heading { padding: 22px; border-bottom: 1px solid var(--sikap-line); }
 .unit-panel-heading h2 { font-size: 14px; }
 .unit-option { display: flex; align-items: center; gap: 12px; padding: 16px; border-left: 3px solid transparent; border-bottom: 1px solid var(--sikap-line); color: var(--sikap-ink); text-decoration: none; }
@@ -248,6 +255,8 @@ input, select, textarea { scroll-margin-block: 90px; }
     .sidebar-account .icon-button { width: 44px; height: 44px; }
     .form-control, .form-select { font-size: 16px; }
     .period-card { padding: 18px; }
+    .profile-content, .form-panel { padding: 20px 18px 24px; }
+    .app-content > form.row { padding: 6px 8px 14px; }
     .period-details dd { flex-basis: 140px; }
     .app-main { padding: 22px 14px 36px; }
     .h3, h1.h3, h2.h3, h3.h3 { font-size: 22px; }
