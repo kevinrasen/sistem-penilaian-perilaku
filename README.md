@@ -34,20 +34,29 @@ Prasyarat: Laragon dengan PHP **8.3** dan MySQL, serta Node.js. Jalankan dari Po
 | Perintah | Fungsi |
 |---|---|
 | `npm run dev` | Laravel (port 8000) dan Vite sekaligus, memakai MySQL `sisfor_perilaku` dari `.env`. Migrasi baru dijalankan otomatis sebelum server menyala. Nyalakan MySQL Laragon terlebih dahulu. |
-| `npm run dev:demo` | Laravel (port **8001**) dan Vite dengan database demo `database/demo.sqlite` berisi `ThesisDemoSeeder`. Dibuat otomatis saat pertama kali. MySQL kerja tidak tersentuh. |
+| `npm run dev:demo` | Laravel (port **8001**) dan Vite dengan database demo `database/demo.sqlite` berisi `MultiOpdDemoSeeder` (tiga OPD dan Super Admin). Dibuat otomatis saat pertama kali; database demo lama satu OPD ditambah otomatis. MySQL kerja tidak tersentuh. |
 | `npm run demo:reset` | Mengosongkan dan mengisi ulang database demo. |
 | `npm run build` | Membangun aset Vite (grafik) ke `public/build`. |
 
 Jalankan `npm run dev` atau `npm run dev:demo`, jangan keduanya sekaligus. Tekan `Ctrl+C` untuk menghentikan Laravel dan Vite. Server saja: `.\run.ps1` (opsi `-Port`, `-Demo`, `-ResetDemo`, `-NoServe`).
 
-Akun demo (`npm run dev:demo` dan situs Railway): `admin@sikap.test`, `kadis@sikap.test`, `kabid1@sikap.test` s.d. `kabid4@sikap.test`, dan `staff{bidang}.{nomor}@sikap.test` (misalnya `staff1.2@sikap.test`), semuanya dengan password `password`. Seluruh data demo sintetis.
+Akun demo (`npm run dev:demo` dan situs Railway), semuanya dengan password `password`. Seluruh data demo sintetis.
+
+| OPD | Akun |
+|---|---|
+| Pusat | `superadmin@sikap.test` (Super Admin BKPSDM, melihat dan mengelola semua OPD) |
+| DISKOMINFOSTANDI (lingkup skripsi) | `admin@sikap.test`, `kadis@sikap.test`, `kabid1@sikap.test` s.d. `kabid4@sikap.test`, `staff{bidang}.{nomor}@sikap.test` (misalnya `staff1.2@sikap.test`) |
+| BKPSDM | `admin.bkpsdm@sikap.test`, `kadis.bkpsdm@sikap.test`, `kabid{1-3}.bkpsdm@sikap.test`, `staff{1-3}.{1-3}.bkpsdm@sikap.test` |
+| DISDUKCAPIL | `admin.dukcapil@sikap.test`, `kadis.dukcapil@sikap.test`, `kabid{1-3}.dukcapil@sikap.test`, `staff{1-3}.{1-3}.dukcapil@sikap.test` |
+
+Screenshot dan pengujian skripsi tetap memakai `ThesisDemoSeeder` (satu OPD). Data DISKOMINFOSTANDI di kedua seeder sama.
 
 ## Instalasi pada database baru
 
 1. `composer install` dan `npm ci`.
 2. Salin `.env.example` menjadi `.env`, lalu `php artisan key:generate`.
 3. Atur koneksi database di `.env`, lalu `php artisan migrate`.
-4. Data demo (hanya pada database kosong): `php artisan db:seed --class=ThesisDemoSeeder`. Seeder ini melewati database yang sudah berisi akun. Jangan memakai `migrate:fresh` pada database berisi data nyata.
+4. Data demo: `php artisan db:seed --class=MultiOpdDemoSeeder` (tiga OPD dan Super Admin) atau `--class=ThesisDemoSeeder` (satu OPD, lingkup skripsi). Keduanya hanya mengisi database kosong atau database demo; database berisi akun lain dilewati. Jangan memakai `migrate:fresh` pada database berisi data nyata.
 5. Akun pengelola pusat (opsional, di luar lingkup skripsi): `php artisan app:create-bkpsdm <email>`. Password acak ditampilkan sekali dan tidak disimpan di repo.
 6. `npm run build`.
 

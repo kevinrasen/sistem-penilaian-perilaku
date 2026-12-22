@@ -94,7 +94,7 @@ class ThesisDemoSeeder extends Seeder
     }
 
     /** Mengisi sebagian tugas dengan skor sintetis di sekitar profil pegawai yang dinilai. */
-    private function fill(AssessmentPeriod $period, InstrumentVersion $version, $profiles, float $completion, Carbon $from, Carbon $to, float $improvement): void
+    protected function fill(AssessmentPeriod $period, InstrumentVersion $version, $profiles, float $completion, Carbon $from, Carbon $to, float $improvement): void
     {
         $span = max(1, $from->diffInDays($to));
         foreach ($period->tasks()->orderBy('id')->get() as $task) {

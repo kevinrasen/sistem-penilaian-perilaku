@@ -2,7 +2,7 @@ param(
     [ValidateRange(1024, 65535)]
     [int]$Port = 8000,
     [string]$PhpPath = 'C:\laragon\bin\php\php-8.3.30-Win32-vs16-x64\php.exe',
-    # Pakai database demo SQLite (database/demo.sqlite) berisi ThesisDemoSeeder, bukan MySQL kerja.
+    # Pakai database demo SQLite (database/demo.sqlite) berisi MultiOpdDemoSeeder, bukan MySQL kerja.
     [switch]$Demo,
     # Bersama -Demo: hapus dan isi ulang database demo dari awal.
     [switch]$ResetDemo,
@@ -44,10 +44,12 @@ try {
         }
 
         if ($fresh) {
-            Write-Host 'Mengisi database demo (ThesisDemoSeeder)...'
-            & $PhpPath artisan migrate:fresh --seed --seeder=ThesisDemoSeeder --force --no-interaction
+            Write-Host 'Mengisi database demo (MultiOpdDemoSeeder)...'
+            & $PhpPath artisan migrate:fresh --seed --seeder=MultiOpdDemoSeeder --force --no-interaction
         } else {
             & $PhpPath artisan migrate --force --no-interaction
+            # Database demo lama (satu OPD) ditambah Super Admin dan OPD lain; dilewati bila sudah ada.
+            if ($LASTEXITCODE -eq 0) { & $PhpPath artisan db:seed --class=MultiOpdDemoSeeder --force --no-interaction }
         }
         if ($LASTEXITCODE -ne 0) {
             throw 'Menyiapkan database demo gagal. Jalankan npm run demo:reset untuk mengisi ulang.'
