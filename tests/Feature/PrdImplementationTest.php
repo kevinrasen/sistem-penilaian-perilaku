@@ -583,7 +583,7 @@ class PrdImplementationTest extends TestCase
         $this->putJson(route('admin.units.update', $this->unit), ['code' => $this->unit->code, 'name' => $this->unit->name, 'is_active' => false])->assertUnprocessable();
         $this->postJson(route('admin.units.department', $this->unit), ['id' => $this->department->id, 'code' => $this->department->code, 'name' => $this->department->name, 'is_active' => false])->assertUnprocessable();
         $otherAdmin = $this->account('opd_admin', $this->otherUnit, null);
-        $this->actingAs($otherAdmin)->post(route('admin.monitoring.remind', $period))->assertForbidden();
+        $this->actingAs($otherAdmin)->get(route('admin.monitoring', ['period' => $period->id]))->assertForbidden();
         $this->actingAs($this->admin)->patch(route('admin.instruments.status', Instrument::first()), ['is_active' => false])->assertForbidden();
     }
 

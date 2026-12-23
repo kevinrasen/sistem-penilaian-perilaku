@@ -18,6 +18,18 @@
 <div class="reports-workspace">
 <div class="reports-filter-area">
 @include('admin.partials.report-filters')
+@if($selectedPeriod)
+@php($reportDone = $progressTasks->where('completed', true)->count())
+@php($reportTotal = $progressTasks->count())
+@php($reportDaysLeft = $selectedPeriod->status === 'open' ? max(0, (int) now('Asia/Jakarta')->startOfDay()->diffInDays($selectedPeriod->ends_on->copy()->startOfDay(), false)) : null)
+{{-- Konteks progres agar hasil yang masih berjalan tidak dibaca sebagai hasil akhir; tautan hanya untuk yang boleh membuka Monitoring. --}}
+<p class="report-progress-line" id="report-progress-line">
+    <span>Periode {{ mb_strtolower($selectedPeriod->status_label) }}@if($reportDaysLeft !== null) &middot; sisa {{ $reportDaysLeft }} hari @endif</span>
+    @if(! $selectedPeriod->is_legacy && $reportTotal > 0)
+    <span>{{ $reportDone }} dari {{ $reportTotal }} laporan masuk ({{ round($reportDone / $reportTotal * 100) }}%)@if(auth()->user()->isMonitor()) &middot; <a href="{{ route('admin.monitoring', array_filter(['unit' => request('unit'), 'period' => $selectedPeriod->id, 'department' => request('department')])) }}">Pantau progres<i class="bi bi-arrow-right ms-1" aria-hidden="true"></i></a>@endif</span>
+    @endif
+</p>
+@endif
 <div class="reports-context" aria-label="Konteks laporan">
     <span><strong>{{ $selectedPeriod?->workUnit->name ?? 'Belum ada OPD terpilih' }}</strong> &middot; {{ $selectedPeriod?->name ?? 'Belum ada periode' }}</span>
     <span>{{ $version->title }} &middot; v{{ $version->number }} &middot; Skala {{ $version->scale_min }}&ndash;{{ $version->scale_max }}</span>

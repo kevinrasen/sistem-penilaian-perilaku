@@ -10,11 +10,6 @@ class AssessmentTask extends Model
 
     protected $guarded = ['id'];
 
-    protected function casts(): array
-    {
-        return ['reminded_at' => 'datetime'];
-    }
-
     public function evaluator()
     {
         return $this->belongsTo(User::class, 'evaluator_id');

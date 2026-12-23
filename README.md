@@ -9,7 +9,7 @@ Lingkup skripsi: satu instansi, Diskominfostandi, dengan aktor Admin OPD, Pimpin
 | Peran | Hak |
 |---|---|
 | **Super Admin (BKPSDM)** | Semua hak Admin OPD untuk seluruh OPD, ditambah menambah dan mengubah OPD |
-| **Admin OPD** | Mengelola data unitnya sendiri: pegawai dan akun, impor Excel, bidang/subunit, instrumen, periode, monitoring dan pengingat, visualisasi, rekap dan ekspor, log aktivitas |
+| **Admin OPD** | Mengelola data unitnya sendiri: pegawai dan akun, impor Excel, bidang/subunit, instrumen, periode, monitoring, visualisasi, rekap dan ekspor, log aktivitas |
 | **Kadis (Pimpinan)** | Menilai Kabid, serta melihat dashboard evaluasi, visualisasi, dan rekap secara baca-saja, tanpa identitas penilai |
 | **Kabid, Staf** | Menilai pasangan yang ditugaskan sesuai aturan jenjang dan bidang, serta melihat riwayat penilaian sendiri |
 
@@ -21,7 +21,7 @@ Aturan menilai (`User::canEvaluate`): selisih jenjang paling banyak satu tingkat
 - Manajemen pegawai dan akun dalam satu tabel `users`, termasuk impor Excel dengan pratinjau dan konfirmasi atomik.
 - Instrumen berversi: draf bisa diubah, versi terbit dikunci; perubahan dibuat sebagai versi baru.
 - Periode penilaian per OPD (draf → dibuka → ditutup → diarsipkan). Tugas penilaian dibuat saat periode dibuka, beserta snapshot nama, bidang, dan jenjang.
-- Monitoring per penilai dan pengingat di dalam aplikasi.
+- Monitoring progres per penilai, dengan tautan langsung ke Laporan Penilaian.
 - Visualisasi: radar untuk satu pegawai, pita sebaran jawaban per aspek, dan daftar peringkat pegawai.
 - Rekap dan ekspor CSV, Excel, serta cetak/PDF, dengan perlindungan formula injection.
 - Riwayat penilaian untuk penilai dan log aktivitas (hanya tambah, tidak bisa diubah) untuk Admin.

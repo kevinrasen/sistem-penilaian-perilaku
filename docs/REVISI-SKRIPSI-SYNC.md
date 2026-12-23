@@ -328,6 +328,51 @@ Keputusan 2026-12-16: halaman dipecah menurut mode. Radar hanya untuk **satu peg
   - Hak akses tidak berubah: Admin OPD mengelola instrumen unitnya; instrumen umum (semua OPD) hanya dapat diubah Super Admin, jadi di lingkup skripsi Admin OPD hanya melihatnya.
   - Tombol duplikat "Buat Instrumen Baru" dihapus; membuat instrumen hanya lewat "Tambah Instrumen".
   - Bukti test: `test_dynamic_version_scale_questions_raw_mean_and_immutable_published_versions`, `test_instrument_workspace_disables_version_creation_and_category_configuration`.
+- [ ] **D18. UC-02 Dashboard berubah** (room SIKAP, 2026-12-23).
+  - Admin OPD: cincin progres periode (tugas selesai/total, "sisa N hari", tanggal periode) dan batang progres per bidang, dengan tautan ke Monitoring Penilaian.
+  - Super Admin: cincin progres gabungan periode berjalan semua OPD dan progres per OPD (di luar lingkup skripsi, lihat D15).
+  - Staf/Kabid/Kadis: cincin kecil progres tugas sendiri di kotak periode, plus "sisa N hari".
+  - Bagian "Penilaian Terbaru" **dihapus** dari dashboard Admin. Grafik hasil tidak ditaruh di dashboard; grafik hasil ada di Visualisasi Penilaian (D20).
+  - Notifikasi pengingat di dashboard pegawai sudah tidak ada (D22).
+  - Kode: `AssessmentController::dashboard` dan `dashboardInsights`, `resources/views/dashboard/admin.blade.php`, `resources/views/assessment/period-status.blade.php`.
+  - Screenshot dashboard di BAB 4 diambil ulang (D16).
+- [ ] **D19. Monitoring Penilaian menjadi use case sendiri** (diputuskan pengguna 2026-12-23; sebelumnya fitur pendukung UC-05 Kelola Periode).
+  - **Aktor:** Admin OPD (Super Admin juga, di luar lingkup skripsi). Pimpinan dan Staf tidak punya akses (`EnsureAdmin`).
+  - **Tujuan:** memastikan semua tugas penilaian dalam periode diselesaikan.
+  - **Alur utama** (`MonitoringController::index`, route `admin.monitoring`):
+    1. Admin membuka Monitoring Penilaian; periode berjalan terpilih otomatis.
+    2. Sistem menampilkan progres periode (tugas selesai/total, persen), jumlah kelompok penilai, dan skala versi instrumen.
+    3. Admin menyaring menurut periode, bidang penilai, jenjang penilai, status tugas (tertunda/selesai), atau nama penilai/target.
+    4. Sistem menampilkan daftar penilai (10/25/50/100 per halaman) dengan progres tugas masing-masing; tiap baris dapat dibuka untuk melihat target yang sudah dan belum dinilai.
+    5. Admin dapat mencetak halaman atau membuka "Lihat hasil periode ini" (ke Laporan Penilaian dengan filter yang sama). Laporan Penilaian punya tautan balik "Pantau progres".
+  - **Tidak ada Kirim Pengingat** (dihapus 2026-12-23, lihat D22). Use case ini hanya memantau; tidak ada «include»/«extend».
+  - Admin OPD hanya melihat periode unitnya (`OpdScope`); bidang di luar unit ditolak (403).
+  - **Pengujian:** belum ada kasus Black Box khusus Monitoring di `blackbox/HASIL.md`. Room SIKAP dapat menambahkannya (usulan W) bila diminta.
+- [ ] **D20. Visualisasi Penilaian menjadi use case sendiri** (diputuskan pengguna 2026-12-23). Alasan: rumusan masalah BAB 1 meminta "visualisasi hasil", dan halaman ini sudah diuji (BB-18 s.d. BB-20) tetapi belum ada di UML.
+  - **Nama usulan:** "Lihat Visualisasi Hasil Penilaian". Nama menu di web tetap "Visualisasi Penilaian"; judul halaman "Analisis Perilaku Pegawai" (bila ingin disamakan, minta room SIKAP mengganti judul halaman).
+  - **Aktor:** Admin OPD dan Pimpinan (Kadis, baca-saja untuk unitnya sendiri; `User::canViewReports`, middleware `EnsureReportViewer`). Staf tidak punya akses.
+  - **Alur utama** (`AssessmentController::adminPage`, route `admin.visualizations`; data profil dari `VisualizationProfile::build`):
+    1. Pengguna membuka Visualisasi Penilaian; periode terpilih otomatis.
+    2. Pengguna menyaring periode, bidang yang dinilai, dan pegawai (atau "Seluruh Pegawai").
+    3. Sistem menampilkan: Spider Chart Kompetensi Perilaku (profil aspek dibandingkan rata-rata periode; di layar sempit menjadi batang horizontal), Insight Utama, Rincian Skor per Aspek, Tabel Distribusi Jawaban per Pertanyaan, dan Peringkat Rata-rata Pegawai dengan batas laporan rendah yang dapat diubah.
+    4. Bila tidak ada laporan valid, sistem menampilkan kondisi kosong, bukan nilai nol.
+  - Identitas penilai tidak ditampilkan. Pegawai di luar unit atau di luar kewenangan ditolak (403).
+  - Kode tampilan: `resources/views/admin/visualizations.blade.php`, grafik `resources/js/admin-dashboard.js` dan `resources/js/radar-profile.js` (Chart.js).
+- [ ] **D21. Penomoran use case baru.** Setelah D19 dan D20, samakan penomoran di diagram use case, narasi, activity/sequence diagram, Tabel 4.16, tabel pemetaan use case, dan `blackbox/HASIL.md`.
+  - **Bila D14 diterima** (Bidang jadi fitur pendukung UC-03), 12 use case:
+    UC-01 Login · UC-02 Dashboard · UC-03 Kelola Data Pegawai dan Akun (fitur pendukung: Impor Data Pegawai, Kelola Data Bidang) · UC-04 Kelola Periode Penilaian · UC-05 Monitoring Penilaian · UC-06 Kelola Instrumen Penilaian · UC-07 Isi Penilaian Perilaku · UC-08 Riwayat Penilaian · UC-09 Lihat dan Ekspor Laporan · UC-10 Lihat Visualisasi Hasil Penilaian · UC-11 Log Aktivitas · UC-12 Logout.
+  - **Bila D14 ditolak**, 13 use case: sama seperti di atas, dengan Kelola Bidang dan Jenjang Jabatan disisipkan sebagai UC-04 dan nomor sesudahnya bergeser satu.
+  - **Catatan:** `blackbox/HASIL.md` masih memakai penomoran lama (misalnya BB-02 → UC-12 Logout, BB-13/14 → UC-10 laporan). Room SIKAP memperbarui kolom UC di file itu setelah penomoran final disepakati.
+- [ ] **D22. Fitur Kirim Pengingat dihapus dari sistem dan dari draf** (diputuskan pengguna 2026-12-23: tidak ada di rencana awal skripsi, dan menambah beban penulisan). Hapus atau sesuaikan di `.tex`:
+  - `bab1.tex` Batasan Masalah: kalimat "Pengingat hanya disampaikan sebagai notifikasi di dalam aplikasi, tanpa email atau pesan instan." Hapus kalimatnya; kalimat sesudahnya (tidak terintegrasi dengan sistem lain) tetap.
+  - `bab4.tex` tabel aktor: Admin "memantau progres dan mengirim pengingat" menjadi "memantau progres"; Pegawai: hapus "dan notifikasi pengingat" dari isi dashboard.
+  - `bab4.tex` tabel pemetaan use case: "Fitur pendukung UC-05: Monitoring Progres dan Kirim Pengingat" menjadi use case sendiri "Monitoring Penilaian" (D19, D21).
+  - `bab4.tex` uraian dashboard: hapus "notifikasi pengingat" dari isi dashboard Pegawai.
+  - `bab4.tex` subbagian "Fitur pendukung UC-05: monitoring progres dan kirim pengingat": ganti judul dan isi sesuai D19; hapus kalimat "Admin dapat mengirim pengingat kepada penilai ...".
+  - `bab4.tex` paragraf transaksi dan penguncian baris: hapus "dan pengiriman pengingat" dari daftar operasi.
+  - PDM/class diagram: kolom `reminded_at` pada `assessment_tasks` tidak ada lagi (dihapus lewat migrasi `2026_12_23_000001_drop_reminded_at_from_assessment_tasks`); method `MonitoringController::remind` tidak ada.
+  - Item lama yang menyebut pengingat (D3, D4 butir aktor, batasan butir 7 di bagian D10–D12) sudah tidak berlaku untuk bagian pengingatnya.
+  - **Kode (sudah dikerjakan room SIKAP):** route `admin.monitoring.remind`, tombol Kirim Pengingat, kolom "Pengingat Terakhir" di Monitoring, dan pesan "Admin mengingatkan Anda ..." di dashboard pegawai dihapus. Test: `test_monitoring_progress_without_reminders_and_frozen_history_match_saved_reports`.
 
 ---
 

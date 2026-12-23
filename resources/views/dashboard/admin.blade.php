@@ -18,18 +18,43 @@ $completed=$isSuper?$unitSummaries->sum('completed'):$progressTasks->where('comp
 <p class="small text-muted">Progres berdasarkan periode pemantauan masing-masing OPD; skor antarversi tidak digabungkan.</p>
 <div class="dashboard-grid">
     <section class="dashboard-band" aria-labelledby="opd-overview-title">
-        <h2 class="h5 fw-bold" id="opd-overview-title">{{ $isSuper ? 'Pemantauan Perangkat Daerah' : 'Periode Pemantauan' }}</h2>
+        @php $overallPercent = $taskCount ? round($completed / $taskCount * 100) : null; @endphp
+        <h2 class="h5 fw-bold" id="opd-overview-title">{{ $isSuper ? 'Progres Perangkat Daerah' : 'Progres Periode' }}</h2>
+        <div class="progress-summary">
+            <div class="dash-ring" style="--completion:{{ $overallPercent ?? 0 }}%" role="img" aria-label="Progres {{ $overallPercent ?? 0 }} persen"><span>{{ $overallPercent === null ? '-' : $overallPercent.'%' }}</span></div>
+            <div class="progress-summary-copy">
+                <strong>{{ $completed }} dari {{ $taskCount }} tugas selesai</strong>
+                @if($isSuper)
+                <span>Gabungan periode berjalan di {{ $unitSummaries->filter(fn ($row) => $row['period'] && ! $row['period']->is_legacy)->count() }} OPD</span>
+                @elseif($selectedPeriod)
+                <span>{{ $selectedPeriod->name }}</span>
+                <span>@if($insights['daysLeft'] !== null)<i class="bi bi-hourglass-split me-1" aria-hidden="true"></i>Sisa {{ $insights['daysLeft'] }} hari &middot; @endif{{ $selectedPeriod->starts_on->translatedFormat('d M Y') }} &ndash; {{ $selectedPeriod->ends_on->translatedFormat('d M Y') }} WIB</span>
+                @else
+                <span>Belum ada periode penilaian.</span>
+                @endif
+            </div>
+        </div>
         @if($isSuper)
             @forelse($unitSummaries as $overview)
             @php $itemPeriod=$overview['period'];$count=$itemPeriod&&!$itemPeriod->is_legacy?$itemPeriod->tasks_count:0;$percent=$count?round($overview['completed']/$count*100):0; @endphp
             <div class="period-overview">
-                <div class="period-overview-copy"><span class="badge {{ $itemPeriod?->status==='open'?'text-bg-success':'text-bg-secondary' }}">{{ $itemPeriod?->status_label??'Belum ada periode' }}</span><div class="fw-semibold mt-2">{{ $overview['unit']->name }}</div><div class="small text-muted">{{ $itemPeriod?->name??'-' }}</div>@if($itemPeriod)<div class="small text-muted">{{ $itemPeriod->version->title }} v{{ $itemPeriod->version->number }} &middot; Skala {{ $itemPeriod->version->scale_min }}-{{ $itemPeriod->version->scale_max }}</div>@endif</div>
+                <div class="period-overview-copy"><span class="badge {{ $itemPeriod?->status==='open'?'text-bg-success':'text-bg-secondary' }}">{{ $itemPeriod?->status_label??'Belum ada periode' }}</span><div class="fw-semibold mt-2">{{ $overview['unit']->name }}</div><div class="small text-muted">{{ $itemPeriod?->name??'-' }}</div></div>
                 <div class="period-overview-meter">@if($itemPeriod&&!$itemPeriod->is_legacy)<strong class="small text-primary">{{ $percent }}%</strong><div class="progress my-2" role="progressbar" aria-label="Progres {{ $overview['unit']->name }}" aria-valuenow="{{ $percent }}" aria-valuemin="0" aria-valuemax="100"><div class="progress-bar" style="width:{{ $percent }}%"></div></div><small class="text-muted">{{ $overview['completed'] }} dari {{ $count }} tugas</small>@else<span class="small text-muted">Progres tidak tersedia</span>@endif</div>
                 <a class="btn btn-outline-secondary icon-button" href="{{ route('admin.monitoring',['unit'=>$overview['unit']->id,'period'=>$itemPeriod?->id]) }}" title="Monitoring OPD" aria-label="Monitoring {{ $overview['unit']->name }}"><i class="bi bi-arrow-right"></i></a>
             </div>
             @empty<p class="text-muted">Belum ada perangkat daerah.</p>@endforelse
-        @else
-            <div class="period-overview"><div class="period-overview-copy"><span class="badge text-bg-secondary">{{ $selectedPeriod?->status_label??'Belum ada periode' }}</span><h3 class="h6 mt-3">{{ $selectedPeriod?->name??'Belum ada periode' }}</h3>@if($selectedPeriod)<p class="small text-muted mb-0">{{ $selectedPeriod->starts_on->translatedFormat('d M Y') }} - {{ $selectedPeriod->ends_on->translatedFormat('d M Y') }} WIB</p>@endif</div><a class="btn btn-outline-secondary icon-button" href="{{ route('admin.monitoring',['period'=>$selectedPeriod?->id]) }}" title="Monitoring" aria-label="Monitoring periode"><i class="bi bi-arrow-right"></i></a></div>
+        @elseif($insights['departmentProgress']->isNotEmpty())
+            <h3 class="chart-subtitle">Progres per bidang</h3>
+            <ul class="bar-list">
+                @foreach($insights['departmentProgress'] as $row)
+                @php $rowPercent = $row['total'] ? round($row['done'] / $row['total'] * 100) : 0; @endphp
+                <li class="bar-row">
+                    <div class="bar-row-head"><span class="bar-label">{{ $row['name'] }}</span><span class="bar-value">{{ $row['done'] }}/{{ $row['total'] }} &middot; {{ $rowPercent }}%</span></div>
+                    <div class="bar-track" title="{{ $row['name'] }}: {{ $row['done'] }} dari {{ $row['total'] }} tugas selesai"><span class="bar-fill" style="width:{{ $rowPercent }}%"></span></div>
+                </li>
+                @endforeach
+            </ul>
+            <a class="panel-link" href="{{ route('admin.monitoring',['period'=>$selectedPeriod?->id]) }}">Buka Monitoring Penilaian<i class="bi bi-arrow-right ms-2" aria-hidden="true"></i></a>
         @endif
     </section>
     <section class="dashboard-band"><h2 class="h5 fw-bold">Akses Cepat</h2>
@@ -44,9 +69,5 @@ $completed=$isSuper?$unitSummaries->sum('completed'):$progressTasks->where('comp
 @include('admin.partials.report-filters')
 @include('admin.partials.statistics')
 <p class="small text-muted mb-4">Rumus dan aturan rekomendasi menunggu konfirmasi instansi.</p>
-</section>
-<section class="dashboard-band" aria-labelledby="recent-assessments-title">
-<h2 class="h5 fw-bold" id="recent-assessments-title">Penilaian Terbaru</h2>
-<ul class="list-unstyled">@forelse($assessments->take(5) as $assessment)<li class="d-flex flex-wrap justify-content-between gap-2 py-3 border-bottom"><span class="fw-semibold">{{ $assessment->evaluatee_name??$assessment->evaluatee->name }}</span><span class="small text-muted">{{ $assessment->created_at->timezone('Asia/Jakarta')->translatedFormat('d M Y') }} WIB</span></li>@empty<li class="text-muted py-3">Belum ada penilaian.</li>@endforelse</ul>
 </section>
 @endsection

@@ -126,7 +126,8 @@ class AdminWorkflowTest extends TestCase
         $this->post(route('assessment.store', $this->peer), $this->payload($period))->assertSessionHasNoErrors();
         $this->actingAs($this->admin)->get(route('dashboard', ['period' => $period->id]))->assertOk()
             ->assertDontSee('class="organization-brand', false)
-            ->assertSeeInOrder(['Pemantauan Perangkat Daerah', 'Akses Cepat', 'Hasil Periode Terpilih', 'Penilaian Terbaru'])->assertDontSee('Kesimpulan Hasil');
+            ->assertSeeInOrder(['Progres Perangkat Daerah', 'Akses Cepat', 'Hasil Periode Terpilih'])
+            ->assertDontSee('Kategori hasil per bidang')->assertDontSee('Rata-rata per aspek')->assertDontSee('Penilaian Terbaru')->assertDontSee('Kesimpulan Hasil');
         $this->get(route('admin.summary', ['period' => $period->id]))->assertOk()->assertDontSee('Kesimpulan Hasil')->assertDontSee('@if(')->assertDontSee('@endif')
             ->assertViewHas('summaries', fn ($rows) => $rows->first()['insight']['category'] === 'high' && $rows->first()['insight']['provisional']);
         $this->get(route('admin.summary', ['period' => $period->id, 'department' => 2]))->assertOk()->assertSee('Belum ada hasil penilaian.')->assertDontSee($this->peer->name);
@@ -224,15 +225,17 @@ class AdminWorkflowTest extends TestCase
         $this->assertDatabaseCount('assessments', 0);
     }
 
-    public function test_monitoring_reminders_and_frozen_history_match_saved_reports(): void
+    public function test_monitoring_progress_without_reminders_and_frozen_history_match_saved_reports(): void
     {
         $period = $this->open();
         $oldName = $this->peer->name;
         $this->actingAs($this->staff)->post(route('assessment.store', $this->peer), $this->payload($period))->assertSessionHas('success');
         $this->actingAs($this->admin)->get(route('admin.monitoring', ['period' => $period->id]))->assertOk()->assertViewHas('allTasks', fn ($tasks) => $tasks->count() === 2 && $tasks->where('completed', true)->count() === 1);
-        $this->post(route('admin.monitoring.remind', $period))->assertSessionHas('success');
-        $this->assertSame(1, $period->tasks()->whereNotNull('reminded_at')->count());
-        $this->actingAs($this->peer)->get(route('dashboard'))->assertSee('Admin mengingatkan Anda');
+        // Kirim Pengingat dihapus dari lingkup: tidak ada tombol, route, maupun pesan di dashboard penilai.
+        $this->get(route('admin.monitoring', ['period' => $period->id]))->assertDontSee('Kirim Pengingat')->assertDontSee('Pengingat Terakhir');
+        $this->assertFalse(\Illuminate\Support\Facades\Route::has('admin.monitoring.remind'));
+        $this->post('/admin/monitoring/'.$period->id.'/remind')->assertNotFound();
+        $this->actingAs($this->peer)->get(route('dashboard'))->assertOk()->assertDontSee('Admin mengingatkan Anda');
         app(PeriodWorkflow::class)->transition($period, 'closed');
         $this->peer->update(['name' => 'Nama Baru', 'department_id' => 2]);
         $this->actingAs($this->admin)->get(route('admin.summary', ['period' => $period->id, 'department' => 1]))->assertOk()->assertSee($oldName);

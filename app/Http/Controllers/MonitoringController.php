@@ -2,13 +2,10 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\ActivityLog;
-use App\Models\AssessmentPeriod;
 use App\Services\OpdScope;
 use App\Services\PeriodWorkflow;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Facades\DB;
 
 class MonitoringController extends Controller
 {
@@ -32,20 +29,5 @@ class MonitoringController extends Controller
         $groups = new LengthAwarePaginator($groups->slice(($page - 1) * $perPage, $perPage)->values(), $groups->count(), $perPage, $page, ['path' => $request->url(), 'query' => $request->query()]);
 
         return view('admin.monitoring', compact('periods', 'period', 'allTasks', 'scopedTasks', 'groups', 'departments', 'units'));
-    }
-
-    public function remind(Request $request, AssessmentPeriod $period, PeriodWorkflow $workflow, OpdScope $scope)
-    {
-        $scope->authorizeUnit($period->work_unit_id);
-        DB::transaction(function () use ($period, $workflow) {
-            $period = AssessmentPeriod::whereKey($period->id)->lockForUpdate()->firstOrFail();
-            abort_unless($period->acceptsSubmissions(), 422);
-            $ids = $workflow->progress($period)->filter(fn ($t) => ! $t->completed && $t->evaluator->is_active && $t->evaluatee->is_active)->pluck('id');
-            $period->tasks()->whereIn('id', $ids)->update(['reminded_at' => now()]);
-        });
-
-        ActivityLog::record('period', 'reminded', 'Mengirim pengingat periode '.$period->name, $period, $period->work_unit_id);
-
-        return to_route('admin.monitoring', ['unit' => $period->work_unit_id, 'period' => $period->id])->with('success','Pengingat ditampilkan pada dashboard penilai yang belum selesai.');
     }
 }
