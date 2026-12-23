@@ -10,6 +10,9 @@ class VisualizationProfile
     /** Selisih antaraspek di bawah nilai ini dianggap kecil, agar insight tidak membesar-besarkan perbedaan. */
     public const SMALL_DIFFERENCE = 0.5;
 
+    /** Pegawai tanpa bidang saat dinilai: di struktur OPD hanya Kepala Dinas. */
+    public const NO_DEPARTMENT = 'Pimpinan (tanpa bidang)';
+
     /**
      * @param  bool  $compare  true bila profil adalah subset (pegawai/bidang) yang dibandingkan dengan seluruh periode.
      */
@@ -40,6 +43,25 @@ class VisualizationProfile
             'balanced' => $scored->isNotEmpty() && $lowest === $highest,
             'small_difference' => $scored->isNotEmpty() && $highest - $lowest < self::SMALL_DIFFERENCE,
             'spread' => $scored->isEmpty() ? null : $highest - $lowest];
+    }
+
+    /**
+     * Rata-rata dan kategori pegawai per bidang (snapshot bidang saat dinilai), diurutkan dari rata-rata tertinggi.
+     * Kategori pegawai memakai rata-rata sebelum pembulatan dan batas versi instrumen.
+     */
+    public function departments(Collection $summaries, InstrumentVersion $version): Collection
+    {
+        return $summaries->filter(fn ($summary) => $summary['evaluator_count'] > 0)
+            ->groupBy(fn ($summary) => $summary['department_name'] ?: self::NO_DEPARTMENT)
+            ->map(function (Collection $group, string $name) use ($version) {
+                $reports = $group->flatMap(fn ($summary) => $summary['report_scores']);
+                $bands = ['low' => 0, 'middle' => 0, 'high' => 0];
+                foreach ($group as $summary) {
+                    $bands[$this->category(collect($summary['report_scores'])->avg(), $version)]++;
+                }
+
+                return ['name' => $name, 'average' => $reports->avg(), 'report_count' => $reports->count(), 'employee_count' => $group->count(), 'bands' => $bands];
+            })->sortByDesc('average')->values();
     }
 
     private function aggregate(Collection $summaries, Collection $aspects, InstrumentVersion $version): array

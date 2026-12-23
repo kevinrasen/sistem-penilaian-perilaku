@@ -54,10 +54,33 @@ class AssessmentController extends Controller
         if ($page === 'admin.visualizations') {
             $periodReports = Assessment::with(['evaluatee', 'details'])->where('assessment_period_id', $data['selectedPeriod']?->id ?? 0)->get();
             $periodSummaries = $calculator->summarize($periodReports, $data['aspects'], $data['version']);
-            $data['visualization'] = app(VisualizationProfile::class)->build($data['summaries'], $periodSummaries, $data['aspects'], $data['version'], (bool) ($data['selectedEmployee'] || request()->filled('department')));
+            $profiles = app(VisualizationProfile::class);
+            $data['visualization'] = $profiles->build($data['summaries'], $periodSummaries, $data['aspects'], $data['version'], (bool) ($data['selectedEmployee'] || request()->filled('department')));
+            $data['departmentStats'] = $profiles->departments($data['summaries'], $data['version']);
+            // Pembanding: periode sebelumnya di OPD yang sama dengan versi instrumen yang sama, memakai filter yang sama.
+            $data['previousPeriod'] = $this->previousComparablePeriod($data['selectedPeriod']);
+            $data['previousProfile'] = null;
+            if ($data['previousPeriod']) {
+                $previousReports = Assessment::with(['evaluatee', 'details'])->where('assessment_period_id', $data['previousPeriod']->id)
+                    ->when(request('department'), fn ($q, $id) => $q->where('department_id_snapshot', $id))
+                    ->when($data['selectedEmployee'], fn ($q, $id) => $q->where('evaluatee_id', $id))->get();
+                $previousSummaries = $calculator->summarize($previousReports, $data['aspects'], $data['version']);
+                $data['previousProfile'] = $profiles->build($previousSummaries, $previousSummaries, $data['aspects'], $data['version'])['profile'];
+            }
         }
 
         return view($page, $data);
+    }
+
+    private function previousComparablePeriod(?AssessmentPeriod $period): ?AssessmentPeriod
+    {
+        if (! $period || $period->is_legacy || ! $period->starts_on) {
+            return null;
+        }
+
+        return AssessmentPeriod::where('work_unit_id', $period->work_unit_id)->where('instrument_version_id', $period->instrument_version_id)
+            ->whereKeyNot($period->id)->where('is_legacy', false)->where('status', '!=', 'draft')
+            ->where('starts_on', '<', $period->starts_on)->orderByDesc('starts_on')->orderByDesc('id')->first();
     }
 
     public function index()

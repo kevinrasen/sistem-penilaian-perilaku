@@ -222,7 +222,7 @@ class PrdImplementationTest extends TestCase
         $this->post(route('assessment.store', $this->peer), $this->scores($period, 4))->assertSessionHas('success');
         $this->assertDatabaseCount('assessment_details', 5);
         $this->actingAs($this->admin)->get(route('admin.visualizations', ['period' => $period->id, 'employee' => $this->peer->id]))->assertOk()
-            ->assertSee('id="employee-radar-chart"', false)->assertViewHas('summaries', fn ($s) => $s->count() === 1 && $s[0]['average_score'] === 4.0 && $s[0]['final_score'] === null && $s[0]['aspects']->count() === 5);
+            ->assertSee('id="aspect-chart"', false)->assertViewHas('summaries', fn ($s) => $s->count() === 1 && $s[0]['average_score'] === 4.0 && $s[0]['final_score'] === null && $s[0]['aspects']->count() === 5);
         $oldIds = $version->questions->pluck('id')->all();
         $this->actingAs($this->super)->post(route('admin.instruments.clone', $version))->assertRedirect(route('admin.instruments.create'));
         $this->post(route('admin.instruments.store'), $this->instrumentData('PENGGANTI'))->assertSessionHasNoErrors();

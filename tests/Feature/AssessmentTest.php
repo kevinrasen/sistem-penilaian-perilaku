@@ -58,10 +58,10 @@ class AssessmentTest extends TestCase
         return ['period_id' => AssessmentPeriod::current()->id, 'version_id' => AssessmentPeriod::current()->instrument_version_id, 'aspects' => Aspect::pluck('id')->mapWithKeys(fn ($id) => [$id => 8])->all(), 'recommendation' => 1];
     }
 
-    private function report(User $target, array $scores, bool $recommendation = true): Assessment
+    private function report(User $target, array $scores, bool $recommendation = true, ?AssessmentPeriod $period = null): Assessment
     {
         $report = Assessment::create([
-            'assessment_period_id' => AssessmentPeriod::current()->id,
+            'assessment_period_id' => ($period ?? AssessmentPeriod::current())->id,
             'evaluator_id' => $this->employee()->id,
             'evaluatee_id' => $target->id,
             'recommendation_status' => $recommendation,
@@ -84,8 +84,8 @@ class AssessmentTest extends TestCase
 
         $this->actingAs($this->employee(0, null))
             ->get(route('admin.visualizations', ['employee' => $target->id, 'department' => 1]))
-            ->assertOk()->assertSee('Spider Chart Kompetensi Perilaku')
-            ->assertSee('Rincian Skor per Aspek')->assertSee('Sebaran Jawaban per Pertanyaan')
+            ->assertOk()->assertSee('Rata-rata per Aspek')->assertSee('Tabel Rincian Skor per Aspek')
+            ->assertDontSee('Spider Chart')->assertDontSee('Insight Utama')->assertDontSee('Sebaran Jawaban per Pertanyaan')
             ->assertViewHas('visualization', function ($data) {
                 $this->assertEquals(8, $data['profile']['average']);
                 $this->assertSame(1, $data['profile']['report_count']);
@@ -97,28 +97,52 @@ class AssessmentTest extends TestCase
             });
     }
 
-    public function test_visualization_uses_radar_only_for_one_employee_and_ranks_employees_otherwise(): void
+    public function test_visualization_shows_charts_for_the_unit_and_compares_one_employee_without_radar(): void
     {
         $target = $this->employee();
         $other = $this->employee(3, 2);
         $ids = Aspect::pluck('id')->all();
-        $this->report($target, [$ids[0] => 9] + array_fill_keys($ids, 7));
-        $this->report($other, array_fill_keys($ids, 4));
+        $this->report($target, [$ids[0] => 9] + array_fill_keys($ids, 7))->update(['department_name' => 'Bidang A']);
+        $this->report($other, array_fill_keys($ids, 4))->update(['department_name' => 'Bidang B']);
         $admin = $this->employee(0, null);
 
-        $overall = $this->actingAs($admin)->get(route('admin.visualizations'))->assertOk()
-            ->assertDontSee('id="employee-radar-chart"', false)->assertDontSee('Spider Chart Kompetensi Perilaku')
-            ->assertSee('id="aspect-bands"', false)->assertSee('data-aspect-band="'.$ids[0].'"', false)
-            ->assertSee('id="employee-ranking"', false)->assertDontSee('data-aspect-delta', false)
-            ->assertSee('50% rendah');
+        $this->actingAs($admin)->get(route('admin.visualizations'))->assertOk()
+            ->assertSee('id="aspect-chart"', false)->assertSee('data-aspect-row="'.$ids[0].'"', false)
+            ->assertSee('id="department-chart"', false)->assertSee('id="category-chart"', false)->assertSee('Seluruh OPD')
+            ->assertSee('id="employee-ranking"', false)->assertSee('Pegawai Dinilai')
+            ->assertDontSee('id="employee-radar-chart"', false)->assertDontSee('Insight Utama')
+            ->assertViewHas('departmentStats', fn ($stats) => $stats->sum('employee_count') === 2 && $stats->sum(fn ($d) => $d['bands']['low']) === 1);
 
+        // Satu pegawai: batang aspek dengan penanda rata-rata seluruh pegawai; grafik bidang dan peringkat disembunyikan.
         $this->get(route('admin.visualizations', ['employee' => $target->id]))->assertOk()
-            ->assertSee('id="employee-radar-chart"', false)->assertSee('id="aspect-bands"', false)
-            ->assertDontSee('id="employee-ranking"', false)
-            ->assertSee('data-aspect-delta', false)->assertSee('Selisih')
-            ->assertSee('PALING DI ATAS RATA-RATA PERIODE')
-            ->assertSee(Aspect::find($ids[0])->name.' 9,00 (+2,50 dari rata-rata periode)')
-            ->assertViewHas('visualization', fn ($data) => $data['compare'] && $data['highest'] === [Aspect::find($ids[0])->name]);
+            ->assertSee('id="aspect-chart"', false)->assertSee('Rata-rata seluruh pegawai periode ini')
+            ->assertDontSee('id="department-chart"', false)->assertDontSee('id="category-chart"', false)
+            ->assertDontSee('id="employee-ranking"', false)->assertDontSee('id="employee-radar-chart"', false)
+            ->assertSee('Rata-rata Seluruh Pegawai');
+    }
+
+    public function test_visualization_compares_with_the_previous_period_of_the_same_instrument_only(): void
+    {
+        $target = $this->employee();
+        $ids = Aspect::pluck('id')->all();
+        $current = AssessmentPeriod::current();
+        $previous = AssessmentPeriod::create(['name' => 'Semester Sebelumnya', 'starts_on' => $current->starts_on->copy()->subMonths(6), 'ends_on' => $current->starts_on->copy()->subMonths(5),
+            'status' => 'closed', 'work_unit_id' => $current->work_unit_id, 'instrument_version_id' => $current->instrument_version_id]);
+        $this->report($target, array_fill_keys($ids, 8));
+        $this->report($target, array_fill_keys($ids, 6), false, $previous);
+
+        $this->actingAs($this->employee(0, null))->get(route('admin.visualizations', ['period' => $current->id]))->assertOk()
+            ->assertViewHas('previousPeriod', fn ($period) => $period?->is($previous))
+            ->assertViewHas('previousProfile', fn ($profile) => (float) $profile['average'] === 6.0)
+            ->assertSee('Semester Sebelumnya')->assertSee('▲ 2,00');
+
+        // Versi instrumen berbeda: tidak dibandingkan.
+        $otherVersion = $current->version->replicate();
+        $otherVersion->number = $current->version->number + 1;
+        $otherVersion->save();
+        $previous->update(['instrument_version_id' => $otherVersion->id]);
+        $this->get(route('admin.visualizations', ['period' => $current->id]))->assertOk()
+            ->assertViewHas('previousPeriod', null)->assertSee('Belum ada periode sebelumnya dengan instrumen yang sama');
     }
 
     public function test_zero_scale_starts_unselected_and_preserves_an_explicit_zero_after_validation(): void
@@ -296,8 +320,9 @@ class AssessmentTest extends TestCase
             ->assertDontSee('id="employee-ranking"', false)
             ->assertDontSee('id="assessment-summary"', false)
             ->assertDontSee('id="assessment-reports"', false);
+        // Tanpa laporan valid, halaman menampilkan kondisi kosong, bukan grafik bernilai nol.
         $this->get(route('admin.visualizations'))->assertOk()->assertViewIs('admin.visualizations')
-            ->assertSee('id="employee-ranking"', false)
+            ->assertSee('Belum ada laporan valid untuk filter ini.')->assertDontSee('id="employee-ranking"', false)
             ->assertDontSee('id="assessment-summary"', false)
             ->assertDontSee('id="assessment-reports"', false);
         $this->get(route('admin.summary'))->assertOk()->assertViewIs('admin.summary')
