@@ -21,7 +21,7 @@ class InstrumentController extends Controller
         $request->validate(['instrument' => 'nullable|integer|exists:instruments,id']);
         $locked = $this->scope->lockedUnitId();
         // Admin OPD melihat instrumen umum (semua OPD) dan instrumen unitnya; hanya yang terakhir dapat diubah.
-        $instruments = Instrument::with(['versions' => fn ($q) => $q->with('questions')->orderByDesc('number'), 'workUnit'])
+        $instruments = Instrument::with(['versions' => fn ($q) => $q->with('questions')->withCount('periods')->orderByDesc('number'), 'workUnit'])
             ->when($locked, fn ($q, $id) => $q->where(fn ($q) => $q->whereNull('work_unit_id')->orWhere('work_unit_id', $id)))->orderBy('name')->get();
         abort_if($request->filled('instrument') && ! $instruments->contains('id', (int) $request->instrument), 403);
         $selectedInstrument = $request->filled('instrument') ? $instruments->firstWhere('id', (int) $request->instrument) : $instruments->first();
@@ -40,7 +40,7 @@ class InstrumentController extends Controller
     public function edit(InstrumentVersion $version)
     {
         $this->scope->authorizeInstrument($version->instrument);
-        abort_unless($version->status === 'draft', 403);
+        abort_unless($version->isEditable(), 403);
 
         return $this->form($version->instrument, $version);
     }
@@ -73,7 +73,8 @@ class InstrumentController extends Controller
         DB::transaction(function () use ($data, $version) {
             if ($version->exists) {
                 $version = InstrumentVersion::whereKey($version->id)->lockForUpdate()->firstOrFail();
-                abort_unless($version->status === 'draft' && ! $version->periods()->exists(), 403);
+                // Draft, atau instrumen terbit yang belum dipakai periode mana pun; sesudah dipakai, laporan bergantung pada butirnya.
+                abort_unless($version->isEditable(), 403);
                 $instrument = $version->instrument;
             } else {
                 $instrument = new Instrument;
@@ -100,9 +101,11 @@ class InstrumentController extends Controller
             }
         }, 3);
 
-        ActivityLog::record('instrument', 'saved', 'Menyimpan draft instrumen '.$data['code'], Instrument::where('code', $data['code'])->first(), $data['work_unit_id'] ?? null);
+        $published = $version->exists && $version->status === 'published';
+        $instrument = Instrument::where('code', $data['code'])->first();
+        ActivityLog::record('instrument', $published ? 'updated' : 'saved', ($published ? 'Mengubah instrumen terbit ' : 'Menyimpan draft instrumen ').$data['code'], $instrument, $data['work_unit_id'] ?? null);
 
-        return to_route('admin.instruments.index')->with('success', 'Draft instrumen berhasil disimpan.');
+        return to_route('admin.instruments.index', ['instrument' => $instrument?->id])->with('success', $published ? 'Instrumen berhasil diperbarui.' : 'Draft instrumen berhasil disimpan.');
     }
 
     public function publish(InstrumentVersion $version)
@@ -116,7 +119,7 @@ class InstrumentController extends Controller
 
         ActivityLog::record('instrument', 'published', 'Menerbitkan instrumen '.$version->instrument->code, $version->instrument, $version->instrument->work_unit_id);
 
-        return to_route('admin.instruments.index')->with('success', 'Instrumen diterbitkan dan dikunci. Untuk perubahan, buat instrumen baru.');
+        return to_route('admin.instruments.index')->with('success', 'Instrumen diterbitkan. Instrumen masih dapat diedit sampai dipakai periode penilaian.');
     }
 
     public function clone(InstrumentVersion $version)

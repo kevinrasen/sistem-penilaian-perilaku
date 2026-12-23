@@ -97,14 +97,15 @@ class PrdImplementationTest extends TestCase
         $this->get(route('admin.instruments.index', $query))->assertOk()->assertSee('Template Instrumen')->assertSee('Edit Instrumen')->assertSee('Pertanyaan 5')
             ->assertViewHas('selectedVersion', fn ($selected) => $selected->is($version));
         $this->post(route('admin.instruments.publish', $version))->assertSessionHasNoErrors();
-        $this->get(route('admin.instruments.index', $query))->assertOk()->assertSee('Buat Instrumen Baru')->assertDontSee('>Edit Instrumen<', false)
+        // Terbit tetapi belum dipakai periode: masih dapat diedit.
+        $this->get(route('admin.instruments.index', $query))->assertOk()->assertSee('Edit Instrumen')->assertSee('belum dipakai periode, masih dapat diedit')
             ->assertDontSee('Batas Kategori')->assertDontSee('id="instrument-version"', false)->assertDontSee('Versi Baru');
         $this->post(route('admin.instruments.clone', $version))->assertRedirect(route('admin.instruments.create'));
         $this->assertSame(1, $instrument->versions()->count());
         $this->assertSame('published', $version->fresh()->status);
         $this->assertSame(5, $version->questions()->count());
         $this->get(route('admin.instruments.create'))->assertOk()->assertDontSee('name="low_boundary"', false)->assertDontSee('name="high_boundary"', false);
-        $this->get(route('admin.instruments.edit', $version))->assertForbidden();
+        $this->get(route('admin.instruments.edit', $version))->assertOk()->assertSee('Simpan Perubahan');
         $this->get(route('admin.instruments.index', ['instrument' => $instrument->id, 'version' => 999999]))->assertOk();
         // Instrumen umum terlihat oleh Admin OPD, tetapi tanpa aksi pengelolaan.
         $this->actingAs($this->admin)->get(route('admin.instruments.index', $query))->assertOk()->assertSee('Instrumen umum &middot; hanya dapat dilihat', false)
@@ -204,9 +205,17 @@ class PrdImplementationTest extends TestCase
         $version = Instrument::where('code', 'UJI')->firstOrFail()->versions()->first();
         $this->get(route('admin.instruments.edit', $version))->assertOk();
         $this->post(route('admin.instruments.publish', $version))->assertSessionHasNoErrors();
+        // Terbit dan belum dipakai periode: diubah langsung, statusnya tetap terbit.
+        $this->get(route('admin.instruments.edit', $version))->assertOk();
+        $this->put(route('admin.instruments.update', $version), [...$this->instrumentData(), 'name' => 'Instrumen Uji Revisi'])->assertSessionHasNoErrors();
+        $this->assertSame('published', $version->fresh()->status);
+        $this->assertSame('Instrumen Uji Revisi', $version->fresh()->title);
+        $this->assertDatabaseHas('activity_logs', ['action' => 'updated', 'description' => 'Mengubah instrumen terbit UJI']);
+        $period = $this->period(null, $version->fresh());
+        // Sesudah dipakai periode, instrumen dikunci agar laporan tetap utuh.
         $this->get(route('admin.instruments.edit', $version))->assertForbidden();
         $this->put(route('admin.instruments.update', $version), $this->instrumentData())->assertForbidden();
-        $period = $this->period(null, $version->fresh());
+        $this->get(route('admin.instruments.index', ['instrument' => $version->instrument_id]))->assertSee('Dikunci &middot; untuk perubahan, pakai Tambah Instrumen', false)->assertDontSee('Buat Instrumen Baru')->assertDontSee('>Edit Instrumen<', false)->assertSee('Sudah dipakai 1 periode');
         $this->actingAs($this->staff)->get(route('assessment.create', $this->peer))->assertOk()->assertSee('Pertanyaan 5')->assertDontSee('Aspek awal');
         $bad = $this->scores($period, 6);
         $this->postJson(route('assessment.store', $this->peer), $bad)->assertUnprocessable();
