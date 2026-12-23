@@ -19,10 +19,9 @@ Tidak ada ambang universal 20-40%, 40-70%, atau 70-100% yang ditetapkan kedua su
 2. Rata-rata dihitung dari seluruh pertanyaan dan penilai valid dengan bobot sama, dalam skala asli. Ini asumsi operasional sementara, bukan pembuktian bahwa jarak tiap pilihan ordinal setara.
 3. Kategori menggunakan batas versi instrumen: rendah di bawah low_boundary; sedang dari low_boundary sampai sebelum high_boundary; tinggi mulai high_boundary. Kategori ditentukan sebelum pembulatan.
 4. Contoh versi awal: skala 1-10, rendah <6, sedang 6 sampai <8, tinggi >=8. Bukan persentase. Versi lain dapat memiliki batas berbeda.
-5. Filter batas laporan rendah pada grafik tidak mengubah kategori kesimpulan; batas kategori tetap milik versi instrumen.
-6. Tidak ada laporan valid berarti belum tersedia, bukan nilai nol/rendah. Hasil tetap sementara ketika periode terbuka, tugas belum lengkap, terdapat laporan yang dikecualikan, atau kelengkapan arsip tidak diketahui.
-7. Aspek tertinggi dan terendah bersifat relatif; seluruh aspek yang seri ditampilkan. Rata-rata yang sama pada semua aspek tidak diberi klaim keunggulan relatif.
-8. Tindak lanjut adalah saran diskusi/pengembangan berbasis aturan yang dapat ditelusuri, bukan prediksi AI atau keputusan otomatis promosi. Pendapat kenaikan jabatan dari penilai tetap terpisah.
+5. Tidak ada laporan valid berarti belum tersedia, bukan nilai nol/rendah. Hasil tetap sementara ketika periode terbuka, tugas belum lengkap, terdapat laporan yang dikecualikan, atau kelengkapan arsip tidak diketahui.
+6. Aspek tertinggi dan terendah bersifat relatif; seluruh aspek yang seri ditampilkan. Rata-rata yang sama pada semua aspek tidak diberi klaim keunggulan relatif.
+7. Tindak lanjut adalah saran diskusi/pengembangan berbasis aturan yang dapat ditelusuri, bukan prediksi AI atau keputusan otomatis promosi. Pendapat kenaikan jabatan dari penilai tetap terpisah.
 
 ## Validasi dengan Instansi
 

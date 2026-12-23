@@ -77,7 +77,7 @@ class AssessmentController extends Controller
         $units = $scope->units();
         $departments = $scope->departments($selectedPeriod?->work_unit_id ?? $unit);
         $version = $selectedPeriod?->version ?? InstrumentVersion::with('questions')->whereHas('instrument', fn ($q) => $q->whereNull('work_unit_id'))->first();
-        $request->validate(['department' => 'nullable|integer|exists:departments,id', 'employee' => 'nullable|integer|exists:users,id', 'threshold' => ['nullable', 'numeric', 'between:'.$version->scale_min.','.$version->scale_max]]);
+        $request->validate(['department' => 'nullable|integer|exists:departments,id', 'employee' => 'nullable|integer|exists:users,id']);
         if ($request->filled('department')) {
             abort_unless($departments->contains('id', (int) $request->department), 403);
         }
@@ -104,7 +104,6 @@ class AssessmentController extends Controller
         $aspects = $version->questions;
         $summaries = $calculator->summarize($assessments, $aspects, $version);
         $chartEmployees = $summaries->map(fn ($s) => ['id' => $s['employee']->id, 'name' => $s['employee']->name, 'average' => $s['average_score'], 'scores' => $s['report_scores'], 'aspects' => $s['aspects']])->values();
-        $threshold = (float) $request->input('threshold', $version->low_boundary);
         $progressTasks = $selectedPeriod ? app(PeriodWorkflow::class)->progress($selectedPeriod) : collect();
         if ($request->department) {
             $progressTasks = $progressTasks->where('evaluatee_department_id', (int) $request->department);
@@ -125,7 +124,7 @@ class AssessmentController extends Controller
             return ['unit' => $workUnit, 'period' => $period, 'completed' => $completed];
         }) : collect();
 
-        return compact('assessments', 'summaries', 'chartEmployees', 'aspects', 'periods', 'selectedPeriod', 'departments', 'units', 'version', 'threshold', 'selectedEmployee', 'employees', 'progressTasks', 'unitSummaries');
+        return compact('assessments', 'summaries', 'chartEmployees', 'aspects', 'periods', 'selectedPeriod', 'departments', 'units', 'version', 'selectedEmployee', 'employees', 'progressTasks', 'unitSummaries');
     }
 
     /** Angka ringkas untuk dashboard: progres per bidang dan sisa hari periode terpilih. */

@@ -21,7 +21,7 @@
         <div class="small text-muted mt-3">
             <p>Rata-rata seluruh pertanyaan dan penilai valid berbobot sama, dalam skala asli {{ $version->scale_min }} sampai {{ $version->scale_max }}. Kategori dihitung sebelum pembulatan; skor antarversi tidak digabung.</p>
             <ul><li>Rendah: skor &lt; {{ $version->low_boundary }}.</li><li>Sedang: {{ $version->low_boundary }} &le; skor &lt; {{ $version->high_boundary }}.</li><li>Tinggi: skor &ge; {{ $version->high_boundary }}.</li></ul>
-            <p>Ambang berasal dari {{ $version->title }} v{{ $version->number }}, bukan persentase UAT atau standar nasional yang telah disahkan. Filter batas laporan rendah tidak mengubah kategori kesimpulan. Validasi rubrik, bobot, kecukupan penilai, dan ambang oleh instansi yang berwenang masih diperlukan.</p>
+            <p>Ambang berasal dari {{ $version->title }} v{{ $version->number }}, bukan persentase UAT atau standar nasional yang telah disahkan. Validasi rubrik, bobot, kecukupan penilai, dan ambang oleh instansi yang berwenang masih diperlukan.</p>
             <p class="mb-0">Acuan metodologis: <a href="https://www.opm.gov/policy-data-oversight/performance-management/reference-materials/articles/developing-performance-standards/" target="_blank" rel="noopener">standar kinerja terukur (OPM)</a> dan <a href="https://www.oecd.org/en/publications/handbook-on-constructing-composite-indicators-methodology-and-user-guide_9789264043466-en.html" target="_blank" rel="noopener">agregasi indikator (OECD/JRC, 2008)</a>. Keduanya tidak menetapkan ambang angka untuk sistem ini.</p>
         </div>
     </details>
