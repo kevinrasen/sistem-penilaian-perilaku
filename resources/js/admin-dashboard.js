@@ -1,40 +1,10 @@
-import Chart from 'chart.js/auto';
-import { employeeMetrics, questionDistributions, rankEmployees, scalePosition } from './dashboard-metrics';
-import { radarConfiguration } from './radar-profile';
+import { employeeMetrics, rankEmployees, scalePosition } from './dashboard-metrics';
 
 const RANKING_LIMIT = 10;
 const source = document.getElementById('visualization-data');
 if (source) {
-    const { employees, aspects, scale, radarProfile, radarBenchmark, periodAverage } = JSON.parse(source.textContent);
-    const fmt = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 2 });
-
-    // Radar hanya untuk profil satu pegawai; layar sempit memakai batang horizontal.
-    const radar = document.getElementById('employee-radar-chart');
-    if (radar && radarProfile?.report_count > 0) {
-        const narrow = window.matchMedia('(max-width: 575px)');
-        let chart;
-        const draw = () => {
-            chart?.destroy();
-            const config = radarConfiguration(radarProfile, radarBenchmark, scale, { compact: narrow.matches });
-            radar.dataset.chartType = config.type;
-            if (config.options.indexAxis === 'y') radar.parentElement.style.height = Math.max(320, radarProfile.aspects.length * 44 + 90) + 'px';
-            else radar.parentElement.style.removeProperty('height');
-            config.options.plugins.tooltip = { callbacks: { label: ctx => `${ctx.dataset.label}: ${ctx.raw === null ? '-' : fmt.format(ctx.raw)} (skala ${scale.min}-${scale.max})` } };
-            chart = new Chart(radar, config);
-        };
-        narrow.addEventListener('change', draw);
-        draw();
-    }
-
-    const body = document.getElementById('question-distribution-rows');
-    for (const row of questionDistributions(employees, aspects, '', scale)) {
-        const tr = document.createElement('tr'), title = document.createElement('th');
-        title.scope = 'row'; title.textContent = row.name; tr.append(title);
-        for (const value of [...row.counts, row.total, row.average === null ? '-' : fmt.format(row.average), row.total ? fmt.format(row.lowCount / row.total * 100) + '%' : '-']) {
-            const td = document.createElement('td'); td.className = 'text-center text-nowrap'; td.textContent = value; tr.append(td);
-        }
-        body.append(tr);
-    }
+    const { employees, scale, periodAverage } = JSON.parse(source.textContent);
+    const fmt = new Intl.NumberFormat('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
     const list = document.getElementById('employee-ranking');
     if (list) {

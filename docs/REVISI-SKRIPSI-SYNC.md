@@ -103,6 +103,12 @@ Keputusan 2026-12-16: halaman dipecah menurut mode. Radar hanya untuk **satu peg
   - Singkatan bulan juga sudah diperbaiki: 12 tanggal di 10 view berganti dari `format('d M Y')` ke `translatedFormat('d M Y')`, jadi tampil "17 Des 2026", bukan "17 Dec 2026".
 - [x] **W15. Halaman 429 dan test pembatasan login.** Ditemukan saat menyusun D11: login dibatasi 10 kali per menit (`throttle:10,1`), tetapi (a) belum ada test otomatis untuk batas ini, dan (b) bila batas terlampaui, pengguna melihat halaman bawaan Laravel berbahasa Inggris ("429 Too Many Requests"). Perbaikan: tambah `resources/views/errors/429.blade.php` berbahasa Indonesia (mengikuti gaya halaman 403) dan test yang memastikan percobaan ke-11 dijawab 429.
   - Selesai (2026-12-17): `resources/views/errors/429.blade.php` berbahasa Indonesia ("Terlalu banyak percobaan", lengkap dengan sisa waktu tunggu dari header `Retry-After` dan tombol kembali ke halaman masuk). Test baru: `test_login_is_limited_to_ten_attempts_per_minute_with_an_indonesian_notice`, yang memastikan percobaan ke-11 dalam satu menit dijawab HTTP 429. Total 123 test lulus.
+
+### Usulan W dari room LaTeX (2026-12-23)
+
+- [ ] **W16. Kasus Black Box untuk Monitoring Penilaian** (usulan dari D19). BAB 4 kini memuat Monitoring Penilaian sebagai use case sendiri, tetapi `blackbox/HASIL.md` belum punya kasusnya. Usulan: tambah kasus buka halaman dengan periode berjalan, filter bidang/jenjang/status, dan bidang di luar unit (403), lalu catat hasilnya. Tabel Black Box di draf belum diubah sampai ada bukti.
+- [ ] **W17. Judul halaman Visualisasi** (usulan dari D20). Menu bernama "Visualisasi Penilaian", tetapi judul halamannya "Analisis Perilaku Pegawai". Draf memakai "Visualisasi Penilaian". Usulan: samakan judul halaman dengan nama menu saat redesign halaman ini.
+
 ---
 
 ## 2. Revisi draft skripsi
@@ -285,7 +291,7 @@ Keputusan 2026-12-16: halaman dipecah menurut mode. Radar hanya untuk **satu peg
 
 ### Penamaan halaman dan lingkup (2026-12-23)
 
-- [ ] **D13. Samakan nama halaman web dan UML.** Web sudah diganti (room SIKAP, 2026-12-23); room LaTeX menyesuaikan nama di BAB 4 (narasi use case, Tabel 4.16 Spesifikasi Antarmuka, keterangan screenshot).
+- [x] **D13. Samakan nama halaman web dan UML.** Web sudah diganti (room SIKAP, 2026-12-23); room LaTeX menyesuaikan nama di BAB 4 (narasi use case, Tabel 4.16 Spesifikasi Antarmuka, keterangan screenshot).
   - **Nama akhir** (menu, judul halaman, dan judul use case/antarmuka):
 
     | Use case | Nama halaman di web |
@@ -307,6 +313,7 @@ Keputusan 2026-12-16: halaman dipecah menurut mode. Radar hanya untuk **satu peg
   - Breadcrumb di atas halaman sekarang memakai nama grup sidebar: Utama, Penilaian, Hasil, Pengendalian, Akun.
   - **Inkonsistensi di draf:** Tabel 4.16 Spesifikasi Antarmuka masih memakai penomoran lama UC-03 s.d. UC-12 dan nama lama ("Manajemen pengguna", "Data pegawai dan jenjang"), sedangkan tabel "Pemetaan use case ke implementasi" sudah UC-01 s.d. UC-11. Samakan ke UC-01 s.d. UC-11.
   - Kode: `resources/views/layouts/app.blade.php` (sidebar, breadcrumb), judul di `resources/views/admin/*`, `resources/views/assessment/*`.
+  - Selesai (room LaTeX, 2026-12-23): `Skripsi_LaTeX/bab/bab4.tex` Tabel Spesifikasi Antarmuka (kini tercetak sebagai Tabel 4.17 karena dua tabel narasi baru) ditulis ulang memakai nama halaman web (Data Pegawai, Bidang, Periode Penilaian, Monitoring Penilaian, Instrumen Penilaian, Penilaian Perilaku, Riwayat Penilaian, Laporan Penilaian, Visualisasi Penilaian, Log Aktivitas, tombol Keluar) dan nama use case tanpa nomor (penomoran menunggu D21). Narasi dan uraian sequence: "Manajemen Pegawai" → Data Pegawai, "Bidang/Subunit" → Bidang, "Kelola Periode/Instrumen Penilaian" → Periode/Instrumen Penilaian, "Isi Penilaian Perilaku" → Penilaian Perilaku, "Lihat Laporan Penilaian" → Laporan Penilaian; halaman profil disebut Profil Saya. Keterangan screenshot belum diubah (D16 ditunda).
 - [ ] **D14. UC-04 Kelola Bidang dan Jenjang Jabatan: usulan dijadikan fitur pendukung UC-03.** Belum diputuskan pengguna; rekomendasi room SIKAP:
   - Di lingkup skripsi (satu OPD), Admin OPD hanya menambah, mengubah nama, dan menonaktifkan bidang di unitnya (`WorkUnitController::department`, route `admin.units.department`). Menambah OPD hanya untuk Super Admin (`EnsureSuperAdmin`).
   - **Tidak ada halaman jenjang jabatan:** Kadis/Kabid/Staff adalah peran tetap (`RoleSeeder`) yang dipilih di formulir Data Pegawai. Kata "jenjang jabatan" di nama use case tidak punya halaman sendiri.
@@ -317,7 +324,7 @@ Keputusan 2026-12-16: halaman dipecah menurut mode. Radar hanya untuk **satu peg
   - Data demo situs: `MultiOpdDemoSeeder` (Super Admin + DISKOMINFOSTANDI, BKPSDM, DISDUKCAPIL; 55 akun sintetis). Data DISKOMINFOSTANDI sama persis dengan `ThesisDemoSeeder`, yang tetap dipakai untuk screenshot dan pengujian skripsi.
   - Aturan kata sandi baru: hanya Super Admin yang mengganti kata sandi sendiri (`User::canChangeOwnPassword()`). Admin OPD, Kadis, Kabid, dan Staf tidak; kata sandi mereka diatur lewat Data Pegawai. Bila BAB 4 menyebut pengguna mengganti kata sandi di Profil, sesuaikan.
 - [ ] **D16. Screenshot BAB 4 diambil ulang** setelah redesign tampilan (2026-12-22) dan penggantian nama halaman (D13). Pakai `ThesisDemoSeeder` seperti sebelumnya.
-- [ ] **D17. UC-06 Kelola Instrumen Penilaian: instrumen terbit masih dapat diedit sampai dipakai periode** (diubah room SIKAP 2026-12-23, commit `026dd03`). Bila narasi, activity diagram, atau sequence diagram UC-06 menyebut instrumen terbit langsung dikunci, sesuaikan.
+- [x] **D17. UC-06 Kelola Instrumen Penilaian: instrumen terbit masih dapat diedit sampai dipakai periode** (diubah room SIKAP 2026-12-23, commit `026dd03`). Bila narasi, activity diagram, atau sequence diagram UC-06 menyebut instrumen terbit langsung dikunci, sesuaikan.
   - **Aturan baru** (`InstrumentVersion::isEditable()`):
     - Draft: selalu dapat diedit.
     - Terbit dan **belum** dipakai periode mana pun: dapat diedit langsung (tombol "Edit Instrumen", tombol simpan "Simpan Perubahan"); status tetap terbit. Tidak ada versi baru.
@@ -328,7 +335,8 @@ Keputusan 2026-12-16: halaman dipecah menurut mode. Radar hanya untuk **satu peg
   - Hak akses tidak berubah: Admin OPD mengelola instrumen unitnya; instrumen umum (semua OPD) hanya dapat diubah Super Admin, jadi di lingkup skripsi Admin OPD hanya melihatnya.
   - Tombol duplikat "Buat Instrumen Baru" dihapus; membuat instrumen hanya lewat "Tambah Instrumen".
   - Bukti test: `test_dynamic_version_scale_questions_raw_mean_and_immutable_published_versions`, `test_instrument_workspace_disables_version_creation_and_category_configuration`.
-- [ ] **D18. UC-02 Dashboard berubah** (room SIKAP, 2026-12-23).
+  - Selesai (room LaTeX, 2026-12-23): `Skripsi_LaTeX/bab/bab4.tex` narasi kelola instrumen penilaian (skenario utama/alternatif dan pasca kondisi), uraian activity dan sequence diagram, serta subbagian implementasi kelola instrumen (`InstrumentVersion::isEditable`, 403 dari server, Edit Instrumen/Tambah Instrumen). Gambar activity/sequence instrumen tidak diubah karena labelnya umum ("Operasi versi diizinkan?").
+- [x] **D18. UC-02 Dashboard berubah** (room SIKAP, 2026-12-23).
   - Admin OPD: cincin progres periode (tugas selesai/total, "sisa N hari", tanggal periode) dan batang progres per bidang, dengan tautan ke Monitoring Penilaian.
   - Super Admin: cincin progres gabungan periode berjalan semua OPD dan progres per OPD (di luar lingkup skripsi, lihat D15).
   - Staf/Kabid/Kadis: cincin kecil progres tugas sendiri di kotak periode, plus "sisa N hari".
@@ -336,7 +344,8 @@ Keputusan 2026-12-16: halaman dipecah menurut mode. Radar hanya untuk **satu peg
   - Notifikasi pengingat di dashboard pegawai sudah tidak ada (D22).
   - Kode: `AssessmentController::dashboard` dan `dashboardInsights`, `resources/views/dashboard/admin.blade.php`, `resources/views/assessment/period-status.blade.php`.
   - Screenshot dashboard di BAB 4 diambil ulang (D16).
-- [ ] **D19. Monitoring Penilaian menjadi use case sendiri** (diputuskan pengguna 2026-12-23; sebelumnya fitur pendukung UC-05 Kelola Periode).
+  - Selesai (room LaTeX, 2026-12-23): `Skripsi_LaTeX/bab/bab4.tex` narasi lihat dashboard (cincin progres, sisa hari, progres per bidang, tautan Monitoring Penilaian; cincin progres tugas sendiri untuk Pegawai/Pimpinan), tabel aktor, subbagian implementasi dashboard (tanpa Penilaian Terbaru, tanpa pengingat, grafik dipindah ke Visualisasi Penilaian), baris Dashboard pada Tabel Spesifikasi Antarmuka dan tabel keterlacakan.
+- [x] **D19. Monitoring Penilaian menjadi use case sendiri** (diputuskan pengguna 2026-12-23; sebelumnya fitur pendukung UC-05 Kelola Periode).
   - **Aktor:** Admin OPD (Super Admin juga, di luar lingkup skripsi). Pimpinan dan Staf tidak punya akses (`EnsureAdmin`).
   - **Tujuan:** memastikan semua tugas penilaian dalam periode diselesaikan.
   - **Alur utama** (`MonitoringController::index`, route `admin.monitoring`):
@@ -348,22 +357,25 @@ Keputusan 2026-12-16: halaman dipecah menurut mode. Radar hanya untuk **satu peg
   - **Tidak ada Kirim Pengingat** (dihapus 2026-12-23, lihat D22). Use case ini hanya memantau; tidak ada «include»/«extend».
   - Admin OPD hanya melihat periode unitnya (`OpdScope`); bidang di luar unit ditolak (403).
   - **Pengujian:** belum ada kasus Black Box khusus Monitoring di `blackbox/HASIL.md`. Room SIKAP dapat menambahkannya (usulan W) bila diminta.
-- [ ] **D20. Visualisasi Penilaian menjadi use case sendiri** (diputuskan pengguna 2026-12-23). Alasan: rumusan masalah BAB 1 meminta "visualisasi hasil", dan halaman ini sudah diuji (BB-18 s.d. BB-20) tetapi belum ada di UML.
+  - Selesai (room LaTeX, 2026-12-23): `Skripsi_LaTeX/bab/bab4.tex` narasi "monitoring penilaian" (tabel `tab:4-uc-monitoring`), activity diagram (`fig:4-act-monitoring`, Activity_13) dan sequence diagram (`fig:4-seq-monitoring`, Sequence_13, `MonitoringController`), subbagian implementasi "Monitoring penilaian", baris tabel pemetaan dan Tabel Spesifikasi Antarmuka. Use case ditambahkan ke diagram use case (Admin), tanpa include/extend. Bukti test diganti ke `test_monitoring_progress_without_reminders_and_frozen_history_match_saved_reports`. Ditulis tanpa nomor UC (D21 ditunda).
+- [x] **D20. Visualisasi Penilaian menjadi use case sendiri** (diputuskan pengguna 2026-12-23). Alasan: rumusan masalah BAB 1 meminta "visualisasi hasil", dan halaman ini sudah diuji (BB-18 s.d. BB-20) tetapi belum ada di UML.
   - **Nama usulan:** "Lihat Visualisasi Hasil Penilaian". Nama menu di web tetap "Visualisasi Penilaian"; judul halaman "Analisis Perilaku Pegawai" (bila ingin disamakan, minta room SIKAP mengganti judul halaman).
   - **Aktor:** Admin OPD dan Pimpinan (Kadis, baca-saja untuk unitnya sendiri; `User::canViewReports`, middleware `EnsureReportViewer`). Staf tidak punya akses.
   - **Alur utama** (`AssessmentController::adminPage`, route `admin.visualizations`; data profil dari `VisualizationProfile::build`):
     1. Pengguna membuka Visualisasi Penilaian; periode terpilih otomatis.
     2. Pengguna menyaring periode, bidang yang dinilai, dan pegawai (atau "Seluruh Pegawai").
-    3. Sistem menampilkan: Spider Chart Kompetensi Perilaku (profil aspek dibandingkan rata-rata periode; di layar sempit menjadi batang horizontal), Insight Utama, Rincian Skor per Aspek, Tabel Distribusi Jawaban per Pertanyaan, dan Peringkat Rata-rata Pegawai (tanpa batas laporan rendah, lihat D24).
+    3. Sistem menampilkan (didesain ulang 2026-12-23): keterangan "hasil sementara" bila periode masih berjalan; angka utama (Rata-rata Skor, Pegawai Dinilai, Laporan Valid, Pendapat Naik Jabatan); grafik **Rata-rata per Aspek** (batang horizontal, dengan penanda periode sebelumnya yang memakai versi instrumen sama); **Rata-rata per Bidang** (dengan garis rata-rata OPD); **Kategori Pegawai per Bidang** (batang 100% Rendah/Menengah/Tinggi menurut batas instrumen); **Peringkat Rata-rata Pegawai**; dan Tabel Rincian Skor per Aspek yang dapat dibuka. Spider chart dan Insight Utama dihapus.
+    3a. Bila satu pegawai dipilih: grafik aspek membandingkan pegawai dengan rata-rata seluruh pegawai periode itu dan dengan periode sebelumnya; grafik bidang, kategori, dan peringkat disembunyikan.
     4. Bila tidak ada laporan valid, sistem menampilkan kondisi kosong, bukan nilai nol.
   - Identitas penilai tidak ditampilkan. Pegawai di luar unit atau di luar kewenangan ditolak (403).
-  - Kode tampilan: `resources/views/admin/visualizations.blade.php`, grafik `resources/js/admin-dashboard.js` dan `resources/js/radar-profile.js` (Chart.js).
+  - Kode tampilan: `resources/views/admin/visualizations.blade.php` (grafik HTML/CSS, `public/css/visualizations.css`), data `VisualizationProfile::build` dan `departments`, pembanding `AssessmentController::previousComparablePeriod`; peringkat `resources/js/admin-dashboard.js`. Chart.js dan `radar-profile.js` tidak dipakai lagi.
+  - Selesai (room LaTeX, 2026-12-23): `Skripsi_LaTeX/bab/bab4.tex` use case "Lihat Visualisasi Hasil Penilaian" (Admin dan Pimpinan) di diagram use case, narasi (`tab:4-uc-visualisasi`), activity diagram (`fig:4-act-visualisasi`, Activity_14) dan sequence diagram (`fig:4-seq-visualisasi`, Sequence_14), subbagian implementasi, baris tabel pemetaan, Tabel Spesifikasi Antarmuka, dan tabel keterlacakan. Hanya alur umum (buka → filter periode/bidang/pegawai → ringkasan hasil dan grafik → kondisi kosong); jenis grafik tidak dirinci dan kalimat radar/batang dihapus dari uraian laporan. Halaman disebut "Visualisasi Penilaian" sesuai menu (lihat usulan W17).
 - [ ] **D21. Penomoran use case baru.** Setelah D19 dan D20, samakan penomoran di diagram use case, narasi, activity/sequence diagram, Tabel 4.16, tabel pemetaan use case, dan `blackbox/HASIL.md`.
   - **Bila D14 diterima** (Bidang jadi fitur pendukung UC-03), 12 use case:
     UC-01 Login · UC-02 Dashboard · UC-03 Kelola Data Pegawai dan Akun (fitur pendukung: Impor Data Pegawai, Kelola Data Bidang) · UC-04 Kelola Periode Penilaian · UC-05 Monitoring Penilaian · UC-06 Kelola Instrumen Penilaian · UC-07 Isi Penilaian Perilaku · UC-08 Riwayat Penilaian · UC-09 Lihat dan Ekspor Laporan · UC-10 Lihat Visualisasi Hasil Penilaian · UC-11 Log Aktivitas · UC-12 Logout.
   - **Bila D14 ditolak**, 13 use case: sama seperti di atas, dengan Kelola Bidang dan Jenjang Jabatan disisipkan sebagai UC-04 dan nomor sesudahnya bergeser satu.
   - **Catatan:** `blackbox/HASIL.md` masih memakai penomoran lama (misalnya BB-02 → UC-12 Logout, BB-13/14 → UC-10 laporan). Room SIKAP memperbarui kolom UC di file itu setelah penomoran final disepakati.
-- [ ] **D22. Fitur Kirim Pengingat dihapus dari sistem dan dari draf** (diputuskan pengguna 2026-12-23: tidak ada di rencana awal skripsi, dan menambah beban penulisan). Hapus atau sesuaikan di `.tex`:
+- [x] **D22. Fitur Kirim Pengingat dihapus dari sistem dan dari draf** (diputuskan pengguna 2026-12-23: tidak ada di rencana awal skripsi, dan menambah beban penulisan). Hapus atau sesuaikan di `.tex`:
   - `bab1.tex` Batasan Masalah: kalimat "Pengingat hanya disampaikan sebagai notifikasi di dalam aplikasi, tanpa email atau pesan instan." Hapus kalimatnya; kalimat sesudahnya (tidak terintegrasi dengan sistem lain) tetap.
   - `bab4.tex` tabel aktor: Admin "memantau progres dan mengirim pengingat" menjadi "memantau progres"; Pegawai: hapus "dan notifikasi pengingat" dari isi dashboard.
   - `bab4.tex` tabel pemetaan use case: "Fitur pendukung UC-05: Monitoring Progres dan Kirim Pengingat" menjadi use case sendiri "Monitoring Penilaian" (D19, D21).
@@ -373,7 +385,8 @@ Keputusan 2026-12-16: halaman dipecah menurut mode. Radar hanya untuk **satu peg
   - PDM/class diagram: kolom `reminded_at` pada `assessment_tasks` tidak ada lagi (dihapus lewat migrasi `2026_12_23_000001_drop_reminded_at_from_assessment_tasks`); method `MonitoringController::remind` tidak ada.
   - Item lama yang menyebut pengingat (D3, D4 butir aktor, batasan butir 7 di bagian D10–D12) sudah tidak berlaku untuk bagian pengingatnya.
   - **Kode (sudah dikerjakan room SIKAP):** route `admin.monitoring.remind`, tombol Kirim Pengingat, kolom "Pengingat Terakhir" di Monitoring, dan pesan "Admin mengingatkan Anda ..." di dashboard pegawai dihapus. Test: `test_monitoring_progress_without_reminders_and_frozen_history_match_saved_reports`.
-- [ ] **D23. Tata kelola akun: batas Admin OPD dan log perubahan akun yang rinci** (room SIKAP, 2026-12-23, hasil audit Super Admin).
+  - Selesai (room LaTeX, 2026-12-23): `bab1.tex` Batasan Masalah (kalimat pengingat dihapus); `Skripsi_LaTeX/bab/bab4.tex` tabel aktor, paragraf use case diagram, tabel pemetaan (baris jadi "Monitoring Penilaian"), uraian dashboard, subbagian monitoring, paragraf transaksi, dan uraian Log Aktivitas (kata "pengingat" dihapus). `reminded_at` dihapus dari class diagram (`Skripsi_UML.mdj`) dan PDM; `waktu_pengingat` dihapus dari CDM (`CDM_PDM_Penilaian_Perilaku.mdj`); gambar diekspor ulang. Audit: `Skripsi_LaTeX/audit/d13-d23-2026-12-23`.
+- [x] **D23. Tata kelola akun: batas Admin OPD dan log perubahan akun yang rinci** (room SIKAP, 2026-12-23, hasil audit Super Admin).
   - **UC-03 Kelola Data Pegawai dan Akun:** Admin OPD hanya mengelola akun **Kadis, Kabid, dan Staf** di unitnya. Akun Admin OPD (termasuk akunnya sendiri dan admin lain di OPD yang sama) dan akun Super Admin hanya dikelola Super Admin. Pilihan peran "Admin OPD" dan "Super Admin" tidak muncul di formulir Admin OPD, dan server menolak (403) bila tetap dikirim (`User::canManageAccount`, `OpdScope::authorizeEmployee`, `EmployeeController::form/save`). Di daftar Data Pegawai, baris akun admin menampilkan "Dikelola Super Admin", bukan tombol Edit.
   - **UC Log Aktivitas:** perubahan akun sensitif dicatat sebagai kejadian terpisah dengan nilai sebelum → sesudah (kolom baru `activity_logs.diff`, JSON; migrasi `2026_12_23_000002_add_diff_to_activity_logs`):
     - `created`: "Menambah pegawai {nama} sebagai {peran}", beserta data awal;
@@ -385,12 +398,14 @@ Keputusan 2026-12-16: halaman dipecah menurut mode. Radar hanya untuk **satu peg
   - PDM/class diagram: tambah kolom `diff` (JSON, nullable) pada `activity_logs`.
   - Di luar lingkup skripsi (D15): Super Admin aktif terakhir tidak dapat dinonaktifkan atau diturunkan perannya (`EmployeeWriter::save`).
   - Test: `tests/Feature/AccountGovernanceTest.php`.
+  - Selesai (room LaTeX, 2026-12-23): `Skripsi_LaTeX/bab/bab4.tex` tabel aktor, narasi kelola data pegawai (hanya akun Kadis/Kabid/Staf; akun Admin "di luar wewenang Admin OPD", tanpa menyebut Super Admin), uraian sequence kelola data pegawai, subbagian implementasi (`User::canManageAccount`, 403, `AccountGovernanceTest`), narasi dan uraian Log Aktivitas (nilai sebelum → sesudah, kolom `diff`). Kolom `diff: json` ditambahkan ke class ActivityLog dan PDM `activity_logs` (JSON, null); CDM LogAktivitas mendapat atribut `rincian_perubahan`.
 - [ ] **D24. Tampilan "laporan rendah" dihapus dari Dashboard, Visualisasi, dan Laporan Penilaian** (diputuskan pengguna 2026-12-23: belum ada landasan teori untuk batas laporan rendah).
   - Dihapus: kartu "Laporan di Bawah Batas" dan "Pegawai dengan Laporan Rendah" (partial `resources/views/admin/partials/statistics.blade.php`, dipakai di dashboard Admin OPD, dashboard Pimpinan, dan Visualisasi Penilaian). Kartu yang tersisa: Total Laporan dan Pegawai dengan Nilai Valid.
   - Visualisasi Penilaian: isian "Batas laporan rendah" dan label "x/y laporan rendah" di Peringkat Rata-rata Pegawai dihapus. Peringkat tetap diurutkan dari rata-rata terendah, dengan garis rata-rata periode (`resources/js/admin-dashboard.js`).
   - Bila BAB 4 (narasi UC-02 Dashboard, Visualisasi, Tabel 4.16, kasus Black Box BB-18 s.d. BB-20) atau BAB 2 menyebut "laporan rendah" / "laporan di bawah batas" di dashboard atau visualisasi, hapus.
   - Laporan Penilaian: baris "Laporan di bawah batas X: n / m" per pegawai dan kalimat "Batas laporan rendah" di catatan dasar perhitungan dihapus (`resources/views/admin/summary.blade.php`). Parameter filter `threshold` tidak ada lagi (`AssessmentController::adminData`, `report-filters.blade.php`).
-  - **Tetap ada:** kategori Rendah/Menengah/Tinggi dari batas versi instrumen (`low_boundary`, `high_boundary`) dan kolom "Rendah" di Tabel Distribusi Jawaban, karena keduanya mengikuti instrumen, bukan batas yang diatur pengguna.
+  - Visualisasi Penilaian: **Tabel Distribusi Jawaban per Pertanyaan dihapus** (diputuskan pengguna 2026-12-23). Bila BAB 4 atau kasus Black Box menyebut tabel ini, hapus.
+  - **Tetap ada:** kategori Rendah/Menengah/Tinggi dari batas versi instrumen (`low_boundary`, `high_boundary`), karena mengikuti instrumen, bukan batas yang diatur pengguna.
 
 ---
 

@@ -88,4 +88,19 @@ class VisualizationProfileTest extends TestCase
         $this->assertSame('middle', $this->build([$this->summary([6])])['profile']['category']);
         $this->assertSame('high', $this->build([$this->summary([8])])['profile']['category']);
     }
+
+    public function test_departments_group_by_snapshot_and_count_categories_before_rounding(): void
+    {
+        $version = new \App\Models\InstrumentVersion(['scale_min' => 1, 'scale_max' => 10, 'low_boundary' => 6, 'high_boundary' => 8]);
+        $summary = fn (?string $department, array $scores) => ['department_name' => $department, 'evaluator_count' => count($scores), 'report_scores' => $scores];
+        $stats = (new VisualizationProfile)->departments(collect([
+            $summary('E-Gov', [8, 9]), $summary('E-Gov', [5.99]), $summary('Statistik', [7]), $summary(null, [6]), $summary('IKP', []),
+        ]), $version);
+
+        $this->assertSame(['E-Gov', 'Statistik', VisualizationProfile::NO_DEPARTMENT], $stats->pluck('name')->all());
+        $this->assertSame(['low' => 1, 'middle' => 0, 'high' => 1], $stats[0]['bands']);
+        $this->assertSame(2, $stats[0]['employee_count']);
+        $this->assertEqualsWithDelta((8 + 9 + 5.99) / 3, $stats[0]['average'], 0.0001);
+        $this->assertSame(['low' => 0, 'middle' => 1, 'high' => 0], $stats[2]['bands']);
+    }
 }
