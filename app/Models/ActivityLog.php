@@ -27,7 +27,7 @@ class ActivityLog extends Model
 
     protected function casts(): array
     {
-        return ['created_at' => 'datetime'];
+        return ['created_at' => 'datetime', 'diff' => 'array'];
     }
 
     public function user()
@@ -40,7 +40,11 @@ class ActivityLog extends Model
         return $this->belongsTo(WorkUnit::class);
     }
 
-    public static function record(string $category, string $action, string $description, ?Model $subject = null, ?int $workUnitId = null, ?User $actor = null): self
+    /** Label kolom perubahan untuk ditampilkan di Log Aktivitas. */
+    public const CHANGE_LABELS = ['name' => 'Nama', 'email' => 'Email', 'nip' => 'NIP', 'role' => 'Peran', 'work_unit' => 'OPD', 'department' => 'Bidang', 'is_active' => 'Status'];
+
+    /** @param  array<string, array{from: mixed, to: mixed}>|null  $changes  Rincian sebelum -> sesudah; jangan memuat kata sandi. */
+    public static function record(string $category, string $action, string $description, ?Model $subject = null, ?int $workUnitId = null, ?User $actor = null, ?array $changes = null): self
     {
         $actor ??= auth()->user();
 
@@ -51,10 +55,22 @@ class ActivityLog extends Model
             'category' => $category,
             'action' => $action,
             'description' => mb_substr($description, 0, 255),
+            'diff' => $changes ?: null,
             'subject_type' => $subject ? class_basename($subject) : null,
             'subject_id' => $subject?->getKey(),
             'ip_address' => request()?->ip(),
         ]);
+    }
+
+    /** Ringkasan perubahan satu baris, misalnya "Peran: Staff → Kabid · Status: Aktif → Nonaktif". */
+    public function changeSummary(): ?string
+    {
+        if (! $this->diff) {
+            return null;
+        }
+
+        return collect($this->diff)->map(fn ($change, $field) => (self::CHANGE_LABELS[$field] ?? $field).': '
+            .(isset($change['from']) ? ($change['from'] ?? '-').' → ' : '').($change['to'] ?? '-'))->implode(' · ');
     }
 
     public function save(array $options = [])

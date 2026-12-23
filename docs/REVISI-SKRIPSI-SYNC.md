@@ -373,6 +373,18 @@ Keputusan 2026-12-16: halaman dipecah menurut mode. Radar hanya untuk **satu peg
   - PDM/class diagram: kolom `reminded_at` pada `assessment_tasks` tidak ada lagi (dihapus lewat migrasi `2026_12_23_000001_drop_reminded_at_from_assessment_tasks`); method `MonitoringController::remind` tidak ada.
   - Item lama yang menyebut pengingat (D3, D4 butir aktor, batasan butir 7 di bagian D10–D12) sudah tidak berlaku untuk bagian pengingatnya.
   - **Kode (sudah dikerjakan room SIKAP):** route `admin.monitoring.remind`, tombol Kirim Pengingat, kolom "Pengingat Terakhir" di Monitoring, dan pesan "Admin mengingatkan Anda ..." di dashboard pegawai dihapus. Test: `test_monitoring_progress_without_reminders_and_frozen_history_match_saved_reports`.
+- [ ] **D23. Tata kelola akun: batas Admin OPD dan log perubahan akun yang rinci** (room SIKAP, 2026-12-23, hasil audit Super Admin).
+  - **UC-03 Kelola Data Pegawai dan Akun:** Admin OPD hanya mengelola akun **Kadis, Kabid, dan Staf** di unitnya. Akun Admin OPD (termasuk akunnya sendiri dan admin lain di OPD yang sama) dan akun Super Admin hanya dikelola Super Admin. Pilihan peran "Admin OPD" dan "Super Admin" tidak muncul di formulir Admin OPD, dan server menolak (403) bila tetap dikirim (`User::canManageAccount`, `OpdScope::authorizeEmployee`, `EmployeeController::form/save`). Di daftar Data Pegawai, baris akun admin menampilkan "Dikelola Super Admin", bukan tombol Edit.
+  - **UC Log Aktivitas:** perubahan akun sensitif dicatat sebagai kejadian terpisah dengan nilai sebelum → sesudah (kolom baru `activity_logs.diff`, JSON; migrasi `2026_12_23_000002_add_diff_to_activity_logs`):
+    - `created`: "Menambah pegawai {nama} sebagai {peran}", beserta data awal;
+    - `role_changed`: "Mengubah peran {nama}: Staff → Kabid";
+    - `activated` / `deactivated`: "Mengaktifkan/Menonaktifkan akun {nama}" (Status: Aktif → Nonaktif);
+    - `password_reset`: "Mengatur ulang kata sandi {nama}" (kata sandi tidak pernah disimpan di log);
+    - `updated`: perubahan lain (nama, email, NIP, bidang).
+    Halaman Log Aktivitas menampilkan ringkasan di bawah deskripsi, misalnya "Peran: Staff → Kabid".
+  - PDM/class diagram: tambah kolom `diff` (JSON, nullable) pada `activity_logs`.
+  - Di luar lingkup skripsi (D15): Super Admin aktif terakhir tidak dapat dinonaktifkan atau diturunkan perannya (`EmployeeWriter::save`).
+  - Test: `tests/Feature/AccountGovernanceTest.php`.
 
 ---
 
