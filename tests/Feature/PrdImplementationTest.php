@@ -329,7 +329,7 @@ class PrdImplementationTest extends TestCase
         $this->post(route('admin.employees.store'), [...$employee, 'email' => 'lain@example.test', 'work_unit_id' => $this->otherUnit->id])->assertForbidden();
         $this->post(route('admin.employees.store'), [...$employee, 'email' => 'super@example.test', 'role_id' => $this->super->role_id])->assertForbidden();
         $this->put(route('admin.employees.update', $this->admin), [...$this->admin->only(['name', 'email', 'role_id', 'work_unit_id']), 'is_active' => false])
-            ->assertSessionHasErrors('is_active');
+            ->assertForbidden(); // Akun admin hanya dikelola Super Admin.
 
         // Instrumen baru otomatis milik unit sendiri.
         $this->post(route('admin.instruments.store'), $this->instrumentData('LOKAL'))->assertSessionHasNoErrors();

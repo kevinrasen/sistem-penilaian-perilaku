@@ -47,7 +47,7 @@ class EmployeeController extends Controller
         $locked = $this->scope->lockedUnitId();
 
         return view('admin.employees.form', ['employee' => $user,
-            'roles' => Role::when($locked, fn ($q) => $q->where('code', '!=', 'super_admin'))->orderBy('level')->get(),
+            'roles' => Role::when($locked, fn ($q) => $q->whereNotIn('code', ['super_admin', 'opd_admin']))->orderBy('level')->get(),
             'departments' => Department::where('is_active', true)->when($locked, fn ($q, $id) => $q->where('work_unit_id', $id))->orderBy('name')->get(),
             'units' => WorkUnit::where('is_active', true)->when($locked, fn ($q, $id) => $q->whereKey($id))->orderBy('name')->get()]);
     }
@@ -71,19 +71,58 @@ class EmployeeController extends Controller
             'photo' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048|dimensions:max_width=4096,max_height=4096', 'remove_photo' => 'sometimes|boolean',
             'password' => [$user->exists ? 'nullable' : 'required', 'string', 'min:8', 'max:128', 'confirmed'], 'role_id' => 'required|exists:roles,id', 'work_unit_id' => 'nullable|exists:work_units,id', 'department_id' => 'nullable|exists:departments,id', 'is_active' => 'required|boolean']);
         if ($locked = $this->scope->lockedUnitId()) {
-            // Admin OPD tidak dapat memindahkan pegawai ke OPD lain atau memberi peran Super Admin.
-            abort_if(Role::whereKey($data['role_id'])->value('code') === 'super_admin', 403);
+            // Admin OPD tidak dapat memindahkan pegawai ke OPD lain atau memberi peran admin (Admin OPD/Super Admin).
+            abort_if(in_array(Role::whereKey($data['role_id'])->value('code'), ['super_admin', 'opd_admin'], true), 403);
             abort_if(($data['work_unit_id'] ?? null) && (int) $data['work_unit_id'] !== $locked, 403);
             $data['work_unit_id'] = $locked;
         }
         $isNew = ! $user->exists;
+        $before = $isNew ? null : $this->snapshot($user);
         app(IdentityPhoto::class)->save($user, $request->file('photo'), $request->boolean('remove_photo'), 'photo_path', 'profile-photos', function () use ($user, $data, $writer) {
             WorkUnit::orderBy('id')->lockForUpdate()->get();
             $writer->save($user,$data);
         });
-
-        ActivityLog::record('employee', $isNew ? 'created' : 'updated', ($isNew ? 'Menambah pegawai ' : 'Memperbarui data pegawai ').$user->name, $user, $user->work_unit_id);
+        $this->logAccountChanges($user, $before, $this->snapshot($user->fresh()), ! empty($data['password']));
 
         return to_route('admin.employees.index')->with('success','Data pegawai berhasil disimpan.');
+    }
+
+    /** Nilai akun yang dapat dibaca manusia, untuk log sebelum -> sesudah. Kata sandi sengaja tidak ikut. */
+    private function snapshot(User $user): array
+    {
+        $user->loadMissing(['role', 'workUnit', 'department']);
+
+        return ['name' => $user->name, 'email' => $user->email, 'nip' => $user->nip, 'role' => $user->role?->name,
+            'work_unit' => $user->workUnit?->name, 'department' => $user->department?->name, 'is_active' => $user->is_active ? 'Aktif' : 'Nonaktif'];
+    }
+
+    /** Kejadian sensitif dicatat terpisah (ubah peran, aktif/nonaktif, atur ulang kata sandi) agar mudah diaudit. */
+    private function logAccountChanges(User $user, ?array $before, array $after, bool $passwordSet): void
+    {
+        $unit = $user->work_unit_id;
+        if ($before === null) {
+            ActivityLog::record('employee', 'created', 'Menambah pegawai '.$user->name.' sebagai '.$after['role'], $user, $unit, null,
+                collect($after)->filter(fn ($value) => $value !== null)->map(fn ($value) => ['to' => $value])->all());
+
+            return;
+        }
+        $diff = collect($after)->filter(fn ($value, $key) => $before[$key] !== $value)->map(fn ($value, $key) => ['from' => $before[$key], 'to' => $value]);
+        $logged = false;
+        if ($diff->has('role')) {
+            ActivityLog::record('employee', 'role_changed', 'Mengubah peran '.$user->name.': '.$before['role'].' → '.$after['role'], $user, $unit, null, $diff->only('role')->all());
+            $logged = true;
+        }
+        if ($diff->has('is_active')) {
+            ActivityLog::record('employee', $user->is_active ? 'activated' : 'deactivated', ($user->is_active ? 'Mengaktifkan' : 'Menonaktifkan').' akun '.$user->name, $user, $unit, null, $diff->only('is_active')->all());
+            $logged = true;
+        }
+        if ($passwordSet) {
+            ActivityLog::record('employee', 'password_reset', 'Mengatur ulang kata sandi '.$user->name, $user, $unit);
+            $logged = true;
+        }
+        $rest = $diff->except(['role', 'is_active']);
+        if ($rest->isNotEmpty() || ! $logged) {
+            ActivityLog::record('employee', 'updated', 'Memperbarui data pegawai '.$user->name, $user, $unit, null, $rest->all() ?: null);
+        }
     }
 }

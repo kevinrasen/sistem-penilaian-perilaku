@@ -38,8 +38,7 @@ class OpdScope
 
     public function authorizeEmployee(User $employee): void
     {
-        $actor = auth()->user();
-        abort_unless($actor->isSuperAdmin() || (! $employee->isSuperAdmin() && $actor->work_unit_id && $employee->work_unit_id === $actor->work_unit_id), 403);
+        abort_unless(auth()->user()->canManageAccount($employee), 403);
     }
 
     public function authorizeInstrument(Instrument $instrument): void

@@ -98,6 +98,17 @@ class User extends Authenticatable
         return $this->isMonitor() ? 'Super Admin' : 'Admin';
     }
 
+    /** Akun admin (Admin OPD dan Super Admin) hanya dikelola Super Admin; Admin OPD mengelola Kadis, Kabid, dan Staf di unitnya. */
+    public function canManageAccount(User $target): bool
+    {
+        if ($this->isSuperAdmin()) {
+            return true;
+        }
+
+        return $this->isMonitor() && $this->work_unit_id !== null && $target->work_unit_id === $this->work_unit_id
+            && in_array($target->role?->level, [1, 2, 3], true);
+    }
+
     public function canViewReports(): bool
     {
         return $this->isMonitor() || ($this->isLeader() && $this->work_unit_id !== null);
