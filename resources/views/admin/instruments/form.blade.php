@@ -1,7 +1,7 @@
 @extends('layouts.app')
-@section('page-title','Draft Instrumen')
+@section('page-title', $version->status === 'published' ? 'Edit Instrumen' : 'Draft Instrumen')
 @section('content')
-<h1 class="h3 fw-bold mb-4">Draft Instrumen</h1><x-form-errors />
+<h1 class="h3 fw-bold mb-4">{{ $version->status === 'published' ? 'Edit Instrumen' : 'Draft Instrumen' }}</h1>@if($version->status === 'published')<p class="text-muted mt-n3 mb-4">Instrumen ini sudah terbit tetapi belum dipakai periode, jadi perubahan langsung berlaku. Setelah dipakai periode, instrumen dikunci.</p>@endif<x-form-errors />
 <form method="POST" action="{{ $version->exists ? route('admin.instruments.update',$version) : route('admin.instruments.store') }}" class="form-panel">@csrf @if($version->exists) @method('PUT') @endif
 <div class="row g-3 mb-4"><div class="col-md-4"><label for="code" class="form-label">Kode Instrumen</label><input class="form-control" id="code" name="code" pattern="[A-Z0-9_-]+" maxlength="40" required value="{{ old('code',$instrument->code) }}"></div><div class="col-md-8"><label for="name" class="form-label">Nama Instrumen</label><input class="form-control" id="name" name="name" required maxlength="150" value="{{ old('name',$version->title ?? $instrument->name) }}"></div>
 <div class="col-md-6"><label for="work_unit_id" class="form-label">Berlaku untuk</label><select class="form-select" id="work_unit_id" name="work_unit_id">@if(auth()->user()->isSuperAdmin())<option value="">Semua OPD</option>@endif @foreach($units as $unit)<option value="{{ $unit->id }}" @selected(old('work_unit_id',$instrument->work_unit_id)==$unit->id)>{{ $unit->name }}</option>@endforeach</select></div>
@@ -12,7 +12,7 @@
 <div class="question-row border-bottom py-3"><div class="d-flex align-items-start gap-2"><div class="flex-grow-1" style="min-width:0"><label class="form-label d-block">Pertanyaan<input class="form-control question-name" name="questions[{{ $index }}][name]" required maxlength="255" value="{{ $question['name'] }}"></label><label class="form-label small d-block">Petunjuk / Deskripsi<input class="form-control question-description" name="questions[{{ $index }}][description]" maxlength="1000" value="{{ $question['description'] ?? '' }}"></label></div><div class="d-grid gap-1 pt-4"><button class="btn btn-outline-secondary icon-button move-up" type="button" title="Geser ke atas" aria-label="Geser pertanyaan ke atas"><i class="bi bi-arrow-up"></i></button><button class="btn btn-outline-danger icon-button remove-question" type="button" title="Hapus pertanyaan" aria-label="Hapus pertanyaan"><i class="bi bi-trash"></i></button></div></div></div>
 @endforeach</div><button class="btn btn-outline-secondary mt-3" type="button" id="add-question"><i class="bi bi-plus-lg me-2"></i>Tambah Pertanyaan</button></section>
 <details class="mb-4"><summary class="fw-semibold mb-3">Makna Nilai (opsional)</summary><div id="score-labels" class="row g-2" style="max-height:320px;overflow:auto"></div><button type="button" class="btn btn-outline-secondary mt-3" id="add-score-label"><i class="bi bi-plus-lg me-2"></i>Tambah Makna Nilai</button></details>
-<button class="btn btn-primary" type="submit"><i class="bi bi-check-lg me-2"></i>Simpan Draft</button><a class="btn btn-outline-secondary ms-2" href="{{ route('admin.instruments.index') }}">Batal</a>
+<button class="btn btn-primary" type="submit"><i class="bi bi-check-lg me-2"></i>{{ $version->status === 'published' ? 'Simpan Perubahan' : 'Simpan Draft' }}</button><a class="btn btn-outline-secondary ms-2" href="{{ route('admin.instruments.index') }}">Batal</a>
 </form>
 @endsection
 @push('scripts')

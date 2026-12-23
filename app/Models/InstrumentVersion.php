@@ -27,4 +27,15 @@ class InstrumentVersion extends Model
     {
         return $this->hasMany(AssessmentPeriod::class);
     }
+
+    /** Draft selalu dapat diedit; instrumen terbit hanya selama belum dipakai periode penilaian. */
+    public function isEditable(): bool
+    {
+        if ($this->status === 'draft') {
+            return true;
+        }
+
+        return $this->status === 'published'
+            && ! (isset($this->periods_count) ? $this->periods_count > 0 : $this->periods()->exists());
+    }
 }

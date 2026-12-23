@@ -2,7 +2,7 @@
 @section('page-title', 'Instrumen Penilaian')
 @section('content')
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
-    <div><h1 class="h3 fw-bold mb-2">Instrumen Penilaian</h1><p class="text-muted mb-0">Draft dapat diedit. Untuk mengubah instrumen yang sudah terbit, buat instrumen baru.</p></div>
+    <div><h1 class="h3 fw-bold mb-2">Instrumen Penilaian</h1><p class="text-muted mb-0">Instrumen dapat diedit sampai dipakai periode penilaian.</p></div>
     <a class="btn btn-primary" href="{{ route('admin.instruments.create') }}"><i class="bi bi-plus-lg me-2"></i>Tambah Instrumen</a>
 </div>
 <x-form-errors />
@@ -25,18 +25,18 @@
         @if($selectedVersion)
         @php $version = $selectedVersion; @endphp
         <dl class="instrument-facts">
-            <div><dt>Status</dt><dd><span class="badge {{ $version->status === 'published' ? 'text-bg-success' : 'text-bg-secondary' }}">{{ match($version->status) {'published'=>'Terbit / Dikunci', 'retired'=>'Nonaktif / Dikunci', default=>'Draft'} }}</span></dd></div>
+            <div><dt>Status</dt><dd><span class="badge {{ $version->status === 'published' ? 'text-bg-success' : 'text-bg-secondary' }}">{{ match(true) { $version->status === 'draft' => 'Draft', $version->isEditable() => 'Terbit', $version->status === 'published' => 'Terbit / Dikunci', default => 'Nonaktif / Dikunci' } }}</span></dd></div>
             <div><dt>Skala</dt><dd>{{ $version->scale_min }}&ndash;{{ $version->scale_max }}</dd></div>
             <div><dt>Konversi</dt><dd>{{ $version->conversion_multiplier === null ? 'Belum ditetapkan' : 'x '.$version->conversion_multiplier }}</dd></div>
         </dl>
         <div class="instrument-question-heading d-flex flex-wrap justify-content-between align-items-center gap-3">
-            <div><h3 class="h6 fw-bold mb-1">Pertanyaan ({{ $version->questions->count() }})</h3><small class="text-muted">{{ $version->status === 'draft' ? 'Draft belum diterbitkan.' : 'Instrumen terkunci untuk menjaga laporan lama.' }}</small></div>
+            <div><h3 class="h6 fw-bold mb-1">Pertanyaan ({{ $version->questions->count() }})</h3><small class="text-muted">{{ match (true) { $version->status === 'draft' => 'Draft belum diterbitkan.', $version->isEditable() => 'Terbit dan belum dipakai periode, masih dapat diedit.', $version->status === 'published' => 'Sudah dipakai '.$version->periods_count.' periode, dikunci untuk menjaga laporan.', default => 'Instrumen terkunci untuk menjaga laporan lama.' } }}</small></div>
             @if(! $canManage)
             <span class="badge text-bg-light">Instrumen umum &middot; hanya dapat dilihat</span>
-            @elseif($version->status === 'draft')
+            @elseif($version->isEditable())
             <a class="btn btn-primary" href="{{ route('admin.instruments.edit', $version) }}"><i class="bi bi-pencil-square me-2"></i>Edit Instrumen</a>
             @else
-            <a class="btn btn-outline-primary" href="{{ route('admin.instruments.create') }}"><i class="bi bi-plus-lg me-2" aria-hidden="true"></i>Buat Instrumen Baru</a>
+            <span class="badge text-bg-light"><i class="bi bi-lock me-1" aria-hidden="true"></i>Dikunci &middot; untuk perubahan, pakai Tambah Instrumen</span>
             @endif
         </div>
         @if($version->instructions)<p class="instrument-instructions small text-muted">{{ $version->instructions }}</p>@endif
