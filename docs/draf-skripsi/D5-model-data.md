@@ -106,7 +106,7 @@ Konvensi: PK = primary key, FK = foreign key, UQ = unique, NN = not null. Kolom 
 - `evaluatee_id` FK → users.id NN
 - UQ(assessment_period_id, evaluator_id, evaluatee_id)
 - Salinan (snapshot) saat periode dibuka: `evaluator_name`, `evaluatee_name`, `evaluator_department`, `evaluatee_department` (varchar), `evaluator_department_id`, `evaluatee_department_id`, `evaluator_level`, `evaluatee_level` (int)
-- `reminded_at` timestamp null: waktu pengingat terakhir (lihat D3)
+- ~~`reminded_at`~~: dihapus 2026-12-23 bersama fitur Kirim Pengingat (migrasi `2026_12_23_000001_drop_reminded_at_from_assessment_tasks`). Jangan dimasukkan ke PDM.
 
 **assessments** (satu laporan penilaian)
 - `id` bigint PK

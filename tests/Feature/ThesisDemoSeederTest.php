@@ -54,7 +54,21 @@ class ThesisDemoSeederTest extends TestCase
             $this->actingAs($admin)->get(route($route, ['period' => $current->id]))->assertOk();
         }
         $this->actingAs($admin)->get(route('admin.visualizations', ['period' => $past->id]))->assertOk();
-        $this->actingAs(User::where('email', 'kadis@sikap.test')->sole())->get(route('dashboard'))->assertOk()->assertSee('Ringkasan Evaluasi');
+
+        // Tautan antarhalaman membawa periode dan bidang; Kadis melihat progres laporan tanpa tautan ke Monitoring.
+        $department = \App\Models\Department::where('work_unit_id', $current->work_unit_id)->orderBy('id')->first();
+        $this->actingAs($admin)->get(route('admin.monitoring', ['period' => $current->id, 'department' => $department->id]))->assertOk()
+            ->assertSee(e(route('admin.summary', ['period' => $current->id, 'department' => $department->id])), false)->assertSee('Lihat hasil periode ini');
+        $this->get(route('admin.summary', ['period' => $current->id]))->assertOk()->assertSee('laporan masuk')->assertSee('sisa 21 hari')
+            ->assertSee(e(route('admin.monitoring', ['period' => $current->id])), false)->assertSee('Pantau progres');
+        $this->get(route('admin.summary', ['period' => $past->id]))->assertOk()->assertSee('Periode ditutup')->assertDontSee('sisa ');
+        $this->actingAs(User::where('email', 'kadis@sikap.test')->sole())->get(route('admin.summary'))->assertOk()
+            ->assertSee('laporan masuk')->assertDontSee('Pantau progres')->assertDontSee(route('admin.monitoring'));
+        $this->actingAs($admin)->get(route('dashboard'))->assertOk()
+            ->assertSeeInOrder(['Progres Periode', 'Progres per bidang', 'Bidang E-Government', 'Hasil Periode Terpilih'])->assertDontSee('Kategori hasil per bidang')
+            ->assertSee('Sisa 21 hari')->assertDontSee('Penilaian Terbaru');
+        $this->actingAs(User::where('email', 'kadis@sikap.test')->sole())->get(route('dashboard'))->assertOk()->assertSee('Ringkasan Evaluasi')
+            ->assertDontSee('Rata-rata per aspek')->assertSee('class="dash-ring is-small"', false);
         $this->actingAs(User::where('email', 'staff1.1@sikap.test')->sole())->get(route('assessment.history'))->assertOk()->assertSee('data-history-status="sent"', false);
     }
 }

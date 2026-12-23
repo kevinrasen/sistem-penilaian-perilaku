@@ -63,7 +63,6 @@ Route::middleware(['auth', EnsureActiveUser::class])->group(function () {
         Route::get('/periods/{period}/edit', [PeriodController::class, 'edit'])->name('periods.edit');
         Route::put('/periods/{period}', [PeriodController::class, 'update'])->name('periods.update');
         Route::patch('/periods/{period}/status', [PeriodController::class, 'transition'])->name('periods.transition');
-        Route::post('/monitoring/{period}/remind', [MonitoringController::class, 'remind'])->name('monitoring.remind');
     });
     Route::middleware(EnsureSuperAdmin::class)->prefix('admin')->name('admin.')->group(function () {
         Route::get('/units/create', [WorkUnitController::class, 'create'])->name('units.create');

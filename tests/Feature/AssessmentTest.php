@@ -166,7 +166,6 @@ class AssessmentTest extends TestCase
         $report->forceFill(['created_at' => '2026-11-12 20:30:00'])->save();
         $this->actingAs($this->employee(0, null))->get(route('admin.summary', ['tab' => 'reports']))
             ->assertOk()->assertSee('13 Nov 2026')->assertSee('Tanggal (WIB)');
-        $this->get(route('dashboard'))->assertOk()->assertSee('13 Nov 2026');
     }
 
     public function test_admin_summary_averages_all_evaluators_and_separates_employees(): void

@@ -26,8 +26,8 @@ Durasi sasaran 10–12 menit. Demo memakai data sintetis `MultiOpdDemoSeeder`: S
 | 0:40–2:30 | Super Admin | Dashboard BKPSDM | Ringkasan semua OPD: OPD aktif, pegawai, tugas selesai; progres periode tiap OPD berdampingan |
 | 2:30–3:30 | Super Admin | Perangkat Daerah → Tambah OPD, lalu Subunit | Pusat menambah OPD dan bidangnya; OPD dinonaktifkan, tidak dihapus, agar riwayat tetap ada |
 | 3:30–4:30 | Super Admin | Data Pegawai (filter OPD) | Pusat melihat pegawai semua OPD dan bisa mengatur akun admin tiap OPD |
-| 4:30–5:30 | Super Admin | Instrumen Penilaian | Instrumen bisa berlaku untuk semua OPD; versi yang sudah terbit tidak diubah |
-| 5:30–6:30 | Super Admin | Monitoring Penilaian (pilih OPD) → Kirim Pengingat | Progres per penilai di tiap OPD; pengingat dikirim di dalam aplikasi |
+| 4:30–5:30 | Super Admin | Instrumen Penilaian | Instrumen bisa berlaku untuk semua OPD; dapat diedit sampai dipakai periode, sesudah itu dikunci agar laporan lama utuh |
+| 5:30–6:30 | Super Admin | Monitoring Penilaian (pilih OPD) → Lihat hasil periode ini | Progres per penilai di tiap OPD; satu klik ke Laporan dengan filter yang sama |
 | 6:30–7:30 | Super Admin | Laporan Penilaian → filter OPD → Unduh Excel | Laporan bisa dibaca per OPD dan diekspor sesuai tampilan |
 | 7:30–8:30 | Admin OPD | Dashboard dan Data Pegawai | Admin OPD hanya melihat dan mengelola unitnya sendiri, tidak bisa membuka OPD lain |
 | 8:30–10:00 | Staf | Penilaian Perilaku → pilih target → isi → kirim → Riwayat | Target ditentukan jenjang dan bidang; kiriman harus lengkap dan tidak bisa diubah |

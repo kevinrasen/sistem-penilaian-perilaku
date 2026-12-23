@@ -28,6 +28,7 @@ class AssessmentController extends Controller
             $data = $this->adminData($calculator);
             $data['dashboardEmployeeCount'] = User::whereIn('work_unit_id', $data['units']->pluck('id'))
                 ->whereHas('role', fn ($query) => $query->whereIn('level', [1, 2, 3]))->count();
+            $data['insights'] = $this->dashboardInsights($data);
 
             return view('dashboard.admin', $data);
         }
@@ -127,6 +128,22 @@ class AssessmentController extends Controller
         return compact('assessments', 'summaries', 'chartEmployees', 'aspects', 'periods', 'selectedPeriod', 'departments', 'units', 'version', 'threshold', 'selectedEmployee', 'employees', 'progressTasks', 'unitSummaries');
     }
 
+    /** Angka ringkas untuk dashboard: progres per bidang dan sisa hari periode terpilih. */
+    private function dashboardInsights(array $data): array
+    {
+        $tasks = $data['progressTasks'];
+        $departmentProgress = $tasks->groupBy(fn ($task) => $task->evaluatee_department ?: 'Lintas Bidang')
+            ->map(fn ($group, $name) => ['name' => $name, 'done' => $group->where('completed', true)->count(), 'total' => $group->count()])
+            ->sortBy('name')->values();
+
+        $period = $data['selectedPeriod'];
+        $daysLeft = $period && $period->status === 'open'
+            ? max(0, (int) now('Asia/Jakarta')->startOfDay()->diffInDays($period->ends_on->copy()->startOfDay(), false))
+            : null;
+
+        return compact('departmentProgress', 'daysLeft');
+    }
+
     private function employeeData(): array
     {
         $user = auth()->user();
@@ -134,9 +151,8 @@ class AssessmentController extends Controller
         $tasks = $period ? $period->tasks()->where('evaluator_id', $user->id)->get() : collect();
         $evaluableUsers = User::with(['role', 'department'])->where('work_unit_id', $user->work_unit_id)->whereIn('id', $tasks->pluck('evaluatee_id'))->get()->filter(fn ($target) => $user->canEvaluate($target));
         $myAssessments = Assessment::where('assessment_period_id', $period?->id ?? 0)->where('evaluator_id', $user->id)->pluck('evaluatee_id')->all();
-        $reminderCount = $tasks->whereNotNull('reminded_at')->whereNotIn('evaluatee_id', $myAssessments)->count();
 
-        return compact('period', 'evaluableUsers', 'myAssessments', 'reminderCount');
+        return compact('period', 'evaluableUsers', 'myAssessments');
     }
 
     private function assignedPeriod(User $target): AssessmentPeriod

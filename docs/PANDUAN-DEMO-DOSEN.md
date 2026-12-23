@@ -17,7 +17,7 @@ Durasi sasaran 5–7 menit. Demo memakai data sintetis `ThesisDemoSeeder` (Disko
 | 0:00–0:40 | — | Landing → Masuk dengan akun pegawai | SIKAP menilai perilaku kerja antarpegawai; akses mengikuti peran |
 | 0:40–1:40 | Admin | Bidang, Data Pegawai, Instrumen Penilaian, Periode Penilaian | Admin OPD mengelola data unitnya; periode memakai satu versi instrumen dan membuat tugas penilaian |
 | 1:40–2:50 | Staf | Penilaian Perilaku → pilih target → isi semua butir → kirim → Riwayat Penilaian | Target ditentukan aturan jenjang dan bidang; kiriman harus lengkap dan tidak bisa diubah |
-| 2:50–3:30 | Admin | Monitoring Penilaian | Progres = tugas selesai dibanding total; pengingat dikirim di dalam aplikasi |
+| 2:50–3:30 | Admin | Monitoring Penilaian | Progres = tugas selesai dibanding total; dari sini Admin bisa langsung membuka hasil periode di Laporan Penilaian |
 | 3:30–4:40 | Admin | Visualisasi: seluruh pegawai, lalu pilih satu pegawai | Pita sebaran jawaban dan peringkat untuk seluruh pegawai; radar hanya untuk satu pegawai |
 | 4:40–5:40 | Admin | Laporan Penilaian → rincian pegawai → Unduh Excel | Rekap merangkum laporan valid; ekspor sama dengan tampilan |
 | 5:40–6:30 | Pimpinan | Dashboard dan Rekap | Pimpinan membaca laporan tanpa identitas penilai; kategori dan pendapat penilai bukan keputusan |

@@ -354,3 +354,32 @@ a.task-row:hover { background: #f7f9ff; color: var(--sikap-ink); }
     .target-row .badge, .target-row .btn { margin-left: 54px; }
     .target-panel .task-list { margin-bottom: -18px; }
 }
+
+/* Dashboard: cincin progres dan batang progres per bidang (HTML/CSS, tanpa Chart.js). */
+.progress-summary { display: flex; align-items: center; gap: 20px; padding: 4px 0 18px; border-bottom: 1px solid #e7ebf2; margin-bottom: 6px; }
+.progress-summary-copy { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.progress-summary-copy strong { font-size: 17px; }
+.progress-summary-copy span { font-size: 13px; color: #5b6576; }
+.dash-ring { position: relative; flex: 0 0 auto; width: 104px; height: 104px; border-radius: 50%; background: conic-gradient(var(--sikap-blue) var(--completion), #e4e8ef 0); display: inline-flex; align-items: center; justify-content: center; }
+.dash-ring::before { content: ''; position: absolute; inset: 10px; border-radius: 50%; background: #fff; }
+.dash-ring > span { position: relative; font-size: 22px; font-weight: 700; color: #17213a; }
+.dash-ring.is-small { width: 46px; height: 46px; }
+.dash-ring.is-small::before { inset: 5px; }
+.dash-ring.is-small > span { font-size: 11px; font-weight: 600; }
+.chart-subtitle { font-size: 14px; font-weight: 600; margin: 16px 0 4px; }
+.bar-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.bar-row { display: grid; gap: 6px; }
+.bar-row-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 13px; }
+.bar-label { color: #17213a; min-width: 0; overflow-wrap: anywhere; }
+.bar-value { color: #5b6576; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.bar-track { height: 8px; border-radius: 4px; background: #e9edf4; overflow: hidden; }
+.bar-fill { display: block; height: 100%; border-radius: 4px; background: var(--sikap-blue); }
+.panel-link { display: inline-flex; align-items: center; margin-top: 16px; font-size: 14px; font-weight: 600; text-decoration: none; }
+@media (max-width: 575px) { .progress-summary { gap: 14px; } .dash-ring:not(.is-small) { width: 84px; height: 84px; } .dash-ring:not(.is-small) > span { font-size: 18px; } }
+@media (forced-colors: active) { .bar-fill { forced-color-adjust: none; } }
+
+/* Tautan antarhalaman Monitoring dan Laporan Penilaian. */
+.page-crosslink { display: inline-flex; align-items: center; margin-top: 8px; font-size: 13px; font-weight: 600; text-decoration: none; }
+.report-progress-line { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: -8px 0 20px; font-size: 13px; color: #5b6576; }
+.report-progress-line a { font-weight: 600; text-decoration: none; }
+@media print { .page-crosslink { display: none !important; } }
