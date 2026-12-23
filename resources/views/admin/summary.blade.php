@@ -73,7 +73,6 @@
                     </tr>
                     <tr class="collapse bg-light" id="summary-{{ $summary['employee']->id }}">
                         <td colspan="6" class="p-3">
-                            <p class="small text-muted" data-employee-low-count="{{ $summary['employee']->id }}">Laporan di bawah batas {{ number_format($threshold, 1, ',', '.') }}: {{ collect($summary['report_scores'])->filter(fn ($score) => $score < $threshold)->count() }} / {{ $summary['evaluator_count'] }} ({{ $summary['evaluator_count'] > 0 ? number_format(collect($summary['report_scores'])->filter(fn ($score) => $score < $threshold)->count() / $summary['evaluator_count'] * 100, 1, ',', '.') : 0 }}%).</p>
                             @include('admin.partials.employee-insight')
                             <div class="row">
                                 @foreach($summary['aspects'] as $aspect)
@@ -99,7 +98,7 @@
         </table>
     </div>
 </section>
-<footer class="reports-footnote"><span>{{ $summaries->count() }} pegawai dalam rekap</span><details><summary>Dasar perhitungan sementara</summary><p class="small text-muted mt-2 mb-0">Rata-rata {{ $aspects->count() }} aspek dari laporan valid, bobot setiap laporan sama. Batas laporan rendah: &lt; {{ number_format($threshold, 1, ',', '.') }}. Rumus dan aturan rekomendasi menunggu konfirmasi instansi. Konversi mengikuti versi instrumen. Pendapat penilai bukan keputusan kenaikan jabatan.</p></details></footer>
+<footer class="reports-footnote"><span>{{ $summaries->count() }} pegawai dalam rekap</span><details><summary>Dasar perhitungan sementara</summary><p class="small text-muted mt-2 mb-0">Rata-rata {{ $aspects->count() }} aspek dari laporan valid, bobot setiap laporan sama. Rumus dan aturan rekomendasi menunggu konfirmasi instansi. Konversi mengikuti versi instrumen. Pendapat penilai bukan keputusan kenaikan jabatan.</p></details></footer>
 </div>
 </div>
 @endsection

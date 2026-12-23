@@ -306,7 +306,7 @@ class AssessmentTest extends TestCase
         $this->get(route('admin.summary', ['tab' => 'reports']))->assertOk()->assertViewIs('admin.summary')
             ->assertSee('id="assessment-summary"', false)
             ->assertDontSee('name="tab"', false)->assertDontSee('reports-tabs');
-        $filters = ['period' => AssessmentPeriod::current()->id, 'department' => 1, 'threshold' => 7, 'employee' => $this->employee()->id];
+        $filters = ['period' => AssessmentPeriod::current()->id, 'department' => 1, 'employee' => $this->employee()->id];
         $this->get(route('admin.reports', [...$filters, 'tab' => 'reports']))->assertRedirect(route('admin.summary', $filters));
         $this->get(route('admin.summary', [...$filters, 'tab' => 'reports']))->assertOk()
             ->assertSee('name="employee" value="'.$filters['employee'].'"', false)
@@ -354,15 +354,16 @@ class AssessmentTest extends TestCase
         $this->actingAs($this->employee(0, null))->get(route('assessment.index'))->assertForbidden();
     }
 
-    public function test_summary_preserves_the_exploration_threshold_and_selected_employee(): void
+    public function test_summary_preserves_the_selected_employee_without_a_low_report_threshold(): void
     {
         $target = $this->employee();
         $this->report($target, $this->payload()['aspects']);
         $this->actingAs($this->employee(0, null))
-            ->get(route('admin.summary', ['employee' => $target->id, 'threshold' => 9]))
-            ->assertOk()->assertViewHas('threshold', 9.0)->assertViewHas('selectedEmployee', $target->id)
-            ->assertSee('class="employee-selected"', false)->assertSee('1 / 1 (100,0%)');
-        $this->getJson(route('admin.summary', ['threshold' => 11]))->assertUnprocessable();
+            ->get(route('admin.summary', ['employee' => $target->id]))
+            ->assertOk()->assertViewHas('selectedEmployee', $target->id)->assertViewMissing('threshold')
+            ->assertSee('class="employee-selected"', false)
+            // Batas laporan rendah belum punya landasan teori, jadi tidak ditampilkan (D24).
+            ->assertDontSee('Laporan di bawah batas')->assertDontSee('Batas laporan rendah')->assertDontSee('name="threshold"', false);
     }
 
     public static function forbiddenTargets(): array

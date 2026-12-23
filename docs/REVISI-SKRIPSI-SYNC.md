@@ -354,7 +354,7 @@ Keputusan 2026-12-16: halaman dipecah menurut mode. Radar hanya untuk **satu peg
   - **Alur utama** (`AssessmentController::adminPage`, route `admin.visualizations`; data profil dari `VisualizationProfile::build`):
     1. Pengguna membuka Visualisasi Penilaian; periode terpilih otomatis.
     2. Pengguna menyaring periode, bidang yang dinilai, dan pegawai (atau "Seluruh Pegawai").
-    3. Sistem menampilkan: Spider Chart Kompetensi Perilaku (profil aspek dibandingkan rata-rata periode; di layar sempit menjadi batang horizontal), Insight Utama, Rincian Skor per Aspek, Tabel Distribusi Jawaban per Pertanyaan, dan Peringkat Rata-rata Pegawai dengan batas laporan rendah yang dapat diubah.
+    3. Sistem menampilkan: Spider Chart Kompetensi Perilaku (profil aspek dibandingkan rata-rata periode; di layar sempit menjadi batang horizontal), Insight Utama, Rincian Skor per Aspek, Tabel Distribusi Jawaban per Pertanyaan, dan Peringkat Rata-rata Pegawai (tanpa batas laporan rendah, lihat D24).
     4. Bila tidak ada laporan valid, sistem menampilkan kondisi kosong, bukan nilai nol.
   - Identitas penilai tidak ditampilkan. Pegawai di luar unit atau di luar kewenangan ditolak (403).
   - Kode tampilan: `resources/views/admin/visualizations.blade.php`, grafik `resources/js/admin-dashboard.js` dan `resources/js/radar-profile.js` (Chart.js).
@@ -385,6 +385,12 @@ Keputusan 2026-12-16: halaman dipecah menurut mode. Radar hanya untuk **satu peg
   - PDM/class diagram: tambah kolom `diff` (JSON, nullable) pada `activity_logs`.
   - Di luar lingkup skripsi (D15): Super Admin aktif terakhir tidak dapat dinonaktifkan atau diturunkan perannya (`EmployeeWriter::save`).
   - Test: `tests/Feature/AccountGovernanceTest.php`.
+- [ ] **D24. Tampilan "laporan rendah" dihapus dari Dashboard, Visualisasi, dan Laporan Penilaian** (diputuskan pengguna 2026-12-23: belum ada landasan teori untuk batas laporan rendah).
+  - Dihapus: kartu "Laporan di Bawah Batas" dan "Pegawai dengan Laporan Rendah" (partial `resources/views/admin/partials/statistics.blade.php`, dipakai di dashboard Admin OPD, dashboard Pimpinan, dan Visualisasi Penilaian). Kartu yang tersisa: Total Laporan dan Pegawai dengan Nilai Valid.
+  - Visualisasi Penilaian: isian "Batas laporan rendah" dan label "x/y laporan rendah" di Peringkat Rata-rata Pegawai dihapus. Peringkat tetap diurutkan dari rata-rata terendah, dengan garis rata-rata periode (`resources/js/admin-dashboard.js`).
+  - Bila BAB 4 (narasi UC-02 Dashboard, Visualisasi, Tabel 4.16, kasus Black Box BB-18 s.d. BB-20) atau BAB 2 menyebut "laporan rendah" / "laporan di bawah batas" di dashboard atau visualisasi, hapus.
+  - Laporan Penilaian: baris "Laporan di bawah batas X: n / m" per pegawai dan kalimat "Batas laporan rendah" di catatan dasar perhitungan dihapus (`resources/views/admin/summary.blade.php`). Parameter filter `threshold` tidak ada lagi (`AssessmentController::adminData`, `report-filters.blade.php`).
+  - **Tetap ada:** kategori Rendah/Menengah/Tinggi dari batas versi instrumen (`low_boundary`, `high_boundary`) dan kolom "Rendah" di Tabel Distribusi Jawaban, karena keduanya mengikuti instrumen, bukan batas yang diatur pengguna.
 
 ---
 
