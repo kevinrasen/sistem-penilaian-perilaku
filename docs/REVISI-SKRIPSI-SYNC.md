@@ -317,6 +317,17 @@ Keputusan 2026-12-16: halaman dipecah menurut mode. Radar hanya untuk **satu peg
   - Data demo situs: `MultiOpdDemoSeeder` (Super Admin + DISKOMINFOSTANDI, BKPSDM, DISDUKCAPIL; 55 akun sintetis). Data DISKOMINFOSTANDI sama persis dengan `ThesisDemoSeeder`, yang tetap dipakai untuk screenshot dan pengujian skripsi.
   - Aturan kata sandi baru: hanya Super Admin yang mengganti kata sandi sendiri (`User::canChangeOwnPassword()`). Admin OPD, Kadis, Kabid, dan Staf tidak; kata sandi mereka diatur lewat Data Pegawai. Bila BAB 4 menyebut pengguna mengganti kata sandi di Profil, sesuaikan.
 - [ ] **D16. Screenshot BAB 4 diambil ulang** setelah redesign tampilan (2026-12-22) dan penggantian nama halaman (D13). Pakai `ThesisDemoSeeder` seperti sebelumnya.
+- [ ] **D17. UC-06 Kelola Instrumen Penilaian: instrumen terbit masih dapat diedit sampai dipakai periode** (diubah room SIKAP 2026-12-23, commit `026dd03`). Bila narasi, activity diagram, atau sequence diagram UC-06 menyebut instrumen terbit langsung dikunci, sesuaikan.
+  - **Aturan baru** (`InstrumentVersion::isEditable()`):
+    - Draft: selalu dapat diedit.
+    - Terbit dan **belum** dipakai periode mana pun: dapat diedit langsung (tombol "Edit Instrumen", tombol simpan "Simpan Perubahan"); status tetap terbit. Tidak ada versi baru.
+    - Terbit dan **sudah** dipakai periode: dikunci agar laporan lama tetap memakai butir yang sama. Halaman menampilkan "Sudah dipakai N periode" dan label "Dikunci · untuk perubahan, pakai Tambah Instrumen". Untuk perubahan, admin membuat instrumen baru.
+    - Nonaktif (pensiun): dikunci.
+  - Server ikut menolak pengeditan yang tidak diizinkan (`InstrumentController::edit` dan `save` → 403), bukan hanya menyembunyikan tombol.
+  - Log Aktivitas: "Mengubah instrumen terbit {kode}" (aksi `updated`); draft tetap "Menyimpan draft instrumen {kode}".
+  - Hak akses tidak berubah: Admin OPD mengelola instrumen unitnya; instrumen umum (semua OPD) hanya dapat diubah Super Admin, jadi di lingkup skripsi Admin OPD hanya melihatnya.
+  - Tombol duplikat "Buat Instrumen Baru" dihapus; membuat instrumen hanya lewat "Tambah Instrumen".
+  - Bukti test: `test_dynamic_version_scale_questions_raw_mean_and_immutable_published_versions`, `test_instrument_workspace_disables_version_creation_and_category_configuration`.
 
 ---
 
