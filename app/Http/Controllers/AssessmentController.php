@@ -54,11 +54,14 @@ class AssessmentController extends Controller
         if ($page === 'admin.visualizations') {
             $periodReports = Assessment::with(['evaluatee', 'details'])->where('assessment_period_id', $data['selectedPeriod']?->id ?? 0)->get();
             $periodSummaries = $calculator->summarize($periodReports, $data['aspects'], $data['version']);
+            request()->validate(['view' => 'nullable|in:opd,pegawai']);
+            // Dua tab: ringkasan OPD/bidang dan per pegawai. Memilih satu pegawai selalu membuka tab Per Pegawai.
+            $data['view'] = $data['selectedEmployee'] || request('view') === 'pegawai' ? 'pegawai' : 'opd';
             $profiles = app(VisualizationProfile::class);
             $data['visualization'] = $profiles->build($data['summaries'], $periodSummaries, $data['aspects'], $data['version'], (bool) ($data['selectedEmployee'] || request()->filled('department')));
             $data['departmentStats'] = $profiles->departments($data['summaries'], $data['version']);
-            // Pembanding: periode sebelumnya di OPD yang sama dengan versi instrumen yang sama, memakai filter yang sama.
-            $data['previousPeriod'] = $this->previousComparablePeriod($data['selectedPeriod']);
+            // Pembanding (hanya tampilan satu pegawai): periode sebelumnya di OPD yang sama dengan versi instrumen yang sama.
+            $data['previousPeriod'] = $data['selectedEmployee'] ? $this->previousComparablePeriod($data['selectedPeriod']) : null;
             $data['previousProfile'] = null;
             if ($data['previousPeriod']) {
                 $previousReports = Assessment::with(['evaluatee', 'details'])->where('assessment_period_id', $data['previousPeriod']->id)

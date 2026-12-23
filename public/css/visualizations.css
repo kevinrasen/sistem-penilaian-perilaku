@@ -10,17 +10,6 @@
 .band-low { background: #b92e3c; }
 .band-middle { background: #d7a21c; }
 .band-high { background: #146c43; }
-/* Peringkat pegawai: batang pada skala instrumen dan garis rata-rata periode. */
-.employee-ranking-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 14px; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--sikap-line); }
-.employee-ranking-name { grid-column: 1 / -1; background: none; border: 0; padding: 0; text-align: left; font-size: 13px; font-weight: 600; color: var(--bs-body-color); overflow-wrap: anywhere; }
-.employee-ranking-name:hover, .employee-ranking-name:focus-visible { text-decoration: underline; }
-.employee-ranking-track { position: relative; display: block; height: 12px; background: #eef1f6; border-radius: 4px; }
-.employee-ranking-bar { position: absolute; inset: 0 auto 0 0; background: #2854d5; border-radius: 4px; }
-.employee-ranking-mark { position: absolute; top: -4px; bottom: -4px; width: 2px; margin-left: -1px; background: #344059; }
-.employee-ranking-value { font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
-@media (min-width: 768px) {
-    .employee-ranking-row { grid-template-columns: minmax(160px, 1.6fr) minmax(0, 3fr) 48px; }
-    .employee-ranking-name { grid-column: auto; }
 }
 @media (min-width: 1200px) {
     .visualization-filters .report-filter-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; }
@@ -75,4 +64,50 @@
     .viz-row-compact { grid-template-columns: minmax(120px, 1.2fr) minmax(0, 3fr) 44px; }
     .viz-row-stack { grid-template-columns: minmax(120px, 1.2fr) minmax(0, 3fr); }
     .viz-label { grid-column: auto; }
+}
+/* Tab dan daftar pegawai. */
+.viz-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--sikap-line); margin-bottom: 18px; overflow-x: auto; }
+.viz-tab { display: inline-flex; align-items: center; padding: 10px 16px; font-size: 14px; font-weight: 600; color: var(--sikap-muted); text-decoration: none; border-bottom: 3px solid transparent; margin-bottom: -1px; white-space: nowrap; }
+.viz-tab:hover { color: var(--bs-body-color); }
+.viz-tab.is-active { color: #2854d5; border-bottom-color: #2854d5; }
+.viz-tab:focus-visible { outline: 2px solid #2854d5; outline-offset: 2px; border-radius: 4px; }
+.viz-list-tools { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; margin-bottom: 14px; }
+.viz-person-item { border-bottom: 1px solid var(--sikap-line); }
+.viz-person-item:last-child { border-bottom: 0; }
+.viz-person { color: inherit; text-decoration: none; border-bottom: 0; padding: 10px 8px; margin: 0 -8px; border-radius: 8px; cursor: pointer; }
+.viz-person:hover { background: #f1f4fb; color: inherit; }
+.viz-person:hover .viz-person-name { color: #2854d5; }
+.viz-person:focus-visible { outline: 2px solid #2854d5; outline-offset: -2px; }
+.viz-person-name { font-weight: 600; }
+.viz-person .viz-delta { min-width: 0; }
+.viz-person-chevron { display: none; color: var(--sikap-muted); }
+.viz-person-head { margin-bottom: 14px; }
+@media (min-width: 768px) {
+    .viz-list-tools { grid-template-columns: minmax(0, 2fr) minmax(180px, 1fr); }
+    .viz-person { grid-template-columns: minmax(170px, 1.4fr) minmax(0, 3fr) 44px 96px 16px; }
+    .viz-person-chevron { display: block; }
+}
+/* Donat komposisi kategori. */
+.band-stroke-low { stroke: #b92e3c; }
+.band-stroke-middle { stroke: #d7a21c; }
+.band-stroke-high { stroke: #146c43; }
+.viz-donut-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; align-items: center; justify-items: center; }
+.viz-donut { width: 100%; max-width: 260px; height: auto; aspect-ratio: 1; }
+.viz-donut-segment { transition: opacity .15s; }
+.viz-donut:hover .viz-donut-segment { opacity: .55; }
+.viz-donut .viz-donut-segment:hover { opacity: 1; }
+.viz-donut-total { font-size: 26px; font-weight: 700; fill: var(--bs-body-color); font-variant-numeric: tabular-nums; }
+.viz-donut-caption { font-size: 11px; fill: var(--sikap-muted); }
+.viz-donut-legend { width: 100%; max-width: 360px; }
+.viz-donut-legend li { display: grid; grid-template-columns: 12px minmax(0, 1fr) auto 44px; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--sikap-line); font-size: 13px; font-variant-numeric: tabular-nums; }
+.viz-donut-legend li:last-child { border-bottom: 0; }
+.viz-donut-legend li > span:last-child { text-align: right; }
+#category-donut { display: flex; flex-direction: column; }
+#category-donut .viz-donut-layout { flex: 1; align-content: center; }
+.viz-donut-legend { margin-inline: auto; }
+@media (min-width: 1200px) {
+    .viz-grid { grid-template-columns: minmax(0, 3fr) minmax(320px, 2fr); }
+}
+@media (min-width: 768px) {
+    .viz-bars.no-delta .viz-row { grid-template-columns: minmax(140px, 1.3fr) minmax(0, 3fr) 44px; }
 }

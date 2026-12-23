@@ -9,6 +9,7 @@ use App\Models\AssessmentPeriod;
 use App\Models\Department;
 use App\Models\Role;
 use App\Models\User;
+use App\Services\VisualizationProfile;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -104,17 +105,36 @@ class AssessmentTest extends TestCase
         $ids = Aspect::pluck('id')->all();
         $this->report($target, [$ids[0] => 9] + array_fill_keys($ids, 7))->update(['department_name' => 'Bidang A']);
         $this->report($other, array_fill_keys($ids, 4))->update(['department_name' => 'Bidang B']);
+        $leader = $this->employee(1, null);
+        $this->report($leader, array_fill_keys($ids, 10));
         $admin = $this->employee(0, null);
 
-        $this->actingAs($admin)->get(route('admin.visualizations'))->assertOk()
-            ->assertSee('id="aspect-chart"', false)->assertSee('data-aspect-row="'.$ids[0].'"', false)
-            ->assertSee('id="department-chart"', false)->assertSee('id="category-chart"', false)->assertSee('Seluruh OPD')
-            ->assertSee('id="employee-ranking"', false)->assertSee('Pegawai Dinilai')
+        $opd = $this->actingAs($admin)->get(route('admin.visualizations'))->assertOk();
+        $this->assertMatchesRegularExpression('/viz-tab is-active"\s+aria-current="page"\s*><i class="bi bi-diagram-3/', $opd->getContent());
+        $opd->assertSee('id="aspect-chart"', false)->assertSee('data-aspect-row="'.$ids[0].'"', false)
+            ->assertSee('id="department-chart"', false)->assertDontSee('tanpa pimpinan')->assertDontSee(VisualizationProfile::NO_DEPARTMENT)
+            ->assertSee('id="category-donut"', false)->assertSee('Komposisi Kategori Pegawai')->assertDontSee('data-aspect-delta', false)
+            ->assertSee('Rata-rata seluruh bidang ('.number_format(((9 + 7 * (count($ids) - 1)) / count($ids) + 4) / 2, 2, ',', '.').')')
+            ->assertDontSee('id="category-chart"', false)->assertDontSee('Tabel Rincian Skor per Aspek')
+            ->assertSee('Pegawai Dinilai')
+            ->assertDontSee('id="report-employee"', false)->assertDontSee('id="employee-list"', false)
             ->assertDontSee('id="employee-radar-chart"', false)->assertDontSee('Insight Utama')
-            ->assertViewHas('departmentStats', fn ($stats) => $stats->sum('employee_count') === 2 && $stats->sum(fn ($d) => $d['bands']['low']) === 1);
+            ->assertViewHas('departmentStats', fn ($stats) => $stats->sum('employee_count') === 3 && $stats->sum(fn ($d) => $d['bands']['low']) === 1);
 
-        // Satu pegawai: batang aspek dengan penanda rata-rata seluruh pegawai; grafik bidang dan peringkat disembunyikan.
+        // Tab Per Pegawai: daftar pegawai, rata-rata tertinggi di atas, baris membuka grafik pegawai itu.
+        $this->get(route('admin.visualizations', ['view' => 'pegawai']))->assertOk()
+            ->assertViewHas('view', 'pegawai')->assertSee('id="employee-list"', false)
+            ->assertSeeInOrder(['data-employee-row="'.$leader->id.'"', 'data-employee-row="'.$target->id.'"', 'data-employee-row="'.$other->id.'"'], false)
+            ->assertSee('<option value="high" selected>Rata-rata tertinggi</option>', false)
+            ->assertSee(VisualizationProfile::NO_DEPARTMENT)
+            ->assertSee('view=pegawai&amp;employee='.$target->id, false)
+            ->assertDontSee('id="aspect-chart"', false)->assertDontSee('id="department-chart"', false);
+        $this->get(route('admin.visualizations', ['view' => 'lain']))->assertSessionHasErrors('view');
+
+        // Satu pegawai: batang aspek dengan penanda rata-rata seluruh pegawai; grafik bidang dan daftar disembunyikan.
         $this->get(route('admin.visualizations', ['employee' => $target->id]))->assertOk()
+            ->assertViewHas('view', 'pegawai')->assertSee('Kembali ke daftar pegawai')->assertSee('name="view" value="pegawai"', false)
+            ->assertDontSee('id="report-department"', false)->assertDontSee('id="employee-list"', false)->assertSee('Tabel Rincian Skor per Aspek')
             ->assertSee('id="aspect-chart"', false)->assertSee('Rata-rata seluruh pegawai periode ini')
             ->assertDontSee('id="department-chart"', false)->assertDontSee('id="category-chart"', false)
             ->assertDontSee('id="employee-ranking"', false)->assertDontSee('id="employee-radar-chart"', false)
@@ -131,7 +151,11 @@ class AssessmentTest extends TestCase
         $this->report($target, array_fill_keys($ids, 8));
         $this->report($target, array_fill_keys($ids, 6), false, $previous);
 
+        // Tab OPD & Bidang tidak memakai perbandingan periode.
         $this->actingAs($this->employee(0, null))->get(route('admin.visualizations', ['period' => $current->id]))->assertOk()
+            ->assertViewHas('previousPeriod', null)->assertDontSee('viz-mark is-previous', false)->assertDontSee('▲ 2,00');
+
+        $this->get(route('admin.visualizations', ['period' => $current->id, 'employee' => $target->id]))->assertOk()
             ->assertViewHas('previousPeriod', fn ($period) => $period?->is($previous))
             ->assertViewHas('previousProfile', fn ($profile) => (float) $profile['average'] === 6.0)
             ->assertSee('Semester Sebelumnya')->assertSee('▲ 2,00');
@@ -141,7 +165,7 @@ class AssessmentTest extends TestCase
         $otherVersion->number = $current->version->number + 1;
         $otherVersion->save();
         $previous->update(['instrument_version_id' => $otherVersion->id]);
-        $this->get(route('admin.visualizations', ['period' => $current->id]))->assertOk()
+        $this->get(route('admin.visualizations', ['period' => $current->id, 'employee' => $target->id]))->assertOk()
             ->assertViewHas('previousPeriod', null)->assertSee('Belum ada periode sebelumnya dengan instrumen yang sama');
     }
 
