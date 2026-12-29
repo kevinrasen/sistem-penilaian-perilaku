@@ -28,6 +28,7 @@ return Application::configure(basePath: dirname(__DIR__))
         }
 
         $middleware->append(\App\Http\Middleware\NoIndexInDemo::class);
+        $middleware->append(\App\Http\Middleware\SecurityHeaders::class);
     })
     ->withExceptions(function (Exceptions $exceptions) {
         //
