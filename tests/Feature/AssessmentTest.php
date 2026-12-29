@@ -377,7 +377,7 @@ class AssessmentTest extends TestCase
             $this->assertSame(1, $xpath->query('//*[@id="summary-'.$employeeId.'"]//*[@aria-controls="detail-'.$reportId.'"]')->length);
         }
         $this->assertSame(0, $xpath->query('//*[@id="summary-'.$first->id.'"]//*[@aria-controls="detail-'.$secondReport->id.'"]')->length);
-        $page->assertSee('Laporan tidak valid')->assertSee('Unduh CSV')->assertDontSee('reports-tabs');
+        $page->assertSee('Laporan tidak valid')->assertSee('id="report-download"', false)->assertSee('Excel (.xlsx)')->assertSee('CSV<small>', false)->assertSee('Cetak / Simpan PDF')->assertDontSee('Unduh CSV')->assertDontSee('reports-tabs');
     }
 
     public function test_admin_pages_reject_guests_and_non_admin_users(): void

@@ -44,6 +44,7 @@
     .reports-heading { margin-bottom: 18px; }
     .reports-toolbar { width: 100%; }
     .reports-toolbar > .btn { flex: 1 1 150px; }
+    .report-download-menu { width: 100%; }
     .reports-filter-area { padding: 18px 16px; }
     .reports-context { gap: 6px; flex-direction: column; }
     .reports-footnote { padding: 16px; }
@@ -54,3 +55,9 @@
 @media (max-width: 420px) {
     .reports-toolbar > .btn { flex: 1 1 145px; }
 }
+/* Tombol Unduh: satu tombol, format dipilih di dropdown. */
+.report-download-menu { min-width: 290px; padding: 6px; }
+.report-download-menu .dropdown-item { display: flex; gap: 12px; align-items: flex-start; padding: 10px 12px; border-radius: 6px; white-space: normal; }
+.report-download-menu .dropdown-item > i { font-size: 18px; line-height: 1.2; color: #2854d5; }
+.report-download-menu .dropdown-item > span { font-weight: 600; font-size: 14px; }
+.report-download-menu .dropdown-item small { display: block; font-weight: 400; font-size: 12px; color: var(--sikap-muted); }

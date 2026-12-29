@@ -412,7 +412,7 @@ class PrdImplementationTest extends TestCase
         $this->peer->update(['name' => '=HYPERLINK("http://contoh")']);
         $period = $this->period();
         $this->actingAs($this->staff)->post(route('assessment.store', $this->peer), $this->scores($period, 7))->assertSessionHas('success');
-        $this->actingAs($this->admin)->get(route('admin.summary', ['period' => $period->id]))->assertOk()->assertSee('Unduh Excel');
+        $this->actingAs($this->admin)->get(route('admin.summary', ['period' => $period->id]))->assertOk()->assertSee('Excel (.xlsx)');
 
         $csv = $this->get(route('admin.summary.export', ['period' => $period->id, 'format' => 'csv']))->assertOk()->streamedContent();
         $csvRows = array_map('str_getcsv', array_filter(explode("\n", str_replace("\xEF\xBB\xBF", '', $csv))));

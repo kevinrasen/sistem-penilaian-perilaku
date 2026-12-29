@@ -9,10 +9,14 @@
 <div class="reports-page">
 <header class="reports-heading">
     <div><h1 class="h3 fw-bold mb-2">Laporan Penilaian</h1><p class="text-muted mb-0">Ringkasan nilai dan laporan penilai per pegawai dalam periode terpilih.</p></div>
-    <div class="reports-toolbar">
-        <a class="btn btn-outline-secondary" target="_blank" rel="noopener" href="{{ route('admin.summary.export', ['format' => 'print', 'period' => $selectedPeriod?->id, 'department' => request('department'), 'unit' => request('unit'), 'employee' => request('employee')]) }}"><i class="bi bi-printer me-2" aria-hidden="true"></i>Cetak / Simpan PDF</a>
-        <a class="btn btn-outline-primary" href="{{ route('admin.summary.export', ['format' => 'csv', 'period' => $selectedPeriod?->id, 'department' => request('department'), 'unit' => request('unit'), 'employee' => request('employee')]) }}"><i class="bi bi-download me-2" aria-hidden="true"></i>Unduh CSV</a>
-        <a class="btn btn-primary" href="{{ route('admin.summary.export', ['format' => 'xlsx', 'period' => $selectedPeriod?->id, 'department' => request('department'), 'unit' => request('unit'), 'employee' => request('employee')]) }}"><i class="bi bi-file-earmark-spreadsheet me-2" aria-hidden="true"></i>Unduh Excel</a>
+    <div class="reports-toolbar dropdown">
+        <button class="btn btn-primary dropdown-toggle" type="button" id="report-download" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi bi-download me-2" aria-hidden="true"></i>Unduh</button>
+        <ul class="dropdown-menu dropdown-menu-end report-download-menu" aria-labelledby="report-download">
+            <li><a class="dropdown-item" href="{{ route('admin.summary.export', ['format' => 'xlsx', 'period' => $selectedPeriod?->id, 'department' => request('department'), 'unit' => request('unit'), 'employee' => request('employee')]) }}"><i class="bi bi-file-earmark-spreadsheet" aria-hidden="true"></i><span>Excel (.xlsx)<small>Siap dibuka dan diolah di Excel</small></span></a></li>
+            <li><a class="dropdown-item" href="{{ route('admin.summary.export', ['format' => 'csv', 'period' => $selectedPeriod?->id, 'department' => request('department'), 'unit' => request('unit'), 'employee' => request('employee')]) }}"><i class="bi bi-filetype-csv" aria-hidden="true"></i><span>CSV<small>Data mentah untuk aplikasi atau sistem lain</small></span></a></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item" target="_blank" rel="noopener" href="{{ route('admin.summary.export', ['format' => 'print', 'period' => $selectedPeriod?->id, 'department' => request('department'), 'unit' => request('unit'), 'employee' => request('employee')]) }}"><i class="bi bi-printer" aria-hidden="true"></i><span>Cetak / Simpan PDF<small>Membuka tampilan cetak di tab baru</small></span></a></li>
+        </ul>
     </div>
 </header>
 <div class="reports-workspace">
