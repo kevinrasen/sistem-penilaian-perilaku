@@ -6,8 +6,8 @@ Status: rancangan, disusun 2027-01-02 dari kode di branch `main`. Nama menu dan 
 
 ## Keputusan yang perlu diambil sebelum menulis
 
-1. **Super Admin BKPSDM ikut dibahas atau tidak.** Skripsi hanya membahas Diskominfostandi (tiga aktor). Usulan: manual utama memuat Pegawai, Pimpinan, dan Admin OPD; Super Admin menjadi Lampiran C yang bisa dilepas untuk versi skripsi.
-2. **Alamat sistem yang ditulis.** SIPDA menulis `http://localhost:8000` untuk tahap pengujian. Untuk SIKAP bisa localhost atau alamat demo yang online. Alamat demo tidak ditulis di repo ini; isi langsung di berkas manual.
+1. **Super Admin BKPSDM: diputuskan 2027-01-02, menjadi Lampiran C.** Bab utama memuat Pegawai, Pimpinan, dan Admin OPD. Lampiran C dilepas untuk versi skripsi dan disertakan untuk demo ke mentor atau BKPSDM. Jika lingkup multi-OPD masuk skripsi, Lampiran C dinaikkan menjadi bab.
+2. **Alamat sistem: diputuskan 2027-01-02, memakai situs demo yang online.** Alamatnya tidak ditulis di repo ini; isi langsung di berkas manual (Identitas Dokumen dan 2.1 Membuka Sistem).
 3. **Format akhir.** Usulan: ditulis sebagai dokumen (Word atau Google Docs) agar mudah direvisi, lalu diekspor ke PDF. Bisa juga dibuat dengan skrip seperti kuesioner UAT.
 4. **Penyusun dan riwayat revisi.** Nama penyusun dan tanggal versi diisi pengguna.
 
@@ -135,7 +135,7 @@ Satu paragraf: manual dipakai sesuai peran; pertanyaan dan kendala disampaikan k
 
 - Lampiran A. Daftar Gambar: nomor, nama, halaman.
 - Lampiran B. Akun demo untuk pelatihan atau UAT (opsional; jangan dimuat di versi yang dibagikan ke publik).
-- Lampiran C. Panduan Super Admin BKPSDM (opsional, lihat keputusan nomor 1): kelola OPD, akun Admin OPD, instrumen lintas OPD, laporan lintas OPD.
+- Lampiran C. Panduan Super Admin BKPSDM (dilepas untuk versi skripsi, lihat keputusan nomor 1): kelola OPD, akun Admin OPD, instrumen lintas OPD, laporan lintas OPD.
 
 ## Tangkapan layar
 
