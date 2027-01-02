@@ -108,6 +108,24 @@ Keputusan 2026-12-16: halaman dipecah menurut mode. Radar hanya untuk **satu peg
 
 - [ ] **W16. Kasus Black Box untuk Monitoring Penilaian** (usulan dari D19). BAB 4 kini memuat Monitoring Penilaian sebagai use case sendiri, tetapi `blackbox/HASIL.md` belum punya kasusnya. Usulan: tambah kasus buka halaman dengan periode berjalan, filter bidang/jenjang/status, dan bidang di luar unit (403), lalu catat hasilnya. Tabel Black Box di draf belum diubah sampai ada bukti.
 - [ ] **W17. Judul halaman Visualisasi** (usulan dari D20). Menu bernama "Visualisasi Penilaian", tetapi judul halamannya "Analisis Perilaku Pegawai". Draf memakai "Visualisasi Penilaian". Usulan: samakan judul halaman dengan nama menu saat redesign halaman ini.
+- [ ] **W18. Skala bawaan 1–5, rumus batas kategori, dan pengali 20** (usulan room LaTeX, 2026-12-30). BAB 2 subbab 2.4–2.5 kini memakai skala lima titik, PAP, dan batas kategori dari rumus Azwar hipotetik / interval kelas: batas bawah = X min + R/3, batas atas = X min + 2R/3, dengan R = X maks − X min. Nilai akhir ditulis sebagai persentase terhadap skor maksimum. Kustomisasi skala dan batas tetap ada di sistem, tetapi tidak disebut di skripsi.
+  - **Fakta kode (dicek 2026-12-30):**
+    - `InstrumentController::create` (baris 37): instrumen baru diberi bawaan skala 1–10 dengan batas 6 dan 8.
+    - `InstrumentController` baris 83–84: batas yang belum ada diisi 60% dan 80% dari `scale_max`.
+    - Migrasi `2026_10_14_000001`: instrumen demo tersimpan 1–10, batas 6/8, `conversion_multiplier` 10.
+    - `conversion_multiplier` termasuk `$guarded` di `InstrumentVersion` dan kolomnya nullable, sehingga versi yang dibuat lewat formulir tersimpan tanpa pengali dan nilai akhir tidak muncul (`AssessmentCalculator::summarize`).
+    - Kategori dihitung dari rerata mentah tanpa pembulatan (`AssessmentInsights::category`, `VisualizationProfile::category`), sedangkan `average_score` yang tampil dibulatkan dua desimal.
+  - **Usulan:**
+    1. Bawaan instrumen baru skala 1–5. Batas diisi otomatis dengan rumus di atas (1–5 → 2,33 dan 3,67; 1–10 → 4 dan 7). Admin tetap boleh mengubah batas.
+    2. `conversion_multiplier` diisi otomatis = 100 / `scale_max` (1–5 → 20), sehingga nilai akhir = rerata / skor maksimum × 100 dengan rentang 20–100.
+    3. Rerata dibulatkan dua desimal sebelum dibandingkan dengan batas, agar kategori sama dengan angka yang tampil (contoh: 3,6667 tampil 3,67 dan masuk Tinggi; 6,996 tampil 7,00).
+    4. Instrumen demo diubah ke skala 1–5 dengan batas 2,33/3,67 dan pengali 20.
+    5. Test: batas bawaan untuk skala 1–5 dan 1–10, pengali otomatis, dan skor tepat di batas (3,6667 → Tinggi; 2,33 → Sedang).
+    6. Kasus Black Box yang menyangkut skor, nilai akhir, atau kategori (termasuk BB-18) diuji ulang dengan data 1–5. Tabel Black Box di draf tidak diubah sampai ada bukti.
+  - **Status skripsi (room LaTeX, 2026-12-30):**
+    - BAB 2 (commit `5c43469`) dan BAB 4 paragraf kategori UC-09 (commit `e6709c5`) sudah ditulis mengikuti W18: skala bawaan 1–5, batas 2,33/3,67, rerata dibulatkan dua desimal sebelum dibandingkan, pengali 20, nilai akhir 20–100, batas setara 46,60/73,40 (batas tersimpan dua desimal × 20). Lencana "Aturan sementara" dan kalimat validasi instansi di `insights.blade.php` tetap dirujuk di BAB 4.
+    - Test `test_categories_use_raw_values_and_inclusive_lower_boundaries` sudah dicabut dari bukti BAB 4 karena bertentangan dengan usulan 3; ubah atau ganti test ini. Laporkan nama test baru (batas bawaan, pengali otomatis, skor tepat di batas) agar dicantumkan sebagai bukti di BAB 4.
+    - Baris Black Box BB-09, BB-13, BB-18, dan BB-22 di draf diberi komentar `% BUKTI DIPERLUKAN` karena masih memakai data 1–10/pengali 10. Setelah kode berubah, uji ulang keempatnya dengan data 1–5 dan catat hasil nyatanya di sini.
 
 ---
 
@@ -406,6 +424,18 @@ Keputusan 2026-12-16: halaman dipecah menurut mode. Radar hanya untuk **satu peg
   - Laporan Penilaian: baris "Laporan di bawah batas X: n / m" per pegawai dan kalimat "Batas laporan rendah" di catatan dasar perhitungan dihapus (`resources/views/admin/summary.blade.php`). Parameter filter `threshold` tidak ada lagi (`AssessmentController::adminData`, `report-filters.blade.php`).
   - Visualisasi Penilaian: **Tabel Distribusi Jawaban per Pertanyaan dihapus** (diputuskan pengguna 2026-12-23). Bila BAB 4 atau kasus Black Box menyebut tabel ini, hapus.
   - **Tetap ada:** kategori Rendah/Menengah/Tinggi dari batas versi instrumen (`low_boundary`, `high_boundary`), karena mengikuti instrumen, bukan batas yang diatur pengguna.
+- [ ] **D25. Status UAT tidak konsisten di BAB 1** (dicatat room SIKAP, 2027-01-02).
+  - **Pertentangan:** Batasan Masalah `bab1.tex` baris 57 menulis "Pengujian penerimaan oleh pengguna instansi (UAT) belum dilakukan dalam penelitian ini." Tujuan penelitian nomor 3 di baris 73 menulis "... menilai kesesuaian fungsi dan penerimaan pengguna melalui Black Box Testing dan UAT." Keduanya tidak bisa benar sekaligus.
+  - **Kalimat lain yang menganggap UAT dilakukan:**
+    - `bab1.tex`: baris 16 ("Setelah pengujian fungsional, sistem dievaluasi melalui UAT"), baris 20 ("penerimaan pengguna dievaluasi melalui UAT"), baris 106 ("dievaluasi melalui pengujian fungsi dan penerimaan pengguna").
+    - `bab2.tex`: baris 435 (tahap review melakukan UAT), 453, 455–533 (subbab UAT dengan skala Likert, rumus persentase, kriteria interpretasi, pelaksanaan), 639 dan 650 (posisi penelitian: UAT pada tahap review).
+    - `bab3.tex`: baris 89, 123, 129, 211.
+    - `bab4.tex`: baris 116, subbab UAT mulai baris 1828, baris 1840, 1859, 1875.
+  - **Fakta dari room SIKAP:** per 2027-01-02 belum ada data UAT di repo (tidak ada kuesioner, responden, atau hasil). Butir 10 bagian "Penamaan halaman dan lingkup" dan D9 juga mencatat UAT belum dilakukan.
+  - **Keputusan pengguna (2027-01-02): Opsi A, UAT akan dilakukan sebelum sidang.** Room LaTeX mengerjakan Opsi A. Opsi B dicatat hanya sebagai arsip.
+    - **Opsi A, UAT akan dilakukan sebelum sidang (dipilih):** hapus kalimat kedua di baris 57 (atau ganti dengan pelaksana dan waktu UAT, misalnya "UAT dilakukan oleh pengguna di DISKOMINFOSTANDI"). Baris 73 dan bagian lain tetap. Subbab UAT di BAB 4 diisi setelah data ada.
+    - **Opsi B, UAT tidak dilakukan (tidak dipilih):** baris 57 tetap. Baris 73 menjadi "... dan menilai kesesuaian fungsi melalui Black Box Testing." Baris 16, 20, 106 dan bagian BAB 2–4 di atas ditulis ulang: UAT disebut sebagai tahap lanjutan atau saran, bukan bagian penelitian. Subbab UAT di BAB 4 dihapus atau dipindah ke Saran di BAB 5.
+  - **Metode pengujian fungsional tetap Black Box saja** (diputuskan pengguna 2027-01-02). Jangan menambah White Box Testing di BAB 2–4.
 
 ---
 
